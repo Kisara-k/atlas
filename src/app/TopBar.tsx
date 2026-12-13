@@ -1,0 +1,111 @@
+import { Activity, FolderKanban, RefreshCw, Search, Settings2, X } from "lucide-react";
+import { useState } from "react";
+import { relative } from "../core/format";
+import { SettingsDialog } from "./SettingsDialog";
+import { useStore } from "./store";
+
+export function TopBar() {
+  const view = useStore((s) => s.view);
+  const setView = useStore((s) => s.setView);
+  const query = useStore((s) => s.filters.query);
+  const setFilters = useStore((s) => s.setFilters);
+  const loading = useStore((s) => s.loading);
+  const summary = useStore((s) => s.summary);
+  const error = useStore((s) => s.error);
+  const load = useStore((s) => s.load);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  return (
+    <header className="topbar glass">
+      <div className="brand">
+        <span className="brand-mark" aria-hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M12 3v18M3 12h18" stroke="currentColor" strokeWidth="1.2" opacity="0.55" />
+            <circle cx="15.5" cy="8.5" r="2.2" fill="currentColor" />
+          </svg>
+        </span>
+        <h1>Atlas</h1>
+      </div>
+
+      <div className="segmented" role="tablist" aria-label="View">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "projects"}
+          className={view === "projects" ? "on" : ""}
+          onClick={() => setView("projects")}
+        >
+          <FolderKanban size={15} aria-hidden /> Projects
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "activity"}
+          className={view === "activity" ? "on" : ""}
+          onClick={() => setView("activity")}
+        >
+          <Activity size={15} aria-hidden /> Activity
+        </button>
+      </div>
+
+      {view === "projects" && (
+        <label className="search">
+          <Search size={15} aria-hidden />
+          <input
+            id="search"
+            type="search"
+            placeholder="Search projects"
+            aria-label="Search projects"
+            value={query}
+            onChange={(e) => setFilters({ query: e.target.value })}
+            onKeyDown={(e) => e.key === "Escape" && setFilters({ query: "" })}
+          />
+          {query ? (
+            <button
+              type="button"
+              className="icon-btn small"
+              aria-label="Clear search"
+              onClick={() => setFilters({ query: "" })}
+            >
+              <X size={14} />
+            </button>
+          ) : (
+            <kbd aria-hidden>/</kbd>
+          )}
+        </label>
+      )}
+
+      <div className="topbar-end">
+        {summary && (
+          <span
+            className={`scan-info ${error ? "bad" : ""}`}
+            data-tip={error ? error : `Read ${summary.projects.length} projects in ${summary.elapsedMs} ms`}
+          >
+            {error ? "Reload failed" : `Read ${relative(summary.scannedAt)} in ${summary.elapsedMs} ms`}
+          </span>
+        )}
+        <button
+          type="button"
+          className="btn"
+          onClick={() => void load()}
+          disabled={loading}
+          data-tip="Reload all projects (F5)"
+        >
+          <RefreshCw size={15} className={loading ? "spin" : ""} aria-hidden />
+          {loading ? "Reading" : "Reload"}
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Settings"
+          data-tip="Settings"
+          onClick={() => setSettingsOpen(true)}
+        >
+          <Settings2 size={17} />
+        </button>
+      </div>
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+    </header>
+  );
+}

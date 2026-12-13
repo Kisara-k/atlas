@@ -1,0 +1,67 @@
+---
+updated: 2026-12-13
+branch: main
+history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli]
+plan: docs/PLAN.md
+---
+
+# Handoff
+
+Current development state, written so a different person or coding agent can continue without the
+previous conversation. Overwrite it at each handoff (git keeps earlier versions). Durable decisions
+go to `docs/history/`, not here.
+
+## Goal
+Deliver what [SPEC.md](SPEC.md) specifies. M1 (the whole dashboard) is built; the remaining tasks
+need a person at the real window.
+
+## Constraints
+- Requirements and criteria are in [SPEC.md](SPEC.md); design in [ARCHITECTURE.md](ARCHITECTURE.md),
+  look in [DESIGN.md](DESIGN.md).
+- Atlas never writes to projects (N2); no changes to other projects or the templates.
+
+## State
+- [verified] `pnpm verify` passes: typecheck, ESLint, Prettier, 6 Vitest tests, rustfmt, clippy with
+  `-D warnings`, 30 Rust tests (AC1-AC6).
+- [verified] `pnpm app:build` builds `src-tauri/target/release/atlas.exe` (4.9 MB); `Atlas.lnk` points to it.
+- [verified] On the real workspace (ignored test `real_workspace`): 19 projects scanned in about
+  430 ms warm, 550 ms cold; activity (356 commits) in 120 ms; chronicle detail in 340 ms.
+- [verified] `scripts/readonly-check.ps1` passed: 18 repositories' `.git/index` and status unchanged
+  after 551 reads (AC10).
+- [verified] The interface on sample data in the browser at 1400 x 900 and 1000 x 700: list,
+  overview, commits with diff, handoff, activity.
+- [unverified] The release window with real data (AC7-AC9), Run, Folder, VS Code, Terminal, Launch
+  and Remote actions, reload on focus, the settings dialog.
+
+## Done since last handoff
+- Project created; back end (workspace, docs, git, builds, stack, scan, settings, actions) and
+  front end (list, detail tabs, activity, settings) built.
+
+## In progress
+- Nothing.
+
+## Working tree
+- Branch `main`, committed; no remote.
+
+## Next steps
+1. Open `Atlas.lnk` and work through T1-T3 in [PLAN.md](PLAN.md).
+2. Tick AC7-AC9 and mark M1 done.
+
+## Blockers and open questions
+- None.
+
+## Relevant files and records
+- Parsers: `src-tauri/src/docs.rs` (commands, handoff, plan, history), `src-tauri/src/git.rs`
+  (read-only git), `src-tauri/src/scan.rs` (assembly, flags). Front end: `src/app/`, `src/core/`.
+- Records: [stack](history/records/2026-12-13-tauri-react-stack.md),
+  [read-only Git](history/records/2026-12-13-read-conventions-git-cli.md).
+
+## Run and verify
+Commands are listed under Commands in [../AGENTS.md](../AGENTS.md); they are not repeated here.
+Last verification run: `pnpm verify` passed on 2026-12-13.
+
+## Gotchas
+- The front end calls `invoke` only inside Tauri; in a plain browser `src/core/api.ts` answers from
+  `src/core/sample.ts`, so `pnpm dev` shows invented projects, not the workspace.
+- Zustand selectors must return stable values (no `?? []` inline), or React loops.
+- `cargo test --lib real_workspace -- --ignored --nocapture` prints what Atlas sees in the real workspace.

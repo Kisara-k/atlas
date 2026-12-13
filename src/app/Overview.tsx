@@ -1,0 +1,357 @@
+import { FolderSearch, Play, Rocket } from "lucide-react";
+import { useState } from "react";
+import { api } from "../core/api";
+import { runnable } from "../core/filter";
+import { bytes, plural, relative, stamp } from "../core/format";
+import type { Build, CommandGroup, ProjectDetail } from "../core/types";
+import { useStore } from "./store";
+import { CopyButton, FlagChip, Markdown, Progress, TypeChip } from "./ui";
+
+function Stat({ label, value, sub, tip }: { label: string; value: string; sub?: string; tip?: string }) {
+  return (
+    <div className="stat" data-tip={tip}>
+      <span className="stat-label">{label}</span>
+      <span className="stat-value">{value}</span>
+      {sub && <span className="stat-sub">{sub}</span>}
+    </div>
+  );
+}
+
+function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; primary?: boolean }) {
+  const act = useStore((s) => s.act);
+  return (
+    <div className="cmd-group">
+      <span className={`cmd-label role-${group.role}`}>{group.label || "Command"}</span>
+      <span className="cmd-list">
+        {group.commands.length === 0 && <span className="muted">none</span>}
+        {group.commands.map((c) => (
+          <span key={c} className="cmd">
+            <code>{c}</code>
+            <CopyButton text={c} />
+            {runnable(c) && (
+              <button
+                type="button"
+                className={`icon-btn small ${primary && group.role === "run" ? "accent" : ""}`}
+                aria-label={`Run ${c} in a terminal`}
+                data-tip="Run in a new terminal"
+                onClick={() => void act(`Started ${c}`, () => api.runCommand(id, c))}
+              >
+                <Play size={13} />
+              </button>
+            )}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+function Commands({ d }: { d: ProjectDetail }) {
+  const [showScripts, setShowScripts] = useState(false);
+  const id = d.summary.id;
+  if (!d.commands && d.scripts.length === 0) {
+    return (
+      <section className="card">
+        <h3>Commands</h3>
+        <p className="muted">No Commands section in AGENTS.md and no package scripts.</p>
+      </section>
+    );
+  }
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h3>Commands</h3>
+        <span className="muted small">from AGENTS.md</span>
+      </div>
+      {d.commands?.notes.map((n) => (
+        <p key={n} className="cmd-note">
+          {n}
+        </p>
+      ))}
+      <div className="cmds">
+        {d.commands?.lines.map((line, i) => {
+          const hasCommands = line.groups.some((g) => g.commands.length > 0);
+          const plainText = line.text.replace(/`[^`]*`/g, "").replace(/[\s:;,.()-]/g, "");
+          return (
+            <div key={i} className="cmd-line">
+              {line.groups.map((g, j) => (
+                <CommandRow key={j} id={id} group={g} primary />
+              ))}
+              {(!hasCommands || plainText.length > 40) && <Markdown className="cmd-text" text={line.text} />}
+            </div>
+          );
+        })}
+      </div>
+      {d.scripts.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="btn quiet small"
+            onClick={() => setShowScripts(!showScripts)}
+            aria-expanded={showScripts}
+          >
+            {showScripts ? "Hide" : "Show"} {plural(d.scripts.length, "package script")}
+          </button>
+          {showScripts && (
+            <div className="scripts">
+              {d.scripts.map((s) => {
+                const cmd = s.dir ? `pnpm --dir ${s.dir} run ${s.name}` : `pnpm run ${s.name}`;
+                return (
+                  <div key={s.dir + s.name} className="script">
+                    <CommandRow
+                      id={id}
+                      group={{ label: (s.dir ? `${s.dir}/` : "") + s.name, role: "other", commands: [cmd] }}
+                    />
+                    <code className="script-body">{s.command}</code>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function BuildRow({
+  id,
+  root,
+  b,
+  codeTime,
+}: {
+  id: string;
+  root: string;
+  b: Build;
+  codeTime: number | null;
+}) {
+  const act = useStore((s) => s.act);
+  const stale =
+    (b.kind === "shortcut" || b.kind === "release") &&
+    b.modified != null &&
+    codeTime != null &&
+    codeTime > b.modified + 60;
+  return (
+    <div className="build">
+      <span className={`kind k-${b.kind}`}>{b.kind === "shortcut" ? "release" : b.kind}</span>
+      <span className="build-name" data-tip={b.target ?? b.path}>
+        {b.kind === "shortcut" ? `${b.name}.lnk` : b.name}
+      </span>
+      <span className="build-meta">
+        {!b.exists ? (
+          <span className="bad-text">target missing</span>
+        ) : (
+          <>
+            <span data-tip={stamp(b.modified)}>built {relative(b.modified)}</span>
+            {b.size != null && <span className="muted">{bytes(b.size)}</span>}
+            {stale && (
+              <span className="warn-text" data-tip={`Last code commit ${stamp(codeTime)}`}>
+                older than code
+              </span>
+            )}
+          </>
+        )}
+      </span>
+      <span className="build-actions">
+        <button
+          type="button"
+          className="btn small"
+          disabled={!b.exists}
+          onClick={() => void act(`Started ${b.name}`, () => api.launchBuild(id, b.path))}
+        >
+          <Rocket size={14} aria-hidden /> Launch
+        </button>
+        <button
+          type="button"
+          className="icon-btn small"
+          aria-label={`Show ${b.name} in Explorer`}
+          data-tip="Show in Explorer"
+          onClick={() => void act("", () => api.openFile(id, b.path.slice(root.length + 1), true))}
+        >
+          <FolderSearch size={14} />
+        </button>
+      </span>
+    </div>
+  );
+}
+
+export function Overview({ d }: { d: ProjectDetail }) {
+  const p = d.summary;
+  const g = p.git;
+  const setTab = useStore((s) => s.setTab);
+  const openCommit = useStore((s) => s.openCommit);
+  const goal = d.handoff?.sections.find((s) => s.title.toLowerCase().startsWith("goal"));
+  const next = d.handoff?.sections.find((s) => s.title.toLowerCase().startsWith("next"));
+  const blockers = d.handoff?.sections.find((s) => s.title.toLowerCase().startsWith("blockers"));
+  const plan = p.plan;
+  const codeTime = g.lastCodeCommit ?? g.head?.time ?? null;
+
+  return (
+    <div className="overview">
+      {p.description && <p className="lede">{p.description}</p>}
+      {p.flags.length > 0 && (
+        <div className="flags">
+          {p.flags.map((f) => (
+            <FlagChip key={f.kind} flag={f} />
+          ))}
+        </div>
+      )}
+      {p.errors.length > 0 && (
+        <div className="error-box">
+          {p.errors.map((e) => (
+            <p key={e}>{e}</p>
+          ))}
+        </div>
+      )}
+
+      <div className="stats">
+        <Stat
+          label="Last commit"
+          value={g.head ? relative(g.head.time) : g.isRepo ? "none yet" : "no Git"}
+          sub={g.head?.subject}
+          tip={g.head ? stamp(g.head.time) : undefined}
+        />
+        <Stat label="Commits" value={String(g.commitCount)} sub={`${g.commits30d} in the last 30 days`} />
+        <Stat
+          label="Working tree"
+          value={g.changes.total ? plural(g.changes.total, "change") : g.isRepo ? "clean" : "-"}
+          sub={
+            g.changes.total
+              ? [
+                  g.changes.staged && `${g.changes.staged} staged`,
+                  g.changes.unstaged && `${g.changes.unstaged} unstaged`,
+                  g.changes.untracked && `${g.changes.untracked} new`,
+                ]
+                  .filter(Boolean)
+                  .join(", ")
+              : g.branch
+                ? `on ${g.branch}`
+                : undefined
+          }
+        />
+        <Stat
+          label="Remote"
+          value={
+            !g.remoteUrl ? "none" : g.ahead || g.behind ? `${g.ahead} ahead, ${g.behind} behind` : "in step"
+          }
+          sub={
+            g.remoteUrl ? `${g.upstream ?? "no upstream"}, fetched ${relative(d.lastFetch)}` : "local only"
+          }
+          tip={g.remoteUrl ?? undefined}
+        />
+        <div
+          className="stat clickable"
+          onClick={() => setTab("plan")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && setTab("plan")}
+        >
+          <span className="stat-label">Plan</span>
+          <span className="stat-value">
+            {plan && plan.milestonesTotal
+              ? `${plan.milestonesDone} of ${plan.milestonesTotal} milestones`
+              : plan
+                ? plural(plan.tasksOpen, "open task")
+                : "no plan"}
+          </span>
+          {plan && plan.milestonesTotal > 0 && (
+            <Progress done={plan.milestonesDone} total={plan.milestonesTotal} />
+          )}
+          {plan?.current && <span className="stat-sub">{plan.current}</span>}
+        </div>
+        <div
+          className="stat clickable"
+          onClick={() => setTab("handoff")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && setTab("handoff")}
+        >
+          <span className="stat-label">Handoff</span>
+          <span className="stat-value">{p.handoff?.updated ?? "none"}</span>
+          {p.handoff && (
+            <span className="stat-sub">
+              <span className="ok-text">{p.handoff.verified} verified</span>
+              {p.handoff.unverified > 0 && (
+                <span className="warn-text">, {p.handoff.unverified} unverified</span>
+              )}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="two-col">
+        <div className="col">
+          {goal && (
+            <section className="card">
+              <h3>Goal</h3>
+              <Markdown text={goal.body} from="docs/HANDOFF.md" onDoc={() => setTab("docs")} />
+            </section>
+          )}
+          {next && (
+            <section className="card">
+              <h3>Next steps</h3>
+              <Markdown text={next.body} from="docs/HANDOFF.md" />
+            </section>
+          )}
+          {blockers && blockers.body.trim() && !/^-?\s*none\.?$/i.test(blockers.body.trim()) && (
+            <section className="card">
+              <h3>Blockers and open questions</h3>
+              <Markdown text={blockers.body} from="docs/HANDOFF.md" />
+            </section>
+          )}
+          {d.commits.length > 0 && (
+            <section className="card">
+              <div className="card-head">
+                <h3>Recent commits</h3>
+                <button type="button" className="btn quiet small" onClick={() => setTab("commits")}>
+                  All commits
+                </button>
+              </div>
+              <ul className="mini-commits">
+                {d.commits.slice(0, 6).map((c) => (
+                  <li key={c.hash}>
+                    <button type="button" onClick={() => openCommit(p.id, c.hash)}>
+                      <TypeChip kind={c.kind} breaking={c.breaking} />
+                      <span className="subject">
+                        {c.kind ? c.subject.replace(/^[^:]+:\s*/, "") : c.subject}
+                      </span>
+                      <span className="when" data-tip={stamp(c.time)}>
+                        {relative(c.time)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+        <div className="col">
+          <Commands d={d} />
+          {p.builds.length > 0 && (
+            <section className="card">
+              <h3>Builds</h3>
+              <div className="builds">
+                {p.builds.map((b) => (
+                  <BuildRow key={b.path} id={p.id} root={p.path} b={b} codeTime={codeTime} />
+                ))}
+              </div>
+            </section>
+          )}
+          {p.index && (
+            <section className="card">
+              <h3>Index entry</h3>
+              <dl className="facts">
+                <dt>Status</dt>
+                <dd>{p.index.status}</dd>
+                <dt>Template</dt>
+                <dd>{p.index.template}</dd>
+                <dt>Notes</dt>
+                <dd>{p.index.notes}</dd>
+              </dl>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

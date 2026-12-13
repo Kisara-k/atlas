@@ -1,0 +1,35 @@
+[package]
+name = "atlas"
+version = "0.1.0"
+description = "Atlas: dashboard for the Agentic workspace"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+# The `_lib` suffix keeps the library name distinct from the binary on Windows,
+# see https://github.com/rust-lang/cargo/issues/8519
+name = "atlas_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
+
+# Size and speed for the executable. https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

@@ -1,0 +1,239 @@
+import {
+  Code2,
+  ExternalLink,
+  FolderOpen,
+  Pin,
+  PinOff,
+  Play,
+  RefreshCw,
+  SquareTerminal,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { api } from "../core/api";
+import { runnable, statusOf } from "../core/filter";
+import type { ProjectDetail, ProjectSummary } from "../core/types";
+import { ChangesTab, CommitsTab } from "./GitTabs";
+import { Overview } from "./Overview";
+import { useStore, type Tab } from "./store";
+import { DocsTab, HandoffTab, HistoryTab, PlanTab } from "./Tabs";
+import { Empty, Spinner } from "./ui";
+
+const NO_TAGS: string[] = [];
+
+function TagEditor({ id }: { id: string }) {
+  const tags = useStore((s) => s.settings.tags[id] ?? NO_TAGS);
+  const setTags = useStore((s) => s.setTags);
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const t = draft.trim().replace(/^#/, "");
+    if (t) setTags(id, [...tags, t]);
+    setDraft("");
+  };
+  return (
+    <div className="tags" aria-label="Personal tags">
+      {tags.map((t) => (
+        <span key={t} className="tag-chip">
+          #{t}
+          <button
+            type="button"
+            aria-label={`Remove tag ${t}`}
+            onClick={() =>
+              setTags(
+                id,
+                tags.filter((x) => x !== t),
+              )
+            }
+          >
+            <X size={11} />
+          </button>
+        </span>
+      ))}
+      <input
+        className="tag-input"
+        placeholder="+ tag"
+        aria-label="Add a personal tag"
+        value={draft}
+        size={Math.max(5, draft.length + 1)}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            add();
+          } else if (e.key === "Escape") setDraft("");
+        }}
+        onBlur={add}
+      />
+    </div>
+  );
+}
+
+function Header({ p }: { p: ProjectSummary }) {
+  const pins = useStore((s) => s.settings.pins);
+  const togglePin = useStore((s) => s.togglePin);
+  const act = useStore((s) => s.act);
+  const loadDetail = useStore((s) => s.loadDetail);
+  const loading = useStore((s) => s.details[p.id]?.loading);
+  const pinned = pins.includes(p.id);
+  const run = p.primaryCommands.find((g) => g.role === "run")?.commands.find(runnable);
+  const status = statusOf(p);
+
+  return (
+    <div className="detail-head">
+      <div className="title-row">
+        <h2>{p.name}</h2>
+        <span className={`status s-${status}`}>{status}</span>
+        <span className="path" data-tip={p.path}>
+          {p.id}
+        </span>
+        <span className="spacer" />
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={pinned ? "Unpin" : "Pin to the top"}
+          aria-pressed={pinned}
+          data-tip={pinned ? "Unpin" : "Pin to the top"}
+          onClick={() => togglePin(p.id)}
+        >
+          {pinned ? <PinOff size={16} /> : <Pin size={16} />}
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Reload this project"
+          data-tip="Reload this project"
+          onClick={() => void loadDetail(p.id, true)}
+          disabled={loading}
+        >
+          <RefreshCw size={16} className={loading ? "spin" : ""} />
+        </button>
+      </div>
+      {p.exists && (
+        <div className="action-row">
+          {run && (
+            <button
+              type="button"
+              className="btn primary"
+              data-tip={`Run ${run} in a new terminal`}
+              onClick={() => void act(`Started ${run}`, () => api.runCommand(p.id, run))}
+            >
+              <Play size={15} aria-hidden /> Run
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void act("", () => api.openProject(p.id, "folder"))}
+          >
+            <FolderOpen size={15} aria-hidden /> Folder
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void act("", () => api.openProject(p.id, "editor"))}
+          >
+            <Code2 size={15} aria-hidden /> VS Code
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void act("", () => api.openProject(p.id, "terminal"))}
+          >
+            <SquareTerminal size={15} aria-hidden /> Terminal
+          </button>
+          {p.git.remoteUrl && (
+            <button
+              type="button"
+              className="btn quiet"
+              data-tip={p.git.remoteUrl}
+              onClick={() => void act("", () => api.openRemote(p.id))}
+            >
+              <ExternalLink size={15} aria-hidden /> Remote
+            </button>
+          )}
+          <TagEditor id={p.id} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+const TABS: { key: Tab; label: string; count?: (d: ProjectDetail) => number | null }[] = [
+  { key: "overview", label: "Overview" },
+  { key: "plan", label: "Plan", count: (d) => d.plan?.tasks.filter((t) => !t.done).length ?? null },
+  { key: "handoff", label: "Handoff" },
+  { key: "history", label: "Decisions", count: (d) => d.history.length },
+  { key: "commits", label: "Commits", count: (d) => d.summary.git.commitCount },
+  { key: "changes", label: "Changes", count: (d) => d.changes.length },
+  { key: "docs", label: "Docs", count: (d) => d.docs.length },
+];
+
+export function ProjectDetailPane() {
+  const selected = useStore((s) => s.selected);
+  const summary = useStore((s) => s.summary);
+  const tab = useStore((s) => s.tab);
+  const setTab = useStore((s) => s.setTab);
+  const state = useStore((s) => (selected ? s.details[selected] : undefined));
+  const loadDetail = useStore((s) => s.loadDetail);
+  const p = summary?.projects.find((x) => x.id === selected);
+
+  useEffect(() => {
+    if (selected) void loadDetail(selected);
+  }, [selected, loadDetail]);
+
+  if (!p) {
+    return (
+      <section className="panel detail-panel glass center" aria-label="Project">
+        <Empty title="Select a project">
+          Pick a project on the left to see its plan, handoff, history, commits and commands.
+        </Empty>
+      </section>
+    );
+  }
+  const d = state?.data;
+  return (
+    <section className="panel detail-panel glass" aria-label={p.name}>
+      <Header p={d?.summary ?? p} />
+      {!p.exists ? (
+        <div className="tab-body">
+          <Empty title="The folder is missing">
+            PROJECTS.md lists <code>{p.index?.path}</code>, but there is no such folder. Notes:{" "}
+            {p.index?.notes || "none"}.
+          </Empty>
+        </div>
+      ) : (
+        <>
+          <div className="tabs" role="tablist" aria-label="Project views">
+            {TABS.map((t) => {
+              const n = d && t.count ? t.count(d) : null;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.key}
+                  className={tab === t.key ? "on" : ""}
+                  onClick={() => setTab(t.key)}
+                >
+                  {t.label}
+                  {n != null && n > 0 && <span className="count">{n}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <div className="tab-body" role="tabpanel">
+            {state?.error && <Empty title="This project could not be read">{state.error}</Empty>}
+            {!d && !state?.error && <Spinner label="Reading the project" />}
+            {d && tab === "overview" && <Overview d={d} />}
+            {d && tab === "plan" && <PlanTab d={d} />}
+            {d && tab === "handoff" && <HandoffTab d={d} />}
+            {d && tab === "history" && <HistoryTab d={d} />}
+            {d && tab === "commits" && <CommitsTab d={d} />}
+            {d && tab === "changes" && <ChangesTab d={d} />}
+            {d && tab === "docs" && <DocsTab d={d} />}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

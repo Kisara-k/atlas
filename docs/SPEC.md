@@ -1,0 +1,119 @@
+---
+status: active
+updated: 2026-12-13
+---
+
+# Specification: atlas
+
+Required product behavior: what must be true and why, not how. Design is in
+[ARCHITECTURE.md](ARCHITECTURE.md), work in [PLAN.md](PLAN.md). Requirements and acceptance criteria
+exist only here (no separate PRD or requirements document); other documents refer to their ids.
+Lasting behavior only; per-change visual detail belongs in design, plan or tests.
+
+## Objective
+The owner runs many independent projects in one Agentic workspace, each its own Git repository with
+the same document layout (agent instructions with commands, plan, handoff, history records). Seeing
+where each project stands today means opening every folder, reading several documents and running Git
+by hand. Atlas shows the whole workspace on one screen: which projects moved recently, what changed,
+what is planned and unverified, how to start or build each one and whether its release build is
+current. Success: the owner answers "what was done, where does each project stand, how do I run it"
+without leaving the app, and nothing in any project is changed by looking.
+
+## Users and scenarios
+One user, the workspace owner, on Windows, often alongside coding agents that change the projects.
+
+### S1 (P1): Survey the workspace
+Open Atlas and see every project with its category, status, stack, recent activity, uncommitted work
+and plan progress; filter and sort to find the ones that need attention. Independent check: the list
+matches the folders on disk and their Git state.
+
+### S2 (P1): Understand one project
+Select a project and read its goal, current state, next steps, plan, decisions, commit history and
+uncommitted changes, with its documents rendered. Independent check: the content matches the
+project's files and `git log`.
+
+### S3 (P1): Run or build a project
+From a project, copy or run its documented commands in a terminal, open the folder, editor or
+terminal, and start the latest release build; see whether that build is older than the last commit.
+
+### S4 (P2): Follow recent work across projects
+See a single feed of recent commits across all projects and a calendar of activity per day.
+
+### S5 (P2): Organize
+Pin projects and give them personal tags that only Atlas stores.
+
+## Functional requirements
+| Id | Priority | Requirement | Scenario |
+|---|---|---|---|
+| R1 | P1 | Discover every project folder under the workspace categories (Apps, Games, Experiments, Services, Standalone, Archive) and join each with its row in the workspace index (`PROJECTS.md`): status, template, notes. Index rows without a folder and indexed categories' folders without a row are flagged. | S1 |
+| R2 | P1 | The project list shows per project: name, category, index status, one-line description, stack tags, current branch, count of uncommitted files, commits ahead of or behind upstream (or no remote), time of last commit, commits per week over the last 12 weeks, and open and done plan tasks. | S1 |
+| R3 | P1 | The list can be searched by text (name, description, notes, tags), filtered by category, status, stack tag, personal tag and attention flag, and sorted by last activity, name, category, uncommitted files, recent commit count or plan progress. Filter and sort choices persist between runs. | S1 |
+| R4 | P1 | Attention flags are derived per project: uncommitted changes, unpushed commits, behind upstream, no remote, not a Git repository or no commits, release build older than the last commit, unfilled template placeholders in `AGENTS.md`, missing from the index or missing on disk, a linked worktree, a broken build shortcut. Unverified handoff items are counted, not flagged, since nearly every project has some. | S1 |
+| R5 | P1 | A project's overview shows its description, the handoff's goal, updated date and next steps, its commands parsed from the `## Commands` section of `AGENTS.md` (and, where present, the package scripts), its builds and its attention flags. | S2, S3 |
+| R6 | P1 | The plan view shows milestones with status and the plan's tasks with done or open state. | S2 |
+| R7 | P1 | The handoff view shows the handoff with state items labelled verified, unverified or other, and the rest rendered as Markdown. | S2 |
+| R8 | P1 | The history view lists history records (date, kind, title, summary, tags) and opens a record. | S2 |
+| R9 | P1 | The commits view lists commits (hash, date, author, subject, Conventional Commit type and scope) and shows a commit's changed files and diff. | S2 |
+| R10 | P1 | The changes view lists uncommitted files with their status and shows each file's diff. | S2 |
+| R11 | P2 | The documents view lists the project's Markdown documents (root and `docs/`) and renders the selected one. | S2 |
+| R12 | P1 | Builds: the root `.lnk` shortcuts and their target with its modification time and whether it exists, plus executables found in the release and debug output folders. A release build older than the last commit is marked stale. | S3 |
+| R13 | P1 | Actions: open the project folder, open it in VS Code, open a terminal there, run a listed command in a new terminal window in the project folder, copy a command, launch a build, open the remote URL. Each action is started only by the user. | S3 |
+| R14 | P2 | A workspace activity view shows the most recent commits across all projects, newest first, and commit counts per day for the last year. | S4 |
+| R15 | P2 | Pins and personal tags are stored by Atlas in its own settings, never in a project. Pinned projects sort first. | S5 |
+| R16 | P1 | The data is reloaded on demand and when the window regains focus after a minute or more; the workspace root is found automatically and can be changed in settings. | S1 |
+
+## Non-functional requirements
+| Id | Requirement | Measure |
+|---|---|---|
+| N1 | Fast enough to open often | Workspace summary of 20 projects loads in under 3 s cold, under 1.5 s warm, on this machine |
+| N2 | Read-only toward projects | No file in any project changes by browsing; Git runs only read commands with optional locks off |
+| N3 | Local only | No network access except opening a remote URL in the browser when asked |
+| N4 | Robust to uneven projects | A project missing any document, Git, or with malformed files still lists, with the gap shown and no error dialog |
+
+## Constraints
+- Windows 11, native paths; Git for Windows on `PATH`.
+- The workspace conventions are read as they are; Atlas must not require changes to existing
+  projects, templates or instructions.
+- Personal use; no installer.
+
+## Out of scope
+- Changing projects: committing, pulling, pushing, fetching, editing documents, creating projects.
+- An embedded terminal; commands run in an external terminal window.
+- Remote hosting data (pull requests, CI, issues).
+- Running or monitoring long-lived processes started from Atlas.
+
+## Acceptance criteria
+Tick `[x]` only after the check has been run.
+- [x] AC1 (R1, N4): Given a workspace fixture with an indexed project, an unindexed project, an index
+  row without a folder, a folder without Git and a project with no documents, when the workspace is
+  scanned, then all four folders are listed with their flags and the missing row is listed as missing.
+  Check: `cargo test -p atlas --lib workspace`.
+- [x] AC2 (R5): Given an `AGENTS.md` with a Commands section of labelled bullets, when parsed, then
+  each label maps to its commands in order. Check: `cargo test -p atlas --lib docs`.
+- [x] AC3 (R6, R7, R8): Given plan, handoff and history fixtures, when parsed, then milestones, task
+  states, labelled state items and history entries are returned. Check: `cargo test -p atlas --lib docs`.
+- [x] AC4 (R2, R9, R10): Given a temporary Git repository with commits and an uncommitted file, when
+  read, then branch, log with conventional types, changed files, diff and status are returned, , and
+  `.git/index` is byte-for-byte unchanged although a tracked file was made stat-dirty. Check: `cargo test -p atlas --lib git`.
+- [x] AC5 (R12): Given a Windows `.lnk` file, when parsed, then its local target path is returned.
+  Check: `cargo test -p atlas --lib builds`.
+- [x] AC6 (R3, R4, R15): Given project summaries, when filtered and sorted, then pins come first and
+  each filter narrows as specified. Check: `pnpm test`.
+- [ ] AC7 (R1-R13, real workspace): In the release build on the real workspace at 1400 x 900 and
+  1000 x 700, the list shows all projects, a project's overview, plan, handoff, history, commits with
+  a diff, changes and documents render, and copy and open-folder work. Check: run the release build and
+  look; screenshots in the session notes.
+- [ ] AC8 (R14): The activity view lists recent commits across projects with project names and a day
+  calendar. Check: as AC7.
+- [ ] AC9 (N1): Summary load time is logged and under the measure. Check: release build, timing shown
+  in the status bar.
+- [x] AC10 (N2): After reading everything Atlas can show for every project (details, documents,
+  commit and file diffs), each repository's `.git/index` hash and write time and its
+  `git status --porcelain` output are unchanged. Check: `scripts/readonly-check.ps1`.
+
+## Open questions
+- None.
+
+## Changing this specification
+Requirement changes need the user's agreement. Record the reason as a history record and, if an earlier
+requirement is replaced, say which one. Refine a covered requirement in place; never renumber or reuse ids.

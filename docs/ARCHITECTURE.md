@@ -1,0 +1,88 @@
+# Architecture
+
+How the system is, or is planned to be, built. States the current outcome only: reasoning and rejected
+alternatives belong in [history/](history/README.md), required behavior in [SPEC.md](SPEC.md), upcoming
+work in [PLAN.md](PLAN.md).
+
+Status: implemented
+
+## Context and scope
+Atlas is a Tauri 2 desktop window. It reads the Agentic workspace on disk (category folders, the
+`PROJECTS.md` index, each project's documents and Git repository) and starts external programs when the
+user asks (Explorer, VS Code, Windows Terminal or PowerShell, a build's `.lnk`, the default browser).
+It writes only its own settings file. External actors: the file system, the `git` executable, the
+Windows shell.
+
+## Overview
+A Rust back end does all reading and parsing and exposes a small set of Tauri commands; a React +
+TypeScript front end renders and filters. Git is read by running the `git` CLI (read-only subcommands,
+`--no-optional-locks`), so behavior matches what the owner sees in a terminal. The summary of all
+projects is built in parallel, one thread per project; heavier data (full log, diffs, documents) is
+loaded per project on demand.
+
+## Components
+| Component | Responsibility (what it owns, and what it does not) | Location |
+|---|---|---|
+| Workspace | Locate the root, list category folders, parse `PROJECTS.md`, join both, derive index flags | `src-tauri/src/workspace.rs` |
+| Docs | Parse Markdown documents: front matter, `AGENTS.md` commands, handoff, plan, history index, README description; list documents. No file I/O beyond reading | `src-tauri/src/docs.rs`, `src-tauri/src/markdown.rs` |
+| Git | Run read-only git commands and parse their output (status, branch, upstream, log, per-week counts, commit and file diffs) | `src-tauri/src/git.rs` |
+| Builds | Parse `.lnk` targets, find release and debug executables, compare with the last commit | `src-tauri/src/builds.rs` |
+| Stack | Detect stack tags from manifest files | `src-tauri/src/stack.rs` |
+| Scan | Assemble a `ProjectSummary` per project in parallel and the `ProjectDetail` for one | `src-tauri/src/scan.rs` |
+| Settings | Atlas's own settings (workspace root override, pins, personal tags, UI choices) as JSON in the app config folder | `src-tauri/src/settings.rs` |
+| Actions | Start external programs on request | `src-tauri/src/actions.rs` |
+| Commands | Tauri command layer: thin wrappers that run work off the UI thread | `src-tauri/src/lib.rs` |
+| Front end | Views, filtering, sorting, Markdown rendering | `src/` |
+
+## Dependencies
+- `lib.rs (commands) -> scan -> {workspace, docs, git, builds, stack}`; `docs -> markdown`.
+- `lib.rs -> settings`, `lib.rs -> actions`. No module depends on `lib.rs`.
+- The `git` executable is touched only in `git.rs`; process launching only in `actions.rs` and
+  `git.rs`; the settings file only in `settings.rs`.
+- Front end: `features/* -> app/store -> core/api` (the only module calling `invoke`), `core/filter`
+  is pure and unit-tested.
+
+## Interfaces
+| Interface | Provider | Consumers | Contract (where defined) | Stability |
+|---|---|---|---|---|
+| Tauri commands `workspace_summary`, `project_detail`, `commit_diff`, `file_diff`, `read_doc`, `activity`, `get_settings`, `save_settings`, `open_path`, `open_in_editor`, `open_terminal`, `run_in_terminal`, `open_url` | `lib.rs` | `src/core/api.ts` | Rust types in `src-tauri/src/model.rs`, mirrored in `src/core/types.ts` | draft |
+| Workspace conventions read | the projects | Docs, Workspace | `Templates/` layout: `AGENTS.md` `## Commands` bullets `- Label: \`cmd\``, `docs/HANDOFF.md` and `docs/PLAN.md` front matter, `docs/history/INDEX.md` lines `- date \| kind \| [title](path) - summary [tags: ...]` | external, parsed leniently |
+
+## Data and state
+- Nothing is cached on disk; every load reads the current files.
+- Settings: `%APPDATA%\dev.local.atlas\settings.json` (Tauri app config dir), written only by
+  `save_settings`. A corrupt file is replaced by defaults and the old one kept as `.bak`.
+- Paths sent from the front end to actions or file reads are checked to lie inside the workspace root.
+
+## Cross-cutting concerns
+- Errors: per-project problems become fields (`errors: Vec<String>`) and flags in the summary, never
+  a failed command (N4). Command-level errors return a string shown in a banner.
+- Git processes run with `CREATE_NO_WINDOW`, `GIT_OPTIONAL_LOCKS=0`, `--no-optional-locks`,
+  `core.quotepath=off`, and a terminal prompt disabled (`GIT_TERMINAL_PROMPT=0`).
+- Security: CSP restricted to self; no remote content; Markdown is rendered without raw HTML.
+- Performance: summary uses `std::thread::scope`, about five git calls per project.
+
+## Quality strategy
+- Rust unit tests per module with temporary directories and real temporary Git repositories (AC1-AC5).
+- Front-end unit tests for filtering, sorting and flags with Vitest (AC6).
+- `scripts/readonly-check.ps1` records each project's `git status --porcelain` before and after a
+  scan to show N2 (AC10).
+- Runtime UI checks in the release build against the real workspace (AC7-AC9).
+- Verify: `pnpm verify` (typecheck, lint, front-end tests, `cargo fmt --check`, clippy, Rust tests).
+
+## Runtime and deployment
+`pnpm app:build` builds `src-tauri/target/release/atlas.exe` without an installer; the git-ignored
+`Atlas.lnk` in the project root points to it.
+
+## Significant design decisions
+Current outcome only; reasoning, alternatives and superseded decisions are in the linked records.
+Decided by: `owner` (the owner asked for or approved it) or `agent` (not reviewed by the owner), as in
+the record's `decided-by`.
+| Id | Decision | Decided by | Status | History record |
+|---|---|---|---|---|
+| D1 | Tauri 2 + React + Rust, matching the sibling apps | owner | accepted | 2026-12-13-tauri-react-stack |
+| D2 | Read projects as they are; git via the CLI, read-only; no project changes required | agent | accepted | 2026-12-13-read-conventions-git-cli |
+
+## Risks and open questions
+- Projects that drift from the template layout lose detail (shown as missing, not as errors).
+- `.lnk` parsing covers local targets only (network or ID-list-only targets show as unresolved).

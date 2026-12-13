@@ -1,0 +1,212 @@
+import { create } from "zustand";
+import { api, errorText } from "../core/api";
+import { DEFAULT_FILTERS, type Filters } from "../core/filter";
+import type { ActivityCommit, ProjectDetail, Settings, WorkspaceSummary } from "../core/types";
+
+export type View = "projects" | "activity";
+export type Tab = "overview" | "plan" | "handoff" | "history" | "commits" | "changes" | "docs";
+
+interface Ui {
+  filters: Filters;
+  view: View;
+  selected: string | null;
+  tab: Tab;
+}
+
+interface DetailState {
+  data?: ProjectDetail;
+  loading: boolean;
+  error?: string;
+}
+
+interface Store {
+  summary: WorkspaceSummary | null;
+  loading: boolean;
+  error: string | null;
+  settings: Settings;
+  filters: Filters;
+  view: View;
+  selected: string | null;
+  tab: Tab;
+  /** A commit to show when the commits tab opens (from the activity feed). */
+  focusCommit: string | null;
+  details: Record<string, DetailState>;
+  activity: ActivityCommit[] | null;
+  activityError: string | null;
+  toast: { text: string; bad: boolean; id: number } | null;
+
+  init: () => Promise<void>;
+  load: () => Promise<void>;
+  loadDetail: (id: string, force?: boolean) => Promise<void>;
+  loadActivity: () => Promise<void>;
+  select: (id: string | null) => void;
+  setTab: (tab: Tab) => void;
+  setView: (view: View) => void;
+  setFilters: (patch: Partial<Filters>) => void;
+  togglePin: (id: string) => void;
+  setTags: (id: string, tags: string[]) => void;
+  saveSettings: (patch: Partial<Settings>) => Promise<string | null>;
+  openCommit: (projectId: string, hash: string) => void;
+  notify: (text: string, bad?: boolean) => void;
+  act: (label: string, run: () => Promise<void>) => Promise<void>;
+}
+
+const EMPTY_SETTINGS: Settings = { workspaceRoot: "", pins: [], tags: {}, ui: null };
+
+function readUi(settings: Settings): Partial<Ui> {
+  const ui = settings.ui as Partial<Ui> | null;
+  if (!ui || typeof ui !== "object") return {};
+  return { ...ui, filters: { ...DEFAULT_FILTERS, ...(ui.filters ?? {}) } };
+}
+
+let saveTimer = 0;
+
+export const useStore = create<Store>((set, get) => {
+  // Persist view state shortly after it changes.
+  const persist = () => {
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(() => {
+      const { filters, view, selected, tab, settings } = get();
+      const ui: Ui = { filters, view, selected, tab };
+      const next = { ...settings, ui };
+      set({ settings: next });
+      api.saveSettings(next).catch(() => {});
+    }, 400);
+  };
+
+  return {
+    summary: null,
+    loading: false,
+    error: null,
+    settings: EMPTY_SETTINGS,
+    filters: DEFAULT_FILTERS,
+    view: "projects",
+    selected: null,
+    tab: "overview",
+    focusCommit: null,
+    details: {},
+    activity: null,
+    activityError: null,
+    toast: null,
+
+    init: async () => {
+      try {
+        const settings = await api.getSettings();
+        const ui = readUi(settings);
+        set({
+          settings,
+          filters: ui.filters ?? DEFAULT_FILTERS,
+          view: ui.view ?? "projects",
+          selected: ui.selected ?? null,
+          tab: ui.tab ?? "overview",
+        });
+      } catch {
+        // Defaults are fine.
+      }
+      await get().load();
+    },
+
+    load: async () => {
+      if (get().loading) return;
+      set({ loading: true });
+      try {
+        const summary = await api.summary();
+        const { selected } = get();
+        const keep = selected && summary.projects.some((p) => p.id === selected);
+        set({
+          summary,
+          error: null,
+          loading: false,
+          selected: keep ? selected : null,
+          // Details and activity are reloaded lazily after a refresh.
+          details: {},
+          activity: get().view === "activity" ? get().activity : null,
+        });
+        const sel = get().selected;
+        if (sel) void get().loadDetail(sel);
+        if (get().view === "activity") void get().loadActivity();
+      } catch (e) {
+        set({ error: errorText(e), loading: false });
+      }
+    },
+
+    loadDetail: async (id, force = false) => {
+      const cur = get().details[id];
+      if (!force && (cur?.loading || cur?.data)) return;
+      set((s) => ({ details: { ...s.details, [id]: { ...cur, loading: true, error: undefined } } }));
+      try {
+        const data = await api.detail(id);
+        set((s) => ({ details: { ...s.details, [id]: { data, loading: false } } }));
+      } catch (e) {
+        set((s) => ({ details: { ...s.details, [id]: { loading: false, error: errorText(e) } } }));
+      }
+    },
+
+    loadActivity: async () => {
+      try {
+        set({ activity: await api.activity(), activityError: null });
+      } catch (e) {
+        set({ activityError: errorText(e) });
+      }
+    },
+
+    select: (id) => {
+      set({ selected: id, focusCommit: null });
+      if (id) void get().loadDetail(id);
+      persist();
+    },
+    setTab: (tab) => {
+      set({ tab });
+      persist();
+    },
+    setView: (view) => {
+      set({ view });
+      if (view === "activity" && !get().activity) void get().loadActivity();
+      persist();
+    },
+    setFilters: (patch) => {
+      set((s) => ({ filters: { ...s.filters, ...patch } }));
+      persist();
+    },
+    togglePin: (id) => {
+      const { settings } = get();
+      const pins = settings.pins.includes(id)
+        ? settings.pins.filter((p) => p !== id)
+        : [...settings.pins, id];
+      void get().saveSettings({ pins });
+    },
+    setTags: (id, tags) => {
+      const clean = [...new Set(tags.map((t) => t.trim()).filter(Boolean))];
+      const next = { ...get().settings.tags };
+      if (clean.length) next[id] = clean;
+      else delete next[id];
+      void get().saveSettings({ tags: next });
+    },
+    saveSettings: async (patch) => {
+      const prev = get().settings;
+      const next = { ...prev, ...patch };
+      set({ settings: next });
+      try {
+        set({ settings: await api.saveSettings(next) });
+        return null;
+      } catch (e) {
+        set({ settings: prev });
+        return errorText(e);
+      }
+    },
+    openCommit: (projectId, hash) => {
+      set({ view: "projects", selected: projectId, tab: "commits", focusCommit: hash });
+      void get().loadDetail(projectId);
+      persist();
+    },
+    notify: (text, bad = false) => set({ toast: { text, bad, id: Date.now() } }),
+    act: async (label, run) => {
+      try {
+        await run();
+        if (label) get().notify(label);
+      } catch (e) {
+        get().notify(errorText(e), true);
+      }
+    },
+  };
+});
