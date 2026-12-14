@@ -21,9 +21,13 @@ pane on the right.
 ## Layout
 - Top bar: brand, Projects or Activity switch, search (`/`), scan time, Reload, Settings.
 - Projects: list panel (47%) and detail panel (53%). List rows are two lines: name, status and an
-  attention dot above; category, stack, personal tags and description below. Fixed columns follow for
-  Git state, a 12-week sparkline, plan progress and last activity. Below 1180 px the sparkline column
-  goes. Below 960 px only the activity column stays.
+  attention dot above; category, stack and description below (personal tags too, when the Tags column
+  is not shown). Optional columns follow, by default Git (128 px), Tags (120 px, two pills and +N),
+  12 weeks (72), Plan (74) and Active (76). The user hides, shows and reorders them; the list measures
+  its width and drops visible columns that do not fit in the order 12 weeks, Plan, Tags, Git, Active.
+  At 1920 px all fit, at 1400 px Git, Tags and Active, at 1000 px Active only.
+- Filter row: Category segments, then Attention, Status, Stack, a Tags dropdown (all-of tags,
+  Untagged), Sort, and a Columns icon dropdown.
 - Detail: title row (name, status, path, pin, reload), an action row (one primary Run, then Folder,
   VS Code, Terminal, a quiet Remote, and personal tags at the end), then tabs. When the tabs do not
   fit they scroll sideways with no scrollbar: a 28 px fade marks the clipped edge, the mouse wheel
@@ -43,8 +47,20 @@ pane on the right.
 - Diffs: a well with monospace 12 px lines, added lines on a green tint, removed lines on a red tint,
   hunk headers in info blue.
 - Hover boxes: one styled popover for every `[data-tip]`, which allows line breaks.
+- Menus (Radix context and dropdown menus): the hover-box surface, 10 px radius, 4 px padding, 30 px
+  items with a 16 px muted icon slot, label, and a muted right hint (a command, a count, "no room");
+  an uppercase 11 px title; `--hover` on the highlighted item; separators in `--line`. Checkbox items
+  show a check in the icon slot and stay open when toggled.
+- Row menu order: title, Open details; Run, Launch build; Open folder, VS Code, terminal, remote;
+  Pin, Tags submenu (toggle known tags, New tag... focuses the detail tag field), Filter by tag;
+  Copy path. Items a project cannot do are left out, not disabled.
+- Column headers: grab cursor, drag horizontally (pointer events) with a 2 px accent bar where the
+  column will land; right-click for Move left/right, Hide, the column checklist and Reset.
 
 ## Accessibility
 Every action is a button with a name; tabs use `role="tab"` with `aria-selected`. `/` focuses search,
 arrow keys move through the project list, and Escape closes the settings dialog and clears search.
+Shift+F10 or the Menu key opens a focused row's menu; menus take arrow keys, typeahead and Escape,
+and return focus to the row. Column order is also editable from the keyboard through the header and
+Columns menus.
 Reduced motion turns animations off, and reduced transparency makes panels solid.

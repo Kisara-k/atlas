@@ -24,7 +24,17 @@ const NO_TAGS: string[] = [];
 function TagEditor({ id }: { id: string }) {
   const tags = useStore((s) => s.settings.tags[id] ?? NO_TAGS);
   const setTags = useStore((s) => s.setTags);
+  const allTags = useStore((s) => s.settings.tags);
+  const tagFocus = useStore((s) => s.tagFocus);
   const [draft, setDraft] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!tagFocus) return;
+    // After a closing menu has returned focus to its trigger.
+    const frame = requestAnimationFrame(() => input.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [tagFocus]);
+  const known = [...new Set(Object.values(allTags).flat())].filter((t) => !tags.includes(t)).sort();
   const add = () => {
     const t = draft.trim().replace(/^#/, "");
     if (t) setTags(id, [...tags, t]);
@@ -50,6 +60,8 @@ function TagEditor({ id }: { id: string }) {
         </span>
       ))}
       <input
+        ref={input}
+        list="known-tags"
         className="tag-input"
         placeholder="+ tag"
         aria-label="Add a personal tag"
@@ -64,6 +76,11 @@ function TagEditor({ id }: { id: string }) {
         }}
         onBlur={add}
       />
+      <datalist id="known-tags">
+        {known.map((t) => (
+          <option key={t} value={t} />
+        ))}
+      </datalist>
     </div>
   );
 }

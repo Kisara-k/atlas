@@ -61,6 +61,9 @@ Pin projects and give them personal tags that only Atlas stores.
 | R14 | P2 | A workspace activity view shows the most recent commits across all projects, newest first, and commit counts per day for the last year. | S4 |
 | R15 | P2 | Pins and personal tags are stored by Atlas in its own settings, never in a project. Pinned projects sort first. | S5 |
 | R16 | P1 | The data is reloaded on demand and when the window regains focus after a minute or more; the workspace root is found automatically and can be changed in settings. | S1 |
+| R17 | P1 | Right-clicking a project row (or pressing the context-menu key or Shift+F10 on it) opens a menu with that project's actions: run its primary command, launch its main build, open the folder, VS Code or a terminal, open the remote, pin or unpin, toggle and add personal tags, copy its path. Unavailable actions are left out. | S3, S5 |
+| R18 | P1 | The project list has a Tags column showing each project's personal tags. Every column except the project name can be shown or hidden and reordered (dragging its header, or Move left/right from the header's menu); the layout is kept in Atlas's settings and can be reset. Columns that do not fit the list's width are dropped in a fixed priority order, never clipped. | S5 |
+| R19 | P1 | Filtering by tags selects one or more tags (a project must have all of them) or "Untagged"; a project's row menu can filter by one of its tags. | S5 |
 
 ## Non-functional requirements
 | Id | Requirement | Measure |
@@ -113,6 +116,16 @@ Tick `[x]` only after the check has been run.
 - [x] AC10 (N2): After reading everything Atlas can show for every project (details, documents,
   commit and file diffs), each repository's `.git/index` hash and write time and its
   `git status --porcelain` output are unchanged. Check: `scripts/readonly-check.ps1`.
+- [x] AC11 (R18): Given a saved column layout with an unknown or missing column, when read, then known
+  columns keep their order and visibility, new ones are appended visible, unknown ones dropped; given
+  a narrow list width, the lowest-priority visible columns are dropped first. Check: `pnpm test`.
+- [x] AC12 (R19): Given projects with tags, when filtering by two tags, then only projects with both
+  remain; "Untagged" keeps only projects without tags; an old saved single-tag filter still applies.
+  Check: `pnpm test`.
+- [ ] AC13 (R17, R18, R19): In the browser on sample data at 1400 x 900 and 1000 x 700: the row menu
+  opens by right-click and keyboard and its pin and tag items change the row; columns hide, reorder by
+  drag and by menu, survive a reload and reset; the tag filter narrows the list. Check: by hand in
+  the browser pane.
 
 ## Open questions
 - None.

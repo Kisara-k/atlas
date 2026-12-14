@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { arrange, DEFAULT_FILTERS, facets, matches, needsAttention, runnable, statusOf } from "./filter";
+import {
+  arrange,
+  DEFAULT_FILTERS,
+  facets,
+  matches,
+  needsAttention,
+  normalizeFilters,
+  runnable,
+  statusOf,
+} from "./filter";
 import { dayKey, parseDate, relative } from "./format";
 import { sampleSummary } from "./sample";
 import type { ProjectSummary } from "./types";
@@ -14,11 +23,34 @@ describe("filters", () => {
       arrange(projects, { ...DEFAULT_FILTERS, ...f }, [], tags).map((p) => p.id);
     expect(ids({ category: "Standalone" })).toEqual(["Standalone/lantern"]);
     expect(ids({ stack: "Python" }).sort()).toEqual(["Apps/ledger", "Standalone/lantern"]);
-    expect(ids({ tag: "daily" })).toEqual(["Apps/harbor"]);
+    expect(ids({ tags: ["daily"] })).toEqual(["Apps/harbor"]);
     expect(ids({ status: "standalone" })).toEqual(["Standalone/lantern"]);
     expect(ids({ query: "gmail CLIENT" })).toEqual(["Apps/harbor"]);
     expect(ids({ attention: "dirty" })).toEqual(["Apps/harbor"]);
     expect(ids({ attention: "index" }).sort()).toEqual(["Apps/missing", "Experiments/sketch"]);
+  });
+
+  it("filters by several tags or untagged (AC12)", () => {
+    const tags = { "Apps/harbor": ["daily", "mail"], "Apps/ledger": ["daily"] };
+    const ids = (f: Partial<typeof DEFAULT_FILTERS>) =>
+      arrange(projects, { ...DEFAULT_FILTERS, ...f }, [], tags)
+        .map((p) => p.id)
+        .sort();
+    expect(ids({ tags: ["daily"] })).toEqual(["Apps/harbor", "Apps/ledger"]);
+    expect(ids({ tags: ["daily", "mail"] })).toEqual(["Apps/harbor"]);
+    const untagged = ids({ untagged: true });
+    expect(untagged).not.toContain("Apps/harbor");
+    expect(untagged).toHaveLength(projects.length - 2);
+  });
+
+  it("migrates a stored single tag filter (AC12)", () => {
+    expect(normalizeFilters({ tag: "daily", sort: "name" })).toEqual({
+      ...DEFAULT_FILTERS,
+      tags: ["daily"],
+      sort: "name",
+    });
+    expect(normalizeFilters(null)).toEqual(DEFAULT_FILTERS);
+    expect(normalizeFilters({ tags: ["a", 3], untagged: "yes" }).tags).toEqual(["a"]);
   });
 
   it("puts pins first and sorts by the chosen key", () => {

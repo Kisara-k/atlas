@@ -31,7 +31,10 @@ export interface Filters {
   category: string; // "" = all
   status: string; // "" = all
   stack: string;
-  tag: string;
+  /** Personal tags a project must all have. */
+  tags: string[];
+  /** Only projects without personal tags (ignores `tags`). */
+  untagged: boolean;
   attention: string;
   sort: SortKey;
 }
@@ -41,10 +44,32 @@ export const DEFAULT_FILTERS: Filters = {
   category: "",
   status: "",
   stack: "",
-  tag: "",
+  tags: [],
+  untagged: false,
   attention: "",
   sort: "activity",
 };
+
+/** Stored filters made valid; a single `tag` from earlier versions becomes `tags`. */
+export function normalizeFilters(raw: unknown): Filters {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<Filters> & { tag?: unknown };
+  const { tag, ...rest } = r;
+  const f: Filters = { ...DEFAULT_FILTERS, ...rest };
+  f.tags = Array.isArray(r.tags) ? r.tags.filter((t): t is string => typeof t === "string") : [];
+  if (typeof tag === "string" && tag && !f.tags.includes(tag)) f.tags.push(tag);
+  f.untagged = r.untagged === true;
+  return f;
+}
+
+/** Whether any filter other than the sort is set. */
+export function isFiltered(f: Filters): boolean {
+  return Boolean(f.category || f.status || f.stack || f.tags.length || f.untagged || f.attention || f.query);
+}
+
+/** Filters with every narrowing option cleared; the sort is kept. */
+export function clearedFilters(f: Filters): Filters {
+  return { ...DEFAULT_FILTERS, sort: f.sort };
+}
 
 export function statusOf(p: ProjectSummary): string {
   if (p.index?.status) return p.index.status.toLowerCase();
@@ -59,7 +84,9 @@ export function matches(p: ProjectSummary, f: Filters, tags: string[]): boolean 
   if (f.category && p.category !== f.category) return false;
   if (f.status && statusOf(p) !== f.status) return false;
   if (f.stack && !p.stack.includes(f.stack)) return false;
-  if (f.tag && !tags.includes(f.tag)) return false;
+  if (f.untagged) {
+    if (tags.length > 0) return false;
+  } else if (!f.tags.every((t) => tags.includes(t))) return false;
   if (f.attention) {
     const group = ATTENTION.find((a) => a.key === f.attention);
     if (group?.key === "any") {

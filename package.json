@@ -20,6 +20,8 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm rust:fmt && pnpm rust:clippy && pnpm rust:test"
   },
   "dependencies": {
+    "@radix-ui/react-context-menu": "^2.4.4",
+    "@radix-ui/react-dropdown-menu": "^2.2.4",
     "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",

@@ -16,7 +16,11 @@ export const inApp = typeof window !== "undefined" && "__TAURI_INTERNALS__" in w
 let sampleSettings: Settings = {
   workspaceRoot: "",
   pins: ["Apps/beacon"],
-  tags: { "Apps/harbor": ["daily"] },
+  tags: {
+    "Apps/harbor": ["daily", "mail", "tauri"],
+    "Apps/ledger": ["daily", "finance"],
+    "Apps/beacon": ["desktop"],
+  },
   ui: null,
 };
 

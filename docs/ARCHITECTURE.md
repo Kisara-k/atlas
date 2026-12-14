@@ -40,7 +40,9 @@ loaded per project on demand.
 - The `git` executable is touched only in `git.rs`; process launching only in `actions.rs` and
   `git.rs`; the settings file only in `settings.rs`.
 - Front end: `features/* -> app/store -> core/api` (the only module calling `invoke`), `core/filter`
-  is pure and unit-tested.
+  and `core/columns` are pure and unit-tested. Menus use Radix primitives
+  (`@radix-ui/react-context-menu`, `@radix-ui/react-dropdown-menu`) for focus, keyboard and
+  submenu handling, styled with Atlas's tokens.
 
 ## Interfaces
 | Interface | Provider | Consumers | Contract (where defined) | Stability |
@@ -53,6 +55,9 @@ loaded per project on demand.
 - Settings: `%APPDATA%\dev.local.atlas\settings.json` (Tauri app config dir), written only by
   `save_settings`. A corrupt file is replaced by defaults and the old one kept as `.bak`.
 - Paths sent from the front end to actions or file reads are checked to lie inside the workspace root.
+- The project list's column layout (`columns: { order, hidden }`) and the tag filter live in the
+  settings `ui` object with the other view state; `core/columns` normalizes a stored layout, so a
+  missing, unknown or new column never breaks it.
 
 ## Cross-cutting concerns
 - Errors: per-project problems become fields (`errors: Vec<String>`) and flags in the summary, never
@@ -82,6 +87,7 @@ the record's `decided-by`.
 |---|---|---|---|---|
 | D1 | Tauri 2 + React + Rust, matching the sibling apps | owner | accepted | 2026-12-13-tauri-react-stack |
 | D2 | Read projects as they are; git via the CLI, read-only; no project changes required | agent | accepted | 2026-12-13-read-conventions-git-cli |
+| D3 | Radix menu primitives for row, header and filter menus; pointer drag for column reorder; columns dropped by priority from the list's measured width | agent | accepted | 2026-12-14-list-menus-columns |
 
 ## Risks and open questions
 - Projects that drift from the template layout lose detail (shown as missing, not as errors).

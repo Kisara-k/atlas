@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { api, errorText } from "../core/api";
-import { DEFAULT_FILTERS, type Filters } from "../core/filter";
+import { DEFAULT_LAYOUT, normalizeLayout, type ColumnLayout } from "../core/columns";
+import { DEFAULT_FILTERS, normalizeFilters, type Filters } from "../core/filter";
 import type { ActivityCommit, ProjectDetail, Settings, WorkspaceSummary } from "../core/types";
 
 export type View = "projects" | "activity";
@@ -11,6 +12,7 @@ interface Ui {
   view: View;
   selected: string | null;
   tab: Tab;
+  columns: ColumnLayout;
 }
 
 interface DetailState {
@@ -28,6 +30,9 @@ interface Store {
   view: View;
   selected: string | null;
   tab: Tab;
+  columns: ColumnLayout;
+  /** Bumped to ask the selected project's tag field to take focus. */
+  tagFocus: number;
   /** A commit to show when the commits tab opens (from the activity feed). */
   focusCommit: string | null;
   details: Record<string, DetailState>;
@@ -43,6 +48,9 @@ interface Store {
   setTab: (tab: Tab) => void;
   setView: (view: View) => void;
   setFilters: (patch: Partial<Filters>) => void;
+  setColumns: (columns: ColumnLayout) => void;
+  /** Selects a project and focuses its tag field. */
+  editTags: (id: string) => void;
   togglePin: (id: string) => void;
   setTags: (id: string, tags: string[]) => void;
   saveSettings: (patch: Partial<Settings>) => Promise<string | null>;
@@ -56,7 +64,7 @@ const EMPTY_SETTINGS: Settings = { workspaceRoot: "", pins: [], tags: {}, ui: nu
 function readUi(settings: Settings): Partial<Ui> {
   const ui = settings.ui as Partial<Ui> | null;
   if (!ui || typeof ui !== "object") return {};
-  return { ...ui, filters: { ...DEFAULT_FILTERS, ...(ui.filters ?? {}) } };
+  return { ...ui, filters: normalizeFilters(ui.filters), columns: normalizeLayout(ui.columns) };
 }
 
 let saveTimer = 0;
@@ -66,8 +74,8 @@ export const useStore = create<Store>((set, get) => {
   const persist = () => {
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
-      const { filters, view, selected, tab, settings } = get();
-      const ui: Ui = { filters, view, selected, tab };
+      const { filters, view, selected, tab, columns, settings } = get();
+      const ui: Ui = { filters, view, selected, tab, columns };
       const next = { ...settings, ui };
       set({ settings: next });
       api.saveSettings(next).catch(() => {});
@@ -83,6 +91,8 @@ export const useStore = create<Store>((set, get) => {
     view: "projects",
     selected: null,
     tab: "overview",
+    columns: DEFAULT_LAYOUT,
+    tagFocus: 0,
     focusCommit: null,
     details: {},
     activity: null,
@@ -99,6 +109,7 @@ export const useStore = create<Store>((set, get) => {
           view: ui.view ?? "projects",
           selected: ui.selected ?? null,
           tab: ui.tab ?? "overview",
+          columns: ui.columns ?? DEFAULT_LAYOUT,
         });
       } catch {
         // Defaults are fine.
@@ -167,6 +178,14 @@ export const useStore = create<Store>((set, get) => {
     setFilters: (patch) => {
       set((s) => ({ filters: { ...s.filters, ...patch } }));
       persist();
+    },
+    setColumns: (columns) => {
+      set({ columns });
+      persist();
+    },
+    editTags: (id) => {
+      set((s) => ({ view: "projects", tab: s.tab, tagFocus: s.tagFocus + 1 }));
+      get().select(id);
     },
     togglePin: (id) => {
       const { settings } = get();

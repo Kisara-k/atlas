@@ -6,4 +6,5 @@ Read this first, then open only the records you need.
 <!-- history-index:start -->
 - 2026-12-13 | decision | [Read projects as they are, Git through the read-only CLI](records/2026-12-13-read-conventions-git-cli.md) - Projects are read through the template's existing documents, no project changes; Git via the git CLI with locks, hooks and external programs off; gix rejected. [tags: git, conventions, read-only]
 - 2026-12-13 | decision | [Tauri 2 with React and a Rust back end](records/2026-12-13-tauri-react-stack.md) - Atlas is a Tauri 2 window with a React and TypeScript front end and a Rust back end that does all reading, matching the sibling apps. [tags: stack, tauri, react, rust]
+- 2026-12-14 | decision | [Radix menus and measured, reorderable list columns](records/2026-12-14-list-menus-columns.md) - Row, header and tag-filter menus use Radix primitives; columns reorder by pointer drag or menu and drop by priority from the measured list width. [tags: ui, list, menus, dependencies]
 <!-- history-index:end -->

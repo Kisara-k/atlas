@@ -22,7 +22,7 @@ need a person at the real window.
 
 ## State
 - [verified] `pnpm verify` passes: typecheck, ESLint, Prettier, 6 Vitest tests, rustfmt, clippy with
-  `-D warnings`, 32 Rust tests (AC1-AC6, AC5b).
+  `-D warnings`, 32 Rust tests (AC1-AC6, AC5b); now 11 Vitest tests (AC11, AC12 added).
 - [verified] `pnpm app:build` builds `src-tauri/target/release/atlas.exe` (4.9 MB); `Atlas.lnk` points to it.
 - [verified] On the real workspace (ignored test `real_workspace`): 19 projects scanned in about
   430 ms warm, 550 ms cold; activity (356 commits) in 120 ms; chronicle detail in 340 ms.
@@ -34,6 +34,13 @@ need a person at the real window.
   and Remote actions, reload on focus, the settings dialog.
 
 ## Done since last handoff
+- M2 project list (R17-R19): row right-click menu (also Shift+F10 / Menu key), Tags column, columns
+  hidden, shown, reordered by pointer drag or header menu and reset, fitted to the list width by
+  priority; Tags filter with several tags (all must match) or Untagged; New tag... focuses the
+  detail tag field, which suggests known tags. [verified] in the browser on sample data at 1920 x
+  1080, 1400 x 900 and 1000 x 700. [unverified] in the release window, and the layout surviving a
+  restart (PLAN T8, AC13). Native HTML drag was replaced by pointer events because Tauri's webview
+  handles drag and drop on Windows (record 2026-12-14-list-menus-columns).
 - Builds split into main and other (R12, AC5b): shortcuts and APKs are main, or windowed release
   executables when there is no shortcut. Release executables with the console PE subsystem are
   labelled command line and not launchable; APKs are listed without Launch. Debug builds are not
