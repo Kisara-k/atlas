@@ -15,7 +15,7 @@ Desktop dashboard for the Agentic workspace: every project's status, plan, hando
 From the repository root; each must work on a clean checkout.
 - Install: `pnpm install`
 - Run: `pnpm app:dev`; sample data in a browser: `pnpm dev`
-- Build: `pnpm app:build` (refresh `Atlas.lnk`)
+- Build: `pnpm app:build` (refresh `Atlas.lnk`); Start menu entry "Project Atlas": `powershell -NoProfile -File scripts/install-start-menu.ps1`
 - Format: `pnpm format`, `cargo fmt --manifest-path src-tauri/Cargo.toml`
 - Verify (lint, tests): `pnpm verify`; read-only check: `powershell -NoProfile -File scripts/readonly-check.ps1`
 
