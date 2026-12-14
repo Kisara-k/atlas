@@ -15,6 +15,8 @@ pub struct Settings {
     pub pins: Vec<String>,
     /// Personal tags per project id.
     pub tags: BTreeMap<String, Vec<String>>,
+    /// Display names per project id, shown instead of the folder name.
+    pub aliases: BTreeMap<String, String>,
     /// Front-end view state (filters, sort, panel sizes), opaque to the back end.
     pub ui: serde_json::Value,
 }
@@ -53,10 +55,21 @@ mod tests {
         assert_eq!(load(&p), Settings::default());
         let mut s = Settings { pins: vec!["Apps/a".into()], ..Default::default() };
         s.tags.insert("Apps/a".into(), vec!["daily".into()]);
+        s.aliases.insert("Apps/a".into(), "Alpha".into());
         save(&p, &s).unwrap();
         assert_eq!(load(&p), s);
         fs::write(&p, "{broken").unwrap();
         assert_eq!(load(&p), Settings::default());
         assert!(tmp.path().join("settings.json.bak").exists());
+    }
+
+    #[test]
+    fn older_file_without_aliases_loads() {
+        let tmp = tempfile::tempdir().unwrap();
+        let p = tmp.path().join("settings.json");
+        fs::write(&p, r#"{"pins":["Apps/a"],"tags":{}}"#).unwrap();
+        let s = load(&p);
+        assert_eq!(s.pins, vec!["Apps/a".to_string()]);
+        assert!(s.aliases.is_empty());
     }
 }

@@ -80,7 +80,13 @@ export function needsAttention(p: ProjectSummary): boolean {
   return p.flags.some((f) => !QUIET.has(f.kind));
 }
 
-export function matches(p: ProjectSummary, f: Filters, tags: string[]): boolean {
+/** The name to show: the project's alias when it has one, else its folder name. */
+export function displayName(p: { id: string; name: string }, aliases: Record<string, string>): string {
+  return aliases[p.id]?.trim() || p.name;
+}
+
+/** Matches the filters; `alias` is searched as well as the folder name. */
+export function matches(p: ProjectSummary, f: Filters, tags: string[], alias = ""): boolean {
   if (f.category && p.category !== f.category) return false;
   if (f.status && statusOf(p) !== f.status) return false;
   if (f.stack && !p.stack.includes(f.stack)) return false;
@@ -95,7 +101,7 @@ export function matches(p: ProjectSummary, f: Filters, tags: string[]): boolean 
   }
   const q = f.query.trim().toLowerCase();
   if (q) {
-    const hay = [p.name, p.id, p.description ?? "", p.index?.notes ?? "", ...p.stack, ...tags]
+    const hay = [alias, p.name, p.id, p.description ?? "", p.index?.notes ?? "", ...p.stack, ...tags]
       .join(" ")
       .toLowerCase();
     if (!q.split(/\s+/).every((w) => hay.includes(w))) return false;
@@ -120,21 +126,23 @@ function compare(a: ProjectSummary, b: ProjectSummary, key: SortKey): number {
   }
 }
 
-/** Filters and sorts; pinned projects come first, ties break by name. */
+/** Filters and sorts; pinned projects come first, ties break by displayed name. */
 export function arrange(
   projects: ProjectSummary[],
   f: Filters,
   pins: string[],
   tags: Record<string, string[]>,
+  aliases: Record<string, string> = {},
 ): ProjectSummary[] {
   const pinned = new Set(pins);
+  const name = (p: ProjectSummary) => displayName(p, aliases);
   return projects
-    .filter((p) => matches(p, f, tags[p.id] ?? []))
+    .filter((p) => matches(p, f, tags[p.id] ?? [], aliases[p.id]))
     .sort((a, b) => {
       const pa = pinned.has(a.id) ? 0 : 1;
       const pb = pinned.has(b.id) ? 0 : 1;
       if (pa !== pb) return pa - pb;
-      return compare(a, b, f.sort) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      return compare(a, b, f.sort) || name(a).localeCompare(name(b), undefined, { sensitivity: "base" });
     });
 }
 

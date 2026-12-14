@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { displayName } from "../core/filter";
 import { dayKey, dayLabel, plural, stamp } from "../core/format";
 import type { ActivityCommit } from "../core/types";
 import { toneAt } from "../design/tones";
@@ -72,6 +73,7 @@ export function Activity() {
   const activity = useStore((s) => s.activity);
   const error = useStore((s) => s.activityError);
   const openCommit = useStore((s) => s.openCommit);
+  const aliases = useStore((s) => s.settings.aliases);
   const [project, setProject] = useState("");
   const [day, setDay] = useState("");
   const [limit, setLimit] = useState(200);
@@ -91,13 +93,17 @@ export function Activity() {
   const projects = useMemo(() => {
     const m = new Map<string, { name: string; n: number; last: number }>();
     for (const a of activity ?? []) {
-      const cur = m.get(a.projectId) ?? { name: a.projectName, n: 0, last: 0 };
+      const cur = m.get(a.projectId) ?? {
+        name: displayName({ id: a.projectId, name: a.projectName }, aliases),
+        n: 0,
+        last: 0,
+      };
       cur.n++;
       cur.last = Math.max(cur.last, a.commit.time);
       m.set(a.projectId, cur);
     }
     return [...m.entries()].sort((a, b) => b[1].last - a[1].last);
-  }, [activity]);
+  }, [activity, aliases]);
 
   const tone = (id: string) => toneAt(projects.findIndex(([p]) => p === id));
 
@@ -195,7 +201,7 @@ export function Activity() {
                         })}
                       </span>
                       <span className="proj" style={{ color: tone(a.projectId) }}>
-                        {a.projectName}
+                        {displayName({ id: a.projectId, name: a.projectName }, aliases)}
                       </span>
                       {a.commit.kind ? (
                         <TypeChip kind={a.commit.kind} breaking={a.commit.breaking} />

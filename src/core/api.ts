@@ -21,6 +21,7 @@ let sampleSettings: Settings = {
     "Apps/ledger": ["daily", "finance"],
     "Apps/beacon": ["desktop"],
   },
+  aliases: { "Apps/ledger": "Household Ledger" },
   ui: null,
 };
 

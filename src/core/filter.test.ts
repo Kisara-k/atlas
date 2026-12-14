@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   arrange,
   DEFAULT_FILTERS,
+  displayName,
   facets,
   matches,
   needsAttention,
@@ -61,6 +62,18 @@ describe("filters", () => {
     const byActivity = arrange(projects, DEFAULT_FILTERS, [], {});
     expect(byActivity[0].id).toBe("Apps/harbor");
     expect(byActivity.at(-1)?.lastActivity).toBeNull();
+  });
+
+  it("shows, searches and sorts by an alias (AC14)", () => {
+    const aliases = { "Apps/ledger": "Aardvark Books", "Apps/harbor": "  " };
+    expect(displayName(byId("Apps/ledger"), aliases)).toBe("Aardvark Books");
+    expect(displayName(byId("Apps/harbor"), aliases)).toBe("harbor"); // blank alias falls back
+    const find = (query: string) =>
+      arrange(projects, { ...DEFAULT_FILTERS, query }, [], {}, aliases).map((p) => p.id);
+    expect(find("aardvark")).toEqual(["Apps/ledger"]);
+    expect(find("ledger")).toEqual(["Apps/ledger"]); // the folder name still matches
+    const sorted = arrange(projects, { ...DEFAULT_FILTERS, sort: "name" }, [], {}, aliases);
+    expect(sorted[0].id).toBe("Apps/ledger");
   });
 
   it("derives status and attention", () => {

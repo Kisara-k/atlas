@@ -972,6 +972,34 @@ kbd {
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
+.title-row h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.title-row .title-edit {
+  margin-left: -6px;
+  opacity: 0;
+}
+.title-row:hover .title-edit,
+.title-row .title-edit:focus-visible {
+  opacity: 1;
+}
+.title-input {
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  margin-left: -9px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--well);
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  outline: 0;
+}
 .title-row .path {
   font: 12px var(--mono);
   color: var(--muted);

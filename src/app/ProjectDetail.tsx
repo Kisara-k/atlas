@@ -2,6 +2,7 @@ import {
   Code2,
   ExternalLink,
   FolderOpen,
+  Pencil,
   Pin,
   PinOff,
   Play,
@@ -11,11 +12,11 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../core/api";
-import { runnable, statusOf } from "../core/filter";
+import { displayName, runnable, statusOf } from "../core/filter";
 import type { ProjectDetail, ProjectSummary } from "../core/types";
 import { ChangesTab, CommitsTab } from "./GitTabs";
 import { Overview } from "./Overview";
-import { useStore, type Tab } from "./store";
+import { useDisplayName, useStore, type Tab } from "./store";
 import { DocsTab, HandoffTab, HistoryTab, PlanTab } from "./Tabs";
 import { Empty, Spinner } from "./ui";
 
@@ -85,6 +86,64 @@ function TagEditor({ id }: { id: string }) {
   );
 }
 
+/** The project's displayed name; editing it sets an alias, and clearing it restores the folder name. */
+function Title({ p }: { p: ProjectSummary }) {
+  const name = useDisplayName(p);
+  const setAlias = useStore((s) => s.setAlias);
+  const aliasEdit = useStore((s) => s.aliasEdit);
+  const editAlias = useStore((s) => s.editAlias);
+  const [draft, setDraft] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (aliasEdit !== p.id) return;
+    editAlias(null);
+    setDraft(name);
+  }, [aliasEdit, p.id, name, editAlias]);
+  const editing = draft !== null;
+  // Opened from the row menu, the menu's close handler focuses the editor instead.
+  useEffect(() => {
+    if (editing) input.current?.select();
+  }, [editing]);
+
+  const commit = () => {
+    if (draft === null) return;
+    if (draft.trim() !== name) setAlias(p.id, draft, p.name);
+    setDraft(null);
+  };
+
+  if (draft !== null)
+    return (
+      <input
+        ref={input}
+        className="title-input"
+        aria-label={`Alias for ${p.name}`}
+        placeholder={p.name}
+        value={draft}
+        size={Math.max(8, draft.length + 1)}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit();
+          else if (e.key === "Escape") setDraft(null);
+        }}
+        onBlur={commit}
+      />
+    );
+  return (
+    <>
+      <h2 onDoubleClick={() => setDraft(name)}>{name}</h2>
+      <button
+        type="button"
+        className="icon-btn small title-edit"
+        aria-label="Set alias"
+        data-tip={name === p.name ? "Set alias" : `Set alias (folder: ${p.name})`}
+        onClick={() => setDraft(name)}
+      >
+        <Pencil size={13} />
+      </button>
+    </>
+  );
+}
+
 function Header({ p }: { p: ProjectSummary }) {
   const pins = useStore((s) => s.settings.pins);
   const togglePin = useStore((s) => s.togglePin);
@@ -98,7 +157,7 @@ function Header({ p }: { p: ProjectSummary }) {
   return (
     <div className="detail-head">
       <div className="title-row">
-        <h2>{p.name}</h2>
+        <Title key={p.id} p={p} />
         <span className={`status s-${status}`}>{status}</span>
         <span className="path" data-tip={p.path}>
           {p.id}
@@ -230,6 +289,7 @@ export function ProjectDetailPane() {
   const state = useStore((s) => (selected ? s.details[selected] : undefined));
   const loadDetail = useStore((s) => s.loadDetail);
   const p = summary?.projects.find((x) => x.id === selected);
+  const aliases = useStore((s) => s.settings.aliases);
   const tabsRef = useTabOverflow(tab);
 
   useEffect(() => {
@@ -247,7 +307,7 @@ export function ProjectDetailPane() {
   }
   const d = state?.data;
   return (
-    <section className="panel detail-panel glass" aria-label={p.name}>
+    <section className="panel detail-panel glass" aria-label={displayName(p, aliases)}>
       <Header p={d?.summary ?? p} />
       {!p.exists ? (
         <div className="tab-body">

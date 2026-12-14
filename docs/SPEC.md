@@ -40,7 +40,7 @@ terminal, and start the latest release build; see whether that build is older th
 See a single feed of recent commits across all projects and a calendar of activity per day.
 
 ### S5 (P2): Organize
-Pin projects and give them personal tags that only Atlas stores.
+Pin projects, give them personal tags and an alias (a display name) that only Atlas stores.
 
 ## Functional requirements
 | Id | Priority | Requirement | Scenario |
@@ -64,6 +64,7 @@ Pin projects and give them personal tags that only Atlas stores.
 | R17 | P1 | Right-clicking a project row (or pressing the context-menu key or Shift+F10 on it) opens a menu with that project's actions: run its primary command, launch its main build, open the folder, VS Code or a terminal, open the remote, pin or unpin, toggle and add personal tags, copy its path. Unavailable actions are left out. | S3, S5 |
 | R18 | P1 | The project list has a Tags column showing each project's personal tags. Every column except the project name can be shown or hidden and reordered (dragging its header, or Move left/right from the header's menu); the layout is kept in Atlas's settings and can be reset. Columns that do not fit the list's width are dropped in a fixed priority order, never clipped. | S5 |
 | R19 | P1 | Filtering by tags selects one or more tags (a project must have all of them) or "Untagged"; a project's row menu can filter by one of its tags. | S5 |
+| R20 | P2 | A project can be given an alias, set from its detail title or its row menu and stored in Atlas's settings. The alias is shown instead of the folder name in the list, detail, row menu and activity view, is searched along with the folder name and orders the Name sort; clearing it shows the folder name again. | S5 |
 
 ## Non-functional requirements
 | Id | Requirement | Measure |
@@ -126,6 +127,10 @@ Tick `[x]` only after the check has been run.
   opens by right-click and keyboard and its pin and tag items change the row; columns hide, reorder by
   drag and by menu, survive a reload and reset; the tag filter narrows the list. Check: by hand in
   the browser pane.
+- [x] AC14 (R20): Given an alias, the project is shown, found and sorted by it, a blank alias falls
+  back to the folder name, and settings without aliases still load. Check: `pnpm test`,
+  `pnpm rust:test`; setting, cancelling (Escape) and clearing an alias from the title and the row
+  menu checked by hand in the browser pane on sample data.
 
 ## Open questions
 - None.

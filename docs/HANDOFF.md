@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14
+updated: 2026-12-15
 branch: main
 history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli]
 plan: docs/PLAN.md
@@ -34,6 +34,10 @@ need a person at the real window.
   and Remote actions, reload on focus, the settings dialog.
 
 ## Done since last handoff
+- Project aliases (R20, AC14): an alias set from the detail title (pencil or double-click) or the
+  row menu (Set alias..., Use folder name) replaces the folder name in the list, detail, row menu
+  and activity view, and is searched and sorted on. [verified] `pnpm verify` and in the browser on
+  sample data; [unverified] in the release window.
 - M2 project list (R17-R19): row right-click menu (also Shift+F10 / Menu key), Tags column, columns
   hidden, shown, reordered by pointer drag or header menu and reset, fitted to the list width by
   priority; Tags filter with several tags (all must match) or Untagged; New tag... focuses the

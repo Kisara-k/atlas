@@ -5,7 +5,7 @@ import { arrange, clearedFilters, facets, isFiltered, SORTS, statusOf, type Sort
 import { plural, relative, stamp } from "../core/format";
 import type { ProjectSummary } from "../core/types";
 import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter } from "./ListMenus";
-import { useStore } from "./store";
+import { useDisplayName, useStore } from "./store";
 import { Empty, Sparkline } from "./ui";
 
 const NO_TAGS: string[] = [];
@@ -168,6 +168,8 @@ function Row({
   const status = statusOf(p);
   const attention = p.flags.filter((f) => f.level !== "info");
   const inlineTags = !columns.includes("tags");
+  const name = useDisplayName(p);
+  const aliased = name !== p.name;
   return (
     <li>
       <RowMenu p={p}>
@@ -184,7 +186,9 @@ function Row({
           <span className="cell main">
             <span className="line1">
               {pinned && <Pin size={12} className="pin" aria-label="Pinned" />}
-              <span className="name">{p.name}</span>
+              <span className="name" data-tip={aliased ? `Folder: ${p.name}` : undefined}>
+                {name}
+              </span>
               <span className={`status s-${status}`}>{status}</span>
               {attention.length > 0 && (
                 <span
@@ -324,8 +328,8 @@ export function ProjectList() {
   const template = gridTemplate(columns);
 
   const list = useMemo(
-    () => arrange(summary.projects, filters, settings.pins, settings.tags),
-    [summary, filters, settings.pins, settings.tags],
+    () => arrange(summary.projects, filters, settings.pins, settings.tags, settings.aliases),
+    [summary, filters, settings.pins, settings.tags, settings.aliases],
   );
   const f = useMemo(() => facets(summary.projects, settings.tags), [summary, settings.tags]);
   const filtered = isFiltered(filters);

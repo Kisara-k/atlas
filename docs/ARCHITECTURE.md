@@ -29,7 +29,7 @@ loaded per project on demand.
 | Builds | Parse `.lnk` targets, find release and debug executables and APKs, tell console from windowed executables by the PE Subsystem field, compare with the last commit | `src-tauri/src/builds.rs` |
 | Stack | Detect stack tags from manifest files | `src-tauri/src/stack.rs` |
 | Scan | Assemble a `ProjectSummary` per project in parallel and the `ProjectDetail` for one | `src-tauri/src/scan.rs` |
-| Settings | Atlas's own settings (workspace root override, pins, personal tags, UI choices) as JSON in the app config folder | `src-tauri/src/settings.rs` |
+| Settings | Atlas's own settings (workspace root override, pins, personal tags, aliases, UI choices) as JSON in the app config folder | `src-tauri/src/settings.rs` |
 | Actions | Start external programs on request | `src-tauri/src/actions.rs` |
 | Commands | Tauri command layer: thin wrappers that run work off the UI thread | `src-tauri/src/lib.rs` |
 | Front end | Views, filtering, sorting, Markdown rendering | `src/` |

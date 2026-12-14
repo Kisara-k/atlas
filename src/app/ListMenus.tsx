@@ -13,6 +13,7 @@ import {
   Filter,
   FolderOpen,
   Globe,
+  Pencil,
   Pin,
   PinOff,
   Play,
@@ -34,7 +35,7 @@ import {
 } from "../core/columns";
 import { runnable } from "../core/filter";
 import type { ProjectSummary } from "../core/types";
-import { useStore } from "./store";
+import { useDisplayName, useStore } from "./store";
 
 const NO_TAGS: string[] = [];
 
@@ -94,13 +95,22 @@ export function menuKey(e: KeyboardEvent<HTMLElement>) {
   );
 }
 
+/** After "Set alias...", the title editor keeps focus instead of the row the menu returns it to. */
+function focusTitleEditor(e: Event) {
+  const editor = document.querySelector<HTMLInputElement>(".title-input");
+  if (!editor) return;
+  e.preventDefault();
+  editor.focus();
+  editor.select();
+}
+
 /** The right-click menu of one project row. */
 export function RowMenu({ p, children }: { p: ProjectSummary; children: ReactNode }) {
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="menu" collisionPadding={8} loop>
+        <ContextMenu.Content className="menu" collisionPadding={8} loop onCloseAutoFocus={focusTitleEditor}>
           <RowMenuItems p={p} />
         </ContextMenu.Content>
       </ContextMenu.Portal>
@@ -114,6 +124,9 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
   const togglePin = useStore((s) => s.togglePin);
   const setTags = useStore((s) => s.setTags);
   const editTags = useStore((s) => s.editTags);
+  const editAlias = useStore((s) => s.editAlias);
+  const setAlias = useStore((s) => s.setAlias);
+  const name = useDisplayName(p);
   const setFilters = useStore((s) => s.setFilters);
   const filters = useStore((s) => s.filters);
   const pinned = useStore((s) => s.settings.pins.includes(p.id));
@@ -126,7 +139,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
 
   return (
     <>
-      <ContextMenu.Label className="menu-title">{p.name}</ContextMenu.Label>
+      <ContextMenu.Label className="menu-title">{name}</ContextMenu.Label>
       <Item icon={<ChevronRight size={14} />} onSelect={() => select(p.id)}>
         Open details
       </Item>
@@ -181,6 +194,14 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
       <Item icon={pinned ? <PinOff size={14} /> : <Pin size={14} />} onSelect={() => togglePin(p.id)}>
         {pinned ? "Unpin" : "Pin to the top"}
       </Item>
+      <Item icon={<Pencil size={14} />} onSelect={() => editAlias(p.id)}>
+        Set alias...
+      </Item>
+      {name !== p.name && (
+        <Item icon={<RotateCcw size={14} />} hint={p.name} onSelect={() => setAlias(p.id, "", p.name)}>
+          Use folder name
+        </Item>
+      )}
       <ContextMenu.Sub>
         <ContextMenu.SubTrigger className="menu-item">
           <span className="menu-icon">

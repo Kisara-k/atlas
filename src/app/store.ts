@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { api, errorText } from "../core/api";
 import { DEFAULT_LAYOUT, normalizeLayout, type ColumnLayout } from "../core/columns";
-import { DEFAULT_FILTERS, normalizeFilters, type Filters } from "../core/filter";
+import { DEFAULT_FILTERS, displayName, normalizeFilters, type Filters } from "../core/filter";
 import type { ActivityCommit, ProjectDetail, Settings, WorkspaceSummary } from "../core/types";
 
 export type View = "projects" | "activity";
@@ -33,6 +33,8 @@ interface Store {
   columns: ColumnLayout;
   /** Bumped to ask the selected project's tag field to take focus. */
   tagFocus: number;
+  /** A project whose title should open for setting its alias, until the title takes it. */
+  aliasEdit: string | null;
   /** A commit to show when the commits tab opens (from the activity feed). */
   focusCommit: string | null;
   details: Record<string, DetailState>;
@@ -51,7 +53,11 @@ interface Store {
   setColumns: (columns: ColumnLayout) => void;
   /** Selects a project and focuses its tag field. */
   editTags: (id: string) => void;
+  /** Selects a project and opens its title for renaming. */
+  editAlias: (id: string | null) => void;
   togglePin: (id: string) => void;
+  /** Sets the display name; blank or the folder name itself removes the alias. */
+  setAlias: (id: string, alias: string, folderName: string) => void;
   setTags: (id: string, tags: string[]) => void;
   saveSettings: (patch: Partial<Settings>) => Promise<string | null>;
   openCommit: (projectId: string, hash: string) => void;
@@ -59,13 +65,17 @@ interface Store {
   act: (label: string, run: () => Promise<void>) => Promise<void>;
 }
 
-const EMPTY_SETTINGS: Settings = { workspaceRoot: "", pins: [], tags: {}, ui: null };
+const EMPTY_SETTINGS: Settings = { workspaceRoot: "", pins: [], tags: {}, aliases: {}, ui: null };
 
 function readUi(settings: Settings): Partial<Ui> {
   const ui = settings.ui as Partial<Ui> | null;
   if (!ui || typeof ui !== "object") return {};
   return { ...ui, filters: normalizeFilters(ui.filters), columns: normalizeLayout(ui.columns) };
 }
+
+/** A project's displayed name: its alias, else its folder name. */
+export const useDisplayName = (p: { id: string; name: string }) =>
+  useStore((s) => displayName(p, s.settings.aliases));
 
 let saveTimer = 0;
 
@@ -93,6 +103,7 @@ export const useStore = create<Store>((set, get) => {
     tab: "overview",
     columns: DEFAULT_LAYOUT,
     tagFocus: 0,
+    aliasEdit: null,
     focusCommit: null,
     details: {},
     activity: null,
@@ -101,7 +112,7 @@ export const useStore = create<Store>((set, get) => {
 
     init: async () => {
       try {
-        const settings = await api.getSettings();
+        const settings = { ...EMPTY_SETTINGS, ...(await api.getSettings()) };
         const ui = readUi(settings);
         set({
           settings,
@@ -186,6 +197,20 @@ export const useStore = create<Store>((set, get) => {
     editTags: (id) => {
       set((s) => ({ view: "projects", tab: s.tab, tagFocus: s.tagFocus + 1 }));
       get().select(id);
+    },
+    editAlias: (id) => {
+      set({ aliasEdit: id });
+      if (id) {
+        set({ view: "projects" });
+        get().select(id);
+      }
+    },
+    setAlias: (id, alias, folderName) => {
+      const clean = alias.trim();
+      const next = { ...get().settings.aliases };
+      if (clean && clean !== folderName) next[id] = clean;
+      else delete next[id];
+      void get().saveSettings({ aliases: next });
     },
     togglePin: (id) => {
       const { settings } = get();

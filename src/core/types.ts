@@ -241,5 +241,7 @@ export interface Settings {
   workspaceRoot: string;
   pins: string[];
   tags: Record<string, string[]>;
+  /** Display names per project id, shown instead of the folder name. */
+  aliases: Record<string, string>;
   ui: unknown;
 }
