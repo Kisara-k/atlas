@@ -9,7 +9,7 @@ import {
   SquareTerminal,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../core/api";
 import { runnable, statusOf } from "../core/filter";
 import type { ProjectDetail, ProjectSummary } from "../core/types";
@@ -168,6 +168,43 @@ const TABS: { key: Tab; label: string; count?: (d: ProjectDetail) => number | nu
   { key: "docs", label: "Docs", count: (d) => d.docs.length },
 ];
 
+/**
+ * A row that scrolls sideways without a visible scrollbar: marks which edges have hidden tabs (for
+ * the fade), turns the mouse wheel into sideways scrolling, and keeps the selected tab in view.
+ */
+function useTabOverflow(selected: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      el.toggleAttribute("data-more-start", el.scrollLeft > 1);
+      el.toggleAttribute("data-more-end", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    };
+    const wheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    el.addEventListener("wheel", wheel, { passive: false });
+    update();
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", update);
+      el.removeEventListener("wheel", wheel);
+    };
+  });
+  useEffect(() => {
+    ref.current
+      ?.querySelector<HTMLElement>(`[data-tab="${selected}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [selected]);
+  return ref;
+}
+
 export function ProjectDetailPane() {
   const selected = useStore((s) => s.selected);
   const summary = useStore((s) => s.summary);
@@ -176,6 +213,7 @@ export function ProjectDetailPane() {
   const state = useStore((s) => (selected ? s.details[selected] : undefined));
   const loadDetail = useStore((s) => s.loadDetail);
   const p = summary?.projects.find((x) => x.id === selected);
+  const tabsRef = useTabOverflow(tab);
 
   useEffect(() => {
     if (selected) void loadDetail(selected);
@@ -203,7 +241,7 @@ export function ProjectDetailPane() {
         </div>
       ) : (
         <>
-          <div className="tabs" role="tablist" aria-label="Project views">
+          <div className="tabs" role="tablist" aria-label="Project views" ref={tabsRef}>
             {TABS.map((t) => {
               const n = d && t.count ? t.count(d) : null;
               return (
@@ -212,6 +250,7 @@ export function ProjectDetailPane() {
                   type="button"
                   role="tab"
                   aria-selected={tab === t.key}
+                  data-tab={t.key}
                   className={tab === t.key ? "on" : ""}
                   onClick={() => setTab(t.key)}
                 >

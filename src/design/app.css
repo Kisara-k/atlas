@@ -860,21 +860,43 @@ kbd {
   border-color: var(--accent);
   background: var(--well);
 }
+/* The tab row scrolls sideways when narrow, with no scrollbar; a fade marks the clipped edge. */
 .tabs {
+  --fade: 28px;
   display: flex;
-  gap: 2px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 0 8px;
   overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
   flex: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs[data-more-end] {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+.tabs[data-more-start] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+.tabs[data-more-start][data-more-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
 }
 .tabs button {
   position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 9px;
+  scroll-margin-inline: var(--fade);
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -893,10 +915,14 @@ kbd {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   border-radius: 2px;
   background: var(--accent);
+}
+/* The divider under the tabs lives here so the tab row's edge fade does not fade it. */
+.tabs + .tab-body {
+  border-top: 1px solid var(--line);
 }
 .tab-body {
   flex: 1;

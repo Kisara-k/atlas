@@ -25,7 +25,9 @@ pane on the right.
   Git state, a 12-week sparkline, plan progress and last activity. Below 1180 px the sparkline column
   goes. Below 960 px only the activity column stays.
 - Detail: title row (name, status, path, pin, reload), an action row (one primary Run, then Folder,
-  VS Code, Terminal, a quiet Remote, and personal tags at the end), then tabs. Overview is stat
+  VS Code, Terminal, a quiet Remote, and personal tags at the end), then tabs. When the tabs do not
+  fit they scroll sideways with no scrollbar: a 28 px fade marks the clipped edge, the mouse wheel
+  scrolls the row and the selected tab is kept in view. Overview is stat
   cards, then two columns of cards: the story (goal, next steps, blockers, recent commits) and the
   tools (commands, builds, index entry).
 - History, Docs, Commits and Changes use a split: a list (38%) and a reader.
