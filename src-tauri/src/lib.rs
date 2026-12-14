@@ -158,6 +158,12 @@ fn launch_build(state: State<'_, AppState>, id: String, path: String) -> Result<
     if build.kind == "shortcut" && !build.exists {
         return Err("The shortcut's target does not exist; build the project first.".into());
     }
+    if build.kind == "apk" {
+        return Err("An Android package cannot run on Windows; install it on a device.".into());
+    }
+    if build.console {
+        return Err("This is a command-line program; run it from a terminal.".into());
+    }
     actions::open_path(std::path::Path::new(&build.path))
 }
 

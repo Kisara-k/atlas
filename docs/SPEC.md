@@ -56,7 +56,7 @@ Pin projects and give them personal tags that only Atlas stores.
 | R9 | P1 | The commits view lists commits (hash, date, author, subject, Conventional Commit type and scope) and shows a commit's changed files and diff. | S2 |
 | R10 | P1 | The changes view lists uncommitted files with their status and shows each file's diff. | S2 |
 | R11 | P2 | The documents view lists the project's Markdown documents (root and `docs/`) and renders the selected one. | S2 |
-| R12 | P1 | Builds: the root `.lnk` shortcuts and their target with its modification time and whether it exists, plus executables found in the release and debug output folders. A release build older than the last commit is marked stale. | S3 |
+| R12 | P1 | Builds: the root `.lnk` shortcuts and their target with its modification time and whether it exists, plus executables found in the release and debug output folders and APKs in the Android output folders. Shortcuts and APKs are the main builds, or windowed release executables when there is no shortcut; debug builds, command-line executables and executables no shortcut points to are listed as other builds. Launch is offered only for windowed executables and their shortcuts. A main release build older than the last commit is marked stale. | S3 |
 | R13 | P1 | Actions: open the project folder, open it in VS Code, open a terminal there, run a listed command in a new terminal window in the project folder, copy a command, launch a build, open the remote URL. Each action is started only by the user. | S3 |
 | R14 | P2 | A workspace activity view shows the most recent commits across all projects, newest first, and commit counts per day for the last year. | S4 |
 | R15 | P2 | Pins and personal tags are stored by Atlas in its own settings, never in a project. Pinned projects sort first. | S5 |
@@ -97,6 +97,9 @@ Tick `[x]` only after the check has been run.
   `.git/index` is byte-for-byte unchanged although a tracked file was made stat-dirty. Check: `cargo test -p atlas --lib git`.
 - [x] AC5 (R12): Given a Windows `.lnk` file, when parsed, then its local target path is returned.
   Check: `cargo test -p atlas --lib builds`.
+- [x] AC5b (R12): Given windowed and console release executables, a debug executable and an APK,
+  when discovered, then the console one is not launchable, the APK is listed but not launchable, and
+  only the windowed release executable and APK are main builds. Check: `cargo test -p atlas --lib builds`.
 - [x] AC6 (R3, R4, R15): Given project summaries, when filtered and sorted, then pins come first and
   each filter narrows as specified. Check: `pnpm test`.
 - [ ] AC7 (R1-R13, real workspace): In the release build on the real workspace at 1400 x 900 and

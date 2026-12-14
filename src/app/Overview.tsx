@@ -144,6 +144,7 @@ function BuildRow({
           <>
             <span data-tip={stamp(b.modified)}>built {relative(b.modified)}</span>
             {b.size != null && <span className="muted">{bytes(b.size)}</span>}
+            {b.console && <span data-tip="A console program; run it from a terminal">command line</span>}
             {stale && (
               <span className="warn-text" data-tip={`Last code commit ${stamp(codeTime)}`}>
                 older than code
@@ -153,14 +154,16 @@ function BuildRow({
         )}
       </span>
       <span className="build-actions">
-        <button
-          type="button"
-          className="btn small"
-          disabled={!b.exists}
-          onClick={() => void act(`Started ${b.name}`, () => api.launchBuild(id, b.path))}
-        >
-          <Rocket size={14} aria-hidden /> Launch
-        </button>
+        {(b.launchable || (b.kind === "shortcut" && !b.exists)) && (
+          <button
+            type="button"
+            className="btn small"
+            disabled={!b.launchable}
+            onClick={() => void act(`Started ${b.name}`, () => api.launchBuild(id, b.path))}
+          >
+            <Rocket size={14} aria-hidden /> Launch
+          </button>
+        )}
         <button
           type="button"
           className="icon-btn small"
@@ -172,6 +175,43 @@ function BuildRow({
         </button>
       </span>
     </div>
+  );
+}
+
+function Builds({
+  id,
+  root,
+  builds,
+  codeTime,
+}: {
+  id: string;
+  root: string;
+  builds: Build[];
+  codeTime: number | null;
+}) {
+  const [showOther, setShowOther] = useState(false);
+  const main = builds.filter((b) => b.primary);
+  const other = builds.filter((b) => !b.primary);
+  const row = (b: Build) => <BuildRow key={b.path} id={id} root={root} b={b} codeTime={codeTime} />;
+  return (
+    <section className="card">
+      <h3>Builds</h3>
+      {main.length > 0 && <div className="builds">{main.map(row)}</div>}
+      {other.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="btn quiet small"
+            onClick={() => setShowOther(!showOther)}
+            aria-expanded={showOther}
+            data-tip="Debug builds, command-line programs and executables no shortcut points to"
+          >
+            {showOther ? "Hide" : "Show"} {plural(other.length, main.length > 0 ? "other build" : "build")}
+          </button>
+          {showOther && <div className="builds">{other.map(row)}</div>}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -327,16 +367,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
         </div>
         <div className="col">
           <Commands d={d} />
-          {p.builds.length > 0 && (
-            <section className="card">
-              <h3>Builds</h3>
-              <div className="builds">
-                {p.builds.map((b) => (
-                  <BuildRow key={b.path} id={p.id} root={p.path} b={b} codeTime={codeTime} />
-                ))}
-              </div>
-            </section>
-          )}
+          {p.builds.length > 0 && <Builds id={p.id} root={p.path} builds={p.builds} codeTime={codeTime} />}
           {p.index && (
             <section className="card">
               <h3>Index entry</h3>

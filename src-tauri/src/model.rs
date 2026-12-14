@@ -107,6 +107,13 @@ pub struct Build {
     pub exists: bool,
     pub modified: Option<i64>,
     pub size: Option<u64>,
+    /// The executable (or the shortcut's target) is a console program, not a windowed app.
+    pub console: bool,
+    /// Atlas offers Launch: an existing windowed executable or shortcut (never an APK).
+    pub launchable: bool,
+    /// Shown in the main build list; the rest (debug, console, executables no shortcut points
+    /// to) are listed as other builds.
+    pub primary: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]

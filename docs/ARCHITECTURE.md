@@ -26,7 +26,7 @@ loaded per project on demand.
 | Workspace | Locate the root, list category folders, parse `PROJECTS.md`, join both, derive index flags | `src-tauri/src/workspace.rs` |
 | Docs | Parse Markdown documents: front matter, `AGENTS.md` commands, handoff, plan, history index, README description; list documents. No file I/O beyond reading | `src-tauri/src/docs.rs`, `src-tauri/src/markdown.rs` |
 | Git | Run read-only git commands and parse their output (status, branch, upstream, log, per-week counts, commit and file diffs) | `src-tauri/src/git.rs` |
-| Builds | Parse `.lnk` targets, find release and debug executables, compare with the last commit | `src-tauri/src/builds.rs` |
+| Builds | Parse `.lnk` targets, find release and debug executables and APKs, tell console from windowed executables by the PE Subsystem field, compare with the last commit | `src-tauri/src/builds.rs` |
 | Stack | Detect stack tags from manifest files | `src-tauri/src/stack.rs` |
 | Scan | Assemble a `ProjectSummary` per project in parallel and the `ProjectDetail` for one | `src-tauri/src/scan.rs` |
 | Settings | Atlas's own settings (workspace root override, pins, personal tags, UI choices) as JSON in the app config folder | `src-tauri/src/settings.rs` |

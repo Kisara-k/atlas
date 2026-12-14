@@ -75,6 +75,12 @@ export interface Build {
   exists: boolean;
   modified: number | null;
   size: number | null;
+  /** A console program, not a windowed app. */
+  console: boolean;
+  /** Launch is offered: an existing windowed executable or shortcut, never an APK. */
+  launchable: boolean;
+  /** In the main list; the rest are shown as other builds. */
+  primary: boolean;
 }
 
 export interface CommandGroup {

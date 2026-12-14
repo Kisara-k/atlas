@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-13
+updated: 2026-12-14
 branch: main
 history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli]
 plan: docs/PLAN.md
@@ -22,7 +22,7 @@ need a person at the real window.
 
 ## State
 - [verified] `pnpm verify` passes: typecheck, ESLint, Prettier, 6 Vitest tests, rustfmt, clippy with
-  `-D warnings`, 30 Rust tests (AC1-AC6).
+  `-D warnings`, 32 Rust tests (AC1-AC6, AC5b).
 - [verified] `pnpm app:build` builds `src-tauri/target/release/atlas.exe` (4.9 MB); `Atlas.lnk` points to it.
 - [verified] On the real workspace (ignored test `real_workspace`): 19 projects scanned in about
   430 ms warm, 550 ms cold; activity (356 commits) in 120 ms; chronicle detail in 340 ms.
@@ -34,6 +34,13 @@ need a person at the real window.
   and Remote actions, reload on focus, the settings dialog.
 
 ## Done since last handoff
+- Builds split into main and other (R12, AC5b): shortcuts and APKs are main, or windowed release
+  executables when there is no shortcut. Release executables with the console PE subsystem are
+  labelled command line and not launchable; APKs are listed without Launch. Debug builds are not
+  checked for the console subsystem, because Tauri and Slint debug builds keep it on purpose.
+  [verified] on the real workspace with a temporary ignored test (chronicle-cli console, everything
+  else windowed, playbook APKs not launchable) and in the browser on sample data; [unverified] in the
+  release window.
 - Project created; back end (workspace, docs, git, builds, stack, scan, settings, actions) and
   front end (list, detail tabs, activity, settings) built.
 

@@ -1,7 +1,8 @@
-//! Build artifacts: root `.lnk` shortcuts and executables in the top level of the release and
-//! debug output folders.
+//! Build artifacts: root `.lnk` shortcuts, executables in the top level of the release and
+//! debug output folders, and Android APKs.
 
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -114,8 +115,31 @@ pub fn parse_lnk(bytes: &[u8], link_dir: &Path) -> Option<PathBuf> {
     None
 }
 
+/// Whether a Windows executable's PE header names the console subsystem (3). Unreadable or
+/// non-PE files count as not console.
+pub fn is_console_exe(path: &Path) -> bool {
+    let mut head = Vec::with_capacity(4096);
+    let read = fs::File::open(path).and_then(|f| f.take(4096).read_to_end(&mut head));
+    read.is_ok() && pe_subsystem(&head) == Some(3)
+}
+
+/// The optional header's Subsystem field (same offset in PE32 and PE32+).
+fn pe_subsystem(b: &[u8]) -> Option<usize> {
+    if b.get(0..2)? != b"MZ" {
+        return None;
+    }
+    let pe = u32_at(b, 0x3C)?;
+    if b.get(pe..pe + 4)? != b"PE\0\0" {
+        return None;
+    }
+    u16_at(b, pe + 24 + 68)
+}
+
 fn build_of(kind: &str, path: &Path) -> Option<Build> {
     let meta = fs::metadata(path).ok()?;
+    // Only release executables: debug builds of windowed apps (Tauri, Slint) keep the console
+    // subsystem on purpose, so there it does not mark a command-line program.
+    let console = kind == "release" && is_console_exe(path);
     Some(Build {
         kind: kind.into(),
         name: path.file_name()?.to_string_lossy().into_owned(),
@@ -124,6 +148,9 @@ fn build_of(kind: &str, path: &Path) -> Option<Build> {
         exists: true,
         modified: mtime(path),
         size: Some(meta.len()),
+        console,
+        launchable: kind != "apk" && !console,
+        primary: false,
     })
 }
 
@@ -148,6 +175,7 @@ pub fn discover(project: &Path) -> Vec<Build> {
             Some(t) => (t.is_file(), mtime(t), fs::metadata(t).ok().map(|m| m.len())),
             None => (false, None, None),
         };
+        let console = exists && target.as_ref().is_some_and(|t| is_console_exe(t));
         out.push(Build {
             kind: "shortcut".into(),
             name,
@@ -156,6 +184,9 @@ pub fn discover(project: &Path) -> Vec<Build> {
             exists,
             modified,
             size,
+            console,
+            launchable: exists && !console,
+            primary: true,
         });
     }
     for base in ["target", "src-tauri/target"] {
@@ -167,19 +198,39 @@ pub fn discover(project: &Path) -> Vec<Build> {
             }
         }
     }
-    for (kind, sub) in [("apk", "app/build/outputs/apk/release"), ("apk", "app/build/outputs/apk/debug")] {
+    for sub in ["app/build/outputs/apk/release", "app/build/outputs/apk/debug"] {
         for apk in files_with_ext(&project.join(sub), "apk") {
-            if let Some(b) = build_of(kind, &apk) {
+            if let Some(b) = build_of("apk", &apk) {
                 out.push(b);
             }
         }
     }
+    mark_primary(&mut out);
     out
 }
 
-/// The newest release artifact time: shortcut targets and release executables.
+/// Primary builds: shortcuts and APKs, plus windowed release executables when the project has no
+/// shortcut. With shortcuts, the shortcuts name the apps meant to be started; other release
+/// executables (helpers, renamed leftovers) are secondary.
+fn mark_primary(builds: &mut [Build]) {
+    let has_shortcut = builds.iter().any(|b| b.kind == "shortcut");
+    for b in builds.iter_mut() {
+        b.primary = match b.kind.as_str() {
+            "shortcut" | "apk" => true,
+            "release" => !has_shortcut && !b.console,
+            _ => false,
+        };
+    }
+}
+
+/// The newest time of the main release artifacts: shortcut targets, or windowed release
+/// executables when there is no shortcut.
 pub fn newest_release(builds: &[Build]) -> Option<i64> {
-    builds.iter().filter(|b| b.kind == "shortcut" || b.kind == "release").filter_map(|b| b.modified).max()
+    builds
+        .iter()
+        .filter(|b| b.primary && (b.kind == "shortcut" || b.kind == "release"))
+        .filter_map(|b| b.modified)
+        .max()
 }
 
 #[cfg(test)]
@@ -216,5 +267,55 @@ mod tests {
         assert_eq!(names, vec![("shortcut", "App"), ("release", "app.exe")]);
         assert!(b[0].target.as_ref().unwrap().to_lowercase().ends_with("notepad.exe"));
         assert!(newest_release(&b).is_some());
+        // The shortcut names the app; the executable it does not point to is secondary.
+        assert!(b[0].primary && b[0].launchable);
+        assert!(!b[1].primary && b[1].launchable);
+    }
+
+    /// A minimal PE header with the given Subsystem value.
+    fn pe(subsystem: u16) -> Vec<u8> {
+        let mut b = vec![0u8; 0x200];
+        b[0..2].copy_from_slice(b"MZ");
+        b[0x3C..0x40].copy_from_slice(&0x80u32.to_le_bytes());
+        b[0x80..0x84].copy_from_slice(b"PE\0\0");
+        b[0x80 + 92..0x80 + 94].copy_from_slice(&subsystem.to_le_bytes());
+        b
+    }
+
+    #[test]
+    fn reads_pe_subsystem() {
+        assert_eq!(pe_subsystem(&pe(2)), Some(2));
+        assert_eq!(pe_subsystem(&pe(3)), Some(3));
+        assert_eq!(pe_subsystem(b"MZ"), None);
+        assert_eq!(pe_subsystem(b"not an exe at all"), None);
+    }
+
+    #[test]
+    fn splits_windowed_console_debug_and_apk() {
+        let tmp = tempfile::tempdir().unwrap();
+        let rel = tmp.path().join("target/release");
+        let dbg = tmp.path().join("target/debug");
+        let apk = tmp.path().join("app/build/outputs/apk/release");
+        for d in [&rel, &dbg, &apk] {
+            fs::create_dir_all(d).unwrap();
+        }
+        fs::write(rel.join("app.exe"), pe(2)).unwrap();
+        fs::write(rel.join("app-cli.exe"), pe(3)).unwrap();
+        fs::write(dbg.join("app.exe"), pe(3)).unwrap();
+        fs::write(apk.join("app-release.apk"), b"PK").unwrap();
+        let b = discover(tmp.path());
+        let got: Vec<_> = b
+            .iter()
+            .map(|b| (b.kind.as_str(), b.name.as_str(), b.console, b.launchable, b.primary))
+            .collect();
+        assert_eq!(
+            got,
+            vec![
+                ("release", "app-cli.exe", true, false, false),
+                ("release", "app.exe", false, true, true),
+                ("debug", "app.exe", false, true, false),
+                ("apk", "app-release.apk", false, false, true),
+            ]
+        );
     }
 }
