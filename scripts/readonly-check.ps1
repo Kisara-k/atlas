@@ -3,7 +3,7 @@
 # off, so the check itself writes nothing), reads everything Atlas can show, and compares.
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
-$categories = 'Apps', 'Games', 'Experiments', 'Services', 'Standalone', 'Archive'
+$categories = 'Apps', 'Games', 'Experiments', 'Services', 'Generators', 'Standalone', 'Archive'
 
 function Get-Snapshot {
     $result = @{}

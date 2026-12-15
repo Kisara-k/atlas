@@ -8,7 +8,8 @@ use crate::markdown::tables;
 use crate::model::IndexRow;
 
 /// Category folders that hold projects, in display order.
-pub const CATEGORIES: &[&str] = &["Apps", "Games", "Experiments", "Services", "Standalone", "Archive"];
+pub const CATEGORIES: &[&str] =
+    &["Apps", "Games", "Experiments", "Services", "Generators", "Standalone", "Archive"];
 
 /// Categories whose projects must have a row in `PROJECTS.md` (Standalone never does).
 pub fn indexed(category: &str) -> bool {
@@ -167,7 +168,7 @@ mod tests {
         let r = tmp.path();
         fs::write(r.join("PROJECTS.md"), INDEX).unwrap();
         fs::create_dir_all(r.join("Templates")).unwrap();
-        for d in ["Apps/alpha", "Apps/beta", "Standalone/solo", "Experiments/.hidden"] {
+        for d in ["Apps/alpha", "Apps/beta", "Generators/forge", "Standalone/solo", "Experiments/.hidden"] {
             fs::create_dir_all(r.join(d)).unwrap();
         }
         fs::write(r.join("Apps/notes.md"), "a file, not a project").unwrap();
@@ -192,6 +193,7 @@ mod tests {
             vec![
                 ("Apps/alpha", true, true),
                 ("Apps/beta", true, false),
+                ("Generators/forge", true, false),
                 ("Standalone/solo", true, false),
                 ("Apps/gone", false, true)
             ]

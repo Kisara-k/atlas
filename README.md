@@ -1,7 +1,7 @@
 # Atlas
 
 A desktop dashboard for the Agentic workspace. It lists every project under `Apps`, `Games`,
-`Experiments`, `Services`, `Standalone` and `Archive`. For each one it shows its Git state, recent
+`Experiments`, `Services`, `Generators`, `Standalone` and `Archive`. For each one it shows its Git state, recent
 activity, plan progress, handoff, decision history, documents, commands and builds, all read from the
 files that are already there. Atlas never changes a project.
 
