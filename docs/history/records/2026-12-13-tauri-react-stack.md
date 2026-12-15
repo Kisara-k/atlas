@@ -6,6 +6,7 @@ kind: decision
 summary: Atlas is a Tauri 2 window with a React and TypeScript front end and a Rust back end that does all reading, matching the sibling apps.
 tags: [stack, tauri, react, rust]
 decided-by: owner
+owner-words: "Create an application specifically for viewing and managing the different projects under this agentic folder. ... Prefer a Tauri application for this." (2026-12-13)
 ---
 
 # Tauri 2 with React and a Rust back end
