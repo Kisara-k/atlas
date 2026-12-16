@@ -24,7 +24,7 @@ so the server never started. spotify-memoir has the same shape.
   cmdlets, `.ps1` shims such as `npm.ps1` and programs all count); otherwise it prints which step
   failed. Checked in Windows PowerShell 5.1 with a failing program, `.cmd` and `.ps1`.
 - Run (header and row menu) uses all steps of a sequence, else the first runnable command as before.
-  The overview shows "then" between steps, keeps a per-step Run and adds "Run all steps".
+  The overview shows "then" between steps, keeps a per-step Run and puts a compact "Run all" under the group label.
 
 ## Alternatives considered
 - Run the last command (the server): skips the build, so a fresh checkout serves a missing or stale

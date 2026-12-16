@@ -24,7 +24,20 @@ function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; p
   const steps = group.sequence ? runSteps(group) : [];
   return (
     <div className="cmd-group">
-      <span className={`cmd-label role-${group.role}`}>{group.label || "Command"}</span>
+      <span className="cmd-head">
+        <span className={`cmd-label role-${group.role}`}>{group.label || "Command"}</span>
+        {steps.length > 0 && (
+          <button
+            type="button"
+            className={`btn small cmd-run-all ${accent ? "primary" : "quiet"}`}
+            aria-label="Run all steps in a terminal"
+            data-tip="Run every step in order in a new terminal, stopping if one fails"
+            onClick={() => void act(`Started ${stepsText(steps)}`, () => api.runCommand(id, steps))}
+          >
+            <Play size={12} aria-hidden /> Run all
+          </button>
+        )}
+      </span>
       <span className="cmd-list">
         {group.commands.length === 0 && <span className="muted">none</span>}
         {group.commands.map((c, i) => (
@@ -45,16 +58,6 @@ function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; p
             )}
           </span>
         ))}
-        {steps.length > 0 && (
-          <button
-            type="button"
-            className={`btn small ${accent ? "primary" : "quiet"}`}
-            data-tip="Run every step in order in a new terminal, stopping if one fails"
-            onClick={() => void act(`Started ${stepsText(steps)}`, () => api.runCommand(id, steps))}
-          >
-            <Play size={13} aria-hidden /> Run all steps
-          </button>
-        )}
       </span>
     </div>
   );

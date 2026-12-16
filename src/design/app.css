@@ -1311,6 +1311,22 @@ kbd {
   gap: 10px;
   align-items: baseline;
 }
+.cmd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  min-width: 0;
+}
+.cmd-head .cmd-run-all {
+  --icon-inset: 6px;
+  align-self: center;
+  height: 22px;
+  gap: 4px;
+  padding-inline-end: 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
 .cmd-label {
   font-size: 12px;
   font-weight: 600;
