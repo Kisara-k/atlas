@@ -156,6 +156,10 @@ pub struct CommandGroup {
     /// `install`, `run`, `build`, `lint`, `test`, `verify` or `other`.
     pub role: String,
     pub commands: Vec<String>,
+    /// The commands are steps of one action, written as "`a`, then `b`" or "`a` and `b`", and
+    /// run in order; otherwise they are alternatives or separate examples.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sequence: bool,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]

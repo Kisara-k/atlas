@@ -303,6 +303,17 @@ export function sampleDetail(id: string): ProjectDetail {
               groups: [{ label: "Run one file", role: "run", commands: ["uv run app <file>"] }],
             },
             {
+              text: "Serve: `pnpm --dir frontend build`, then `uv run app serve`",
+              groups: [
+                {
+                  label: "Serve",
+                  role: "run",
+                  commands: ["pnpm --dir frontend build", "uv run app serve"],
+                  sequence: true,
+                },
+              ],
+            },
+            {
               text: "Verify: `pnpm verify`",
               groups: [{ label: "Verify", role: "verify", commands: ["pnpm verify"] }],
             },

@@ -87,6 +87,8 @@ export interface CommandGroup {
   label: string;
   role: "install" | "run" | "build" | "lint" | "test" | "verify" | "other";
   commands: string[];
+  /** The commands are ordered steps of one action ("`a`, then `b`"); absent means false. */
+  sequence?: boolean;
 }
 
 export interface CommandLine {

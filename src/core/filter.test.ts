@@ -8,6 +8,8 @@ import {
   needsAttention,
   normalizeFilters,
   runnable,
+  runSteps,
+  stepsText,
   statusOf,
 } from "./filter";
 import { dayKey, parseDate, relative } from "./format";
@@ -92,6 +94,17 @@ describe("filters", () => {
     expect(runnable("uv run x <image>")).toBe(false);
     expect(runnable("scripts/*-check.ps1")).toBe(false);
     expect(runnable("uv run x api-key status|test")).toBe(false);
+  });
+
+  it("runs every step of a sequence, else the first runnable command", () => {
+    const run = (commands: string[], sequence?: boolean) =>
+      runSteps({ label: "Run", role: "run", commands, sequence });
+    expect(run(["pnpm build", "uv run x serve"], true)).toEqual(["pnpm build", "uv run x serve"]);
+    expect(run(["pnpm build", "uv run x serve"])).toEqual(["pnpm build"]);
+    expect(run(["uv run x <file>", "pnpm dev"])).toEqual(["pnpm dev"]);
+    expect(run(["pnpm build", "uv run x <file>"], true)).toEqual([]);
+    expect(runSteps(undefined)).toEqual([]);
+    expect(stepsText(["a", "b"])).toBe("a, then b");
   });
 });
 

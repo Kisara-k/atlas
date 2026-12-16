@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../core/api";
-import { displayName, runnable, statusOf } from "../core/filter";
+import { displayName, runSteps, statusOf, stepsText } from "../core/filter";
 import type { ProjectDetail, ProjectSummary } from "../core/types";
 import { ChangesTab, CommitsTab } from "./GitTabs";
 import { Overview } from "./Overview";
@@ -151,7 +151,8 @@ function Header({ p }: { p: ProjectSummary }) {
   const loadDetail = useStore((s) => s.loadDetail);
   const loading = useStore((s) => s.details[p.id]?.loading);
   const pinned = pins.includes(p.id);
-  const run = p.primaryCommands.find((g) => g.role === "run")?.commands.find(runnable);
+  const steps = runSteps(p.primaryCommands.find((g) => g.role === "run"));
+  const run = steps.length > 0 ? stepsText(steps) : undefined;
   const status = statusOf(p);
 
   return (
@@ -191,7 +192,7 @@ function Header({ p }: { p: ProjectSummary }) {
               type="button"
               className="btn primary"
               data-tip={`Run ${run} in a new terminal`}
-              onClick={() => void act(`Started ${run}`, () => api.runCommand(p.id, run))}
+              onClick={() => void act(`Started ${run}`, () => api.runCommand(p.id, steps))}
             >
               <Play size={15} aria-hidden /> Run
             </button>

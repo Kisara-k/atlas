@@ -41,13 +41,28 @@ fn ps_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "''"))
 }
 
-/// The PowerShell script that runs `command` in `dir` and keeps the window open.
-pub fn run_script(dir: &Path, command: &str, title: &str) -> String {
+/// The PowerShell script that runs `commands` in order in `dir` and keeps the window open. Each
+/// step after the first starts only when the previous one succeeded (`$?` covers cmdlets and
+/// scripts, the exit code covers programs); a failed step is named and the rest are skipped.
+pub fn run_script(dir: &Path, commands: &[String], title: &str) -> String {
     format!(
-        "$Host.UI.RawUI.WindowTitle = {title}; Set-Location -LiteralPath {dir}; Write-Host ('> ' + {cmd}) -ForegroundColor DarkGray; {command}",
+        "$Host.UI.RawUI.WindowTitle = {title}; Set-Location -LiteralPath {dir}; {steps}",
         title = ps_quote(title),
         dir = ps_quote(&dir.to_string_lossy()),
-        cmd = ps_quote(command),
+        steps = steps_script(commands),
+    )
+}
+
+fn steps_script(commands: &[String]) -> String {
+    let Some((first, rest)) = commands.split_first() else { return String::new() };
+    let echo = format!("Write-Host ('> ' + {}) -ForegroundColor DarkGray; {first}", ps_quote(first));
+    if rest.is_empty() {
+        return echo;
+    }
+    format!(
+        "$global:LASTEXITCODE = 0; {echo}; if ($? -and $LASTEXITCODE -eq 0) {{ {next} }} else {{ Write-Host ({stopped}) -ForegroundColor Red }}",
+        next = steps_script(rest),
+        stopped = ps_quote(&format!("Stopped: {first} failed, so the next steps did not run.")),
     )
 }
 
@@ -77,8 +92,8 @@ pub fn open_terminal(dir: &Path) -> Result<(), String> {
     spawn_terminal(dir, None)
 }
 
-pub fn run_in_terminal(dir: &Path, command: &str, title: &str) -> Result<(), String> {
-    spawn_terminal(dir, Some(run_script(dir, command, title)))
+pub fn run_in_terminal(dir: &Path, commands: &[String], title: &str) -> Result<(), String> {
+    spawn_terminal(dir, Some(run_script(dir, commands, title)))
 }
 
 /// Opens a folder in VS Code (`code` is a `.cmd` script on Windows, so it goes through `cmd`).
@@ -118,9 +133,19 @@ mod tests {
 
     #[test]
     fn script_quotes_paths_and_command() {
-        let s = run_script(Path::new("C:\\it's here"), "pnpm app:dev; echo 'x'", "atlas");
+        let s = run_script(Path::new("C:\\it's here"), &["pnpm app:dev; echo 'x'".into()], "atlas");
         assert!(s.contains("Set-Location -LiteralPath 'C:\\it''s here'"));
         assert!(s.ends_with("pnpm app:dev; echo 'x'"));
         assert!(s.contains("('> ' + 'pnpm app:dev; echo ''x''')"));
+        assert!(!s.contains("if ("));
+    }
+
+    #[test]
+    fn script_runs_steps_in_order_until_one_fails() {
+        let s = run_script(Path::new("C:\\p"), &["a".into(), "b".into(), "c".into()], "t");
+        let (a, b, c) = (s.find("; a;").unwrap(), s.find("; b;").unwrap(), s.rfind("; c").unwrap());
+        assert!(a < b && b < c);
+        assert_eq!(s.matches("if ($? -and $LASTEXITCODE -eq 0)").count(), 2);
+        assert!(s.contains("'Stopped: a failed, so the next steps did not run.'"));
     }
 }

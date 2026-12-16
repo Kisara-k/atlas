@@ -33,7 +33,7 @@ import {
   type ColumnKey,
   type ColumnLayout,
 } from "../core/columns";
-import { runnable } from "../core/filter";
+import { runSteps, stepsText } from "../core/filter";
 import type { ProjectSummary } from "../core/types";
 import { useDisplayName, useStore } from "./store";
 
@@ -133,7 +133,8 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
   const tags = useStore((s) => s.settings.tags[p.id] ?? NO_TAGS);
   const known = useKnownTags();
 
-  const run = p.primaryCommands.find((g) => g.role === "run")?.commands.find(runnable);
+  const steps = runSteps(p.primaryCommands.find((g) => g.role === "run"));
+  const run = steps.length > 0 ? stepsText(steps) : undefined;
   const build = p.builds.find((b) => b.primary && b.launchable);
   const buildName = build && (build.kind === "shortcut" ? build.name : build.name.replace(/\.exe$/i, ""));
 
@@ -148,7 +149,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
         <Item
           icon={<Play size={14} />}
           hint={run}
-          onSelect={() => void act(`Started ${run}`, () => api.runCommand(p.id, run))}
+          onSelect={() => void act(`Started ${run}`, () => api.runCommand(p.id, steps))}
         >
           Run
         </Item>

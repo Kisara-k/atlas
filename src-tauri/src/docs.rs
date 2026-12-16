@@ -126,6 +126,38 @@ fn segments(text: &str) -> Vec<String> {
     out.into_iter().filter(|s| !s.trim().is_empty()).collect()
 }
 
+/// True for the words between two steps of one action: "then", "and then" or "and".
+fn is_step_joiner(text: &str) -> bool {
+    let t = text.trim_matches(|c: char| c == ',' || c.is_whitespace()).to_lowercase();
+    matches!(t.as_str(), "then" | "and then" | "and")
+}
+
+/// True when every command span in `seg` follows the previous one with only a step joiner
+/// between them; text after the last command (notes, flags) does not matter.
+fn steps_joined(seg: &str) -> bool {
+    // Text since the last command span; `None` before the first one.
+    let mut gap: Option<String> = None;
+    let mut clean = true;
+    for (i, part) in seg.split('`').enumerate() {
+        if i % 2 == 0 {
+            if let Some(g) = gap.as_mut() {
+                g.push_str(part);
+            }
+        } else if is_command(part) {
+            if let Some(g) = gap.take()
+                && (!clean || !is_step_joiner(&g))
+            {
+                return false;
+            }
+            gap = Some(String::new());
+            clean = true;
+        } else if gap.is_some() {
+            clean = false;
+        }
+    }
+    true
+}
+
 /// Parses one command bullet into labelled groups.
 pub fn parse_command_bullet(text: &str) -> Vec<CommandGroup> {
     let mut groups: Vec<CommandGroup> = Vec::new();
@@ -144,16 +176,33 @@ pub fn parse_command_bullet(text: &str) -> Vec<CommandGroup> {
         if short && !label.eq_ignore_ascii_case("then") && !label.eq_ignore_ascii_case("and") {
             if cmds.is_empty() && groups.is_empty() {
                 // A label with no command (e.g. "Lint/format: n/a") is kept as an empty group.
-                groups.push(CommandGroup { role: role_of(&label).into(), label, commands: vec![] });
+                groups.push(CommandGroup {
+                    role: role_of(&label).into(),
+                    label,
+                    commands: vec![],
+                    sequence: false,
+                });
             } else if cmds.is_empty() {
                 continue;
             } else {
-                groups.push(CommandGroup { role: role_of(&label).into(), label, commands: cmds });
+                let sequence = cmds.len() > 1 && steps_joined(&seg);
+                groups.push(CommandGroup { role: role_of(&label).into(), label, commands: cmds, sequence });
             }
         } else if let Some(last) = groups.last_mut() {
-            last.commands.extend(cmds);
+            if !cmds.is_empty() {
+                // "`a`; then `b`" continues a sequence; any other text makes the group a plain list.
+                let joined = is_step_joiner(head) && steps_joined(&seg);
+                last.sequence = (last.sequence || last.commands.len() <= 1) && joined;
+                last.commands.extend(cmds);
+            }
         } else if !cmds.is_empty() {
-            groups.push(CommandGroup { label: String::new(), role: "other".into(), commands: cmds });
+            let sequence = cmds.len() > 1 && steps_joined(&seg);
+            groups.push(CommandGroup {
+                label: String::new(),
+                role: "other".into(),
+                commands: cmds,
+                sequence,
+            });
         }
     }
     groups
@@ -561,12 +610,27 @@ mod tests {
         assert!(c.lines[3].groups[0].commands.is_empty());
         // Flags are not commands; "then" continues the group.
         assert_eq!(c.lines[4].groups[0].commands, vec!["pnpm --dir frontend build", "uv run x serve"]);
+        // ...and makes it a sequence of steps; a comma list is not one.
+        assert!(c.lines[4].groups[0].sequence);
+        assert!(!c.lines[2].groups[0].sequence);
         let g = &c.lines[5].groups;
         let labels: Vec<_> = g.iter().map(|g| g.role.as_str()).collect();
         assert_eq!(labels, vec!["install", "run", "build"]);
         let p = primary_commands(&c);
         let roles: Vec<_> = p.iter().map(|g| g.role.as_str()).collect();
         assert_eq!(roles, vec!["install", "run", "build", "verify"]);
+    }
+
+    #[test]
+    fn sequences_and_alternatives() {
+        let seq = |b: &str| parse_command_bullet(b).into_iter().map(|g| g.sequence).collect::<Vec<_>>();
+        assert_eq!(seq("Install: `uv sync` and `pnpm install`"), vec![true]);
+        assert_eq!(seq("Run: `pnpm build`, and then `uv run x serve`. Note."), vec![true]);
+        assert_eq!(seq("Run: `pnpm build`; then `uv run x serve`"), vec![true]);
+        assert_eq!(seq("Run: `pnpm dev` (browser) or `pnpm tauri dev` (desktop)"), vec![false]);
+        assert_eq!(seq("Run: `uv run s doctor`, `uv run s --help`"), vec![false]);
+        assert_eq!(seq("Run: `pnpm build` with `--prod`, then `uv run x serve`"), vec![false]);
+        assert_eq!(seq("Run: `pnpm app:dev`"), vec![false]);
     }
 
     #[test]

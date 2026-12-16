@@ -1,4 +1,4 @@
-import type { ProjectSummary } from "./types";
+import type { CommandGroup, ProjectSummary } from "./types";
 
 export type SortKey = "activity" | "name" | "category" | "changes" | "recent" | "plan";
 
@@ -170,4 +170,20 @@ export function facets(projects: ProjectSummary[], tags: Record<string, string[]
 /** A command can be run as written: no placeholders, globs or option lists. */
 export function runnable(command: string): boolean {
   return !/[<>*[\]|]|TODO\(init\)/.test(command);
+}
+
+/**
+ * What a group's Run action starts: every step of a sequence ("build, then serve"), else its first
+ * runnable command. Empty when nothing can run as written.
+ */
+export function runSteps(group: CommandGroup | undefined): string[] {
+  if (!group) return [];
+  if (group.sequence) return group.commands.every(runnable) ? group.commands : [];
+  const first = group.commands.find(runnable);
+  return first ? [first] : [];
+}
+
+/** Steps as one line for tooltips and messages. */
+export function stepsText(steps: string[]): string {
+  return steps.join(", then ");
 }

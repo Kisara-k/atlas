@@ -1,7 +1,7 @@
 import { FolderSearch, Play, Rocket } from "lucide-react";
 import { useState } from "react";
 import { api } from "../core/api";
-import { runnable } from "../core/filter";
+import { runnable, runSteps, stepsText } from "../core/filter";
 import { bytes, plural, relative, stamp } from "../core/format";
 import type { Build, CommandGroup, ProjectDetail } from "../core/types";
 import { useStore } from "./store";
@@ -19,28 +19,42 @@ function Stat({ label, value, sub, tip }: { label: string; value: string; sub?: 
 
 function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; primary?: boolean }) {
   const act = useStore((s) => s.act);
+  const accent = primary && group.role === "run" ? "accent" : "";
+  // A sequence ("build, then serve") gets one Run for all its steps; each step can still run alone.
+  const steps = group.sequence ? runSteps(group) : [];
   return (
     <div className="cmd-group">
       <span className={`cmd-label role-${group.role}`}>{group.label || "Command"}</span>
       <span className="cmd-list">
         {group.commands.length === 0 && <span className="muted">none</span>}
-        {group.commands.map((c) => (
+        {group.commands.map((c, i) => (
           <span key={c} className="cmd">
+            {group.sequence && i > 0 && <span className="cmd-then muted">then</span>}
             <code>{c}</code>
             <CopyButton text={c} />
             {runnable(c) && (
               <button
                 type="button"
-                className={`icon-btn small ${primary && group.role === "run" ? "accent" : ""}`}
+                className={`icon-btn small ${steps.length > 0 ? "" : accent}`}
                 aria-label={`Run ${c} in a terminal`}
-                data-tip="Run in a new terminal"
-                onClick={() => void act(`Started ${c}`, () => api.runCommand(id, c))}
+                data-tip={steps.length > 0 ? "Run only this step in a new terminal" : "Run in a new terminal"}
+                onClick={() => void act(`Started ${c}`, () => api.runCommand(id, [c]))}
               >
                 <Play size={13} />
               </button>
             )}
           </span>
         ))}
+        {steps.length > 0 && (
+          <button
+            type="button"
+            className={`btn small ${accent ? "primary" : "quiet"}`}
+            data-tip="Run every step in order in a new terminal, stopping if one fails"
+            onClick={() => void act(`Started ${stepsText(steps)}`, () => api.runCommand(id, steps))}
+          >
+            <Play size={13} aria-hidden /> Run all steps
+          </button>
+        )}
       </span>
     </div>
   );

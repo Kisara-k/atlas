@@ -48,8 +48,9 @@ export const api = {
     inApp ? invoke("open_project", { id, with: withApp }) : delay(undefined),
   openFile: (id: string, path: string, reveal: boolean): Promise<void> =>
     inApp ? invoke("open_file", { id, path, reveal }) : delay(undefined),
-  runCommand: (id: string, command: string): Promise<void> =>
-    inApp ? invoke("run_command", { id, command }) : delay(undefined),
+  /** Runs the commands in order in one new terminal, stopping at the first that fails. */
+  runCommand: (id: string, commands: string[]): Promise<void> =>
+    inApp ? invoke("run_command", { id, commands }) : delay(undefined),
   launchBuild: (id: string, path: string): Promise<void> =>
     inApp ? invoke("launch_build", { id, path }) : delay(undefined),
   openRemote: (id: string): Promise<void> => (inApp ? invoke("open_remote", { id }) : delay(undefined)),

@@ -139,15 +139,19 @@ fn open_file(state: State<'_, AppState>, id: String, path: String, reveal: bool)
     if reveal { actions::reveal(&file) } else { actions::open_path(&file) }
 }
 
-/// Runs a command listed in the project's `AGENTS.md` or package scripts in a new terminal.
+/// Runs commands listed in the project's `AGENTS.md` or package scripts, in order, in one new
+/// terminal: one command, or the steps of a sequence such as "build, then serve".
 #[tauri::command]
-fn run_command(state: State<'_, AppState>, id: String, command: String) -> Result<(), String> {
+fn run_command(state: State<'_, AppState>, id: String, commands: Vec<String>) -> Result<(), String> {
     let dir = workspace::project_dir(&state.root()?, &id)?;
-    if !scan::allowed_commands(&dir).iter().any(|c| c == &command) {
-        return Err("This command is not listed in the project's AGENTS.md or package scripts.".into());
+    let Some(last) = commands.last() else { return Err("No command to run.".into()) };
+    let allowed = scan::allowed_commands(&dir);
+    if let Some(c) = commands.iter().find(|c| !allowed.contains(c)) {
+        return Err(format!("{c} is not listed in the project's AGENTS.md or package scripts."));
     }
-    let title = format!("{} | {}", dir.file_name().unwrap_or_default().to_string_lossy(), command);
-    actions::run_in_terminal(&dir, &command, &title)
+    // The last step is the one that keeps running (the app), so it names the window.
+    let title = format!("{} | {}", dir.file_name().unwrap_or_default().to_string_lossy(), last);
+    actions::run_in_terminal(&dir, &commands, &title)
 }
 
 /// Starts one of the project's discovered builds.
