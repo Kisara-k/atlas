@@ -49,6 +49,7 @@ function TagEditor({ id }: { id: string }) {
           <button
             type="button"
             aria-label={`Remove tag ${t}`}
+            data-tip="Remove tag"
             onClick={() =>
               setTags(
                 id,

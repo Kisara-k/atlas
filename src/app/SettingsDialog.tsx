@@ -36,7 +36,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     <dialog ref={ref} className="dialog glass" onClose={onClose} aria-labelledby="settings-title">
       <div className="dialog-head">
         <h2 id="settings-title">Settings</h2>
-        <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
+        <button type="button" className="icon-btn" aria-label="Close" data-tip="Close" onClick={onClose}>
           <X size={16} />
         </button>
       </div>

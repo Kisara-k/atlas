@@ -66,6 +66,7 @@ export function TopBar() {
               type="button"
               className="icon-btn small"
               aria-label="Clear search"
+              data-tip="Clear search"
               onClick={() => setFilters({ query: "" })}
             >
               <X size={14} />
