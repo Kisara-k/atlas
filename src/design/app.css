@@ -1142,7 +1142,7 @@ kbd {
   display: grid;
   gap: 12px;
 }
-.lede {
+.md.lede {
   font-size: 14px;
   line-height: 1.5;
 }
@@ -1289,7 +1289,7 @@ kbd {
 }
 
 /* Commands */
-.cmd-note {
+.md.cmd-note {
   font-size: 12px;
   color: var(--muted);
 }
@@ -1437,6 +1437,10 @@ kbd {
 }
 .facts dd {
   margin: 0;
+}
+.facts dd .md {
+  font-size: inherit;
+  line-height: inherit;
 }
 .mini-commits {
   display: grid;

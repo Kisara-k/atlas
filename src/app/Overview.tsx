@@ -81,9 +81,7 @@ function Commands({ d }: { d: ProjectDetail }) {
         <span className="muted small">from AGENTS.md</span>
       </div>
       {d.commands?.notes.map((n) => (
-        <p key={n} className="cmd-note">
-          {n}
-        </p>
+        <Markdown key={n} className="cmd-note" text={n} />
       ))}
       <div className="cmds">
         {d.commands?.lines.map((line, i) => {
@@ -245,7 +243,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
 
   return (
     <div className="overview">
-      {p.description && <p className="lede">{p.description}</p>}
+      {p.description && <Markdown className="lede" text={p.description} />}
       {p.flags.length > 0 && (
         <div className="flags">
           {p.flags.map((f) => (
@@ -400,7 +398,9 @@ export function Overview({ d }: { d: ProjectDetail }) {
                   </>
                 )}
                 <dt>Notes</dt>
-                <dd>{p.index.notes}</dd>
+                <dd>
+                  <Markdown text={p.index.notes} />
+                </dd>
               </dl>
             </section>
           )}

@@ -72,7 +72,7 @@ interface Spec {
 const SPECS: Spec[] = [
   {
     id: "Apps/harbor",
-    description: "Multi-account Gmail client with a reusable mail core.",
+    description: "Multi-account Gmail client with a reusable `mail-core` crate.",
     stack: ["Tauri", "React", "TypeScript", "Rust"],
     status: "active",
     seed: 1,
@@ -278,7 +278,7 @@ export function sampleDetail(id: string): ProjectDetail {
     summary: s,
     commands: repo
       ? {
-          notes: ["From the repository root; each must work on a clean checkout."],
+          notes: ["From the repository root; prerequisites in `docs/DEVELOPMENT.md`."],
           lines: [
             {
               text: "Install: `pnpm install`",
