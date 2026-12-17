@@ -28,4 +28,4 @@ From the repository root; each must work on a clean checkout.
 - Record decisions and failed approaches in `docs/history/`. Update `docs/HANDOFF.md` before stopping or clearing context; on resuming, read it and confirm `git status`.
 
 ## Read on demand
-- `docs/README.md` maps every document, including the plan.
+- `docs/README.md` maps every document, including the plan. UI changes: `docs/UI-CONVENTIONS.md`.

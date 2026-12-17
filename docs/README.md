@@ -16,6 +16,7 @@ the root [README.md](../README.md) repeats the prerequisites and the install and
 | [history/](history/README.md) | Why things are as they are: dated, append-only records (including decision records) with an index | After a significant decision or finding |
 | [reviews/](reviews/README.md) | Independent review reports and the review protocol | A milestone or risky change is reviewed |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Command and verification convention, conditional rules, optional tooling | The workflow changes |
+| [UI-CONVENTIONS.md](UI-CONVENTIONS.md) | UI rules shared by every app in the workspace | The template's copy changes |
 
 How they differ: the specification says what must be true; the architecture says how it is arranged
 now; plans say what to do next; the handoff says what is true right now; the history keeps the
