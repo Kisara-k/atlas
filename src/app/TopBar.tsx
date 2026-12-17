@@ -1,4 +1,4 @@
-import { Activity, FolderKanban, RefreshCw, Search, Settings2, X } from "lucide-react";
+import { Activity, FolderKanban, RefreshCw, Search, Settings, X } from "lucide-react";
 import { useState } from "react";
 import { relative } from "../core/format";
 import { SettingsDialog } from "./SettingsDialog";
@@ -102,7 +102,7 @@ export function TopBar() {
           data-tip="Settings"
           onClick={() => setSettingsOpen(true)}
         >
-          <Settings2 size={17} />
+          <Settings size={17} />
         </button>
       </div>
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
