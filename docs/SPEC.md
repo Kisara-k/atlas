@@ -53,7 +53,7 @@ Pin projects, give them personal tags and an alias (a display name) that only At
 | R6 | P1 | The plan view shows milestones with status and the plan's tasks with done or open state. | S2 |
 | R7 | P1 | The handoff view shows the handoff with state items labelled verified, unverified or other, and the rest rendered as Markdown. | S2 |
 | R8 | P1 | The history view lists history records (date, kind, title, summary, tags) and opens a record. | S2 |
-| R9 | P1 | The commits view lists commits (hash, date, author, subject, Conventional Commit type and scope) and shows a commit's changed files and diff. | S2 |
+| R9 | P1 | The commits view lists commits (date, subject, Conventional Commit type and scope), can filter them by subject, hash or author, and shows the selected commit's hash, author, changed files and diff. | S2 |
 | R10 | P1 | The changes view lists uncommitted files with their status and shows each file's diff. | S2 |
 | R11 | P2 | The documents view lists the project's Markdown documents (root and `docs/`) and renders the selected one. | S2 |
 | R12 | P1 | Builds: the root `.lnk` shortcuts and their target with its modification time and whether it exists, plus executables found in the release and debug output folders and APKs in the Android output folders. Shortcuts and APKs are the main builds, or windowed release executables when there is no shortcut; debug builds, command-line executables and executables no shortcut points to are listed as other builds. Launch is offered only for windowed executables and their shortcuts. A main release build older than the last commit is marked stale. | S3 |

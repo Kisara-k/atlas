@@ -98,9 +98,6 @@ export function CommitsTab({ d }: { d: ProjectDetail }) {
                   </span>
                 </span>
                 <span className="subject">{c.kind ? c.subject.replace(/^[^:]+:\s*/, "") : c.subject}</span>
-                <span className="commit-meta">
-                  <span className="mono">{c.hash.slice(0, 7)}</span> {c.author}
-                </span>
               </button>
             </li>
           ))}
