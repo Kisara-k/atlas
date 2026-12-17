@@ -393,6 +393,12 @@ export function Overview({ d }: { d: ProjectDetail }) {
                 <dd>{p.index.status}</dd>
                 <dt>Template</dt>
                 <dd>{p.index.template}</dd>
+                {(p.lastSynced || ["basic", "extended"].includes(p.index.template)) && (
+                  <>
+                    <dt>Last synced</dt>
+                    <dd>{p.lastSynced ?? "Not recorded"}</dd>
+                  </>
+                )}
                 <dt>Notes</dt>
                 <dd>{p.index.notes}</dd>
               </dl>

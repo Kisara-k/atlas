@@ -195,6 +195,7 @@ function summary(s: Spec): ProjectSummary {
       : null,
     handoff: isRepo ? { updated: "2026-12-11", verified: 5, unverified: 2, other: 1 } : null,
     historyCount: isRepo ? 4 : 0,
+    lastSynced: isRepo ? "2026-12-09" : null,
     builds: s.builds
       ? [
           {

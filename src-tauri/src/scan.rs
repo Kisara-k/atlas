@@ -80,6 +80,7 @@ pub fn summarize(entry: &Entry, now: i64) -> ProjectSummary {
         plan: None,
         handoff: None,
         history_count: 0,
+        last_synced: None,
         builds: vec![],
         primary_commands: vec![],
         flags: vec![],
@@ -128,6 +129,11 @@ pub fn summarize(entry: &Entry, now: i64) -> ProjectSummary {
     }
     if let Some(text) = read_text(&dir.join("docs/history/INDEX.md")) {
         s.history_count = docs::parse_history_index(&text).len() as u32;
+    }
+    if let Some(text) = read_text(&dir.join(".template-sync.json")) {
+        s.last_synced = serde_json::from_str::<serde_json::Value>(&text)
+            .ok()
+            .and_then(|v| v.get("last_synced")?.as_str().map(str::to_owned));
     }
 
     let (g, files) = git::summary(dir, now, &mut errors);
@@ -305,6 +311,11 @@ mod tests {
             "---\nupdated: 2026-12-01\n---\n# Handoff\n## State\n- [verified] a\n- [unverified] b\n",
         )
         .unwrap();
+        fs::write(
+            alpha.join(".template-sync.json"),
+            "{\"template\": \"basic\", \"commit\": \"abc\", \"last_synced\": \"2026-12-17\"}",
+        )
+        .unwrap();
         fs::create_dir_all(r.join("Apps/beta")).unwrap(); // unindexed, no git, no docs
         fs::create_dir_all(r.join("Standalone/solo")).unwrap(); // never indexed
 
@@ -320,6 +331,8 @@ mod tests {
         assert_eq!(plan.current.as_deref(), Some("M1 Go"));
         let h = a.handoff.as_ref().unwrap();
         assert_eq!((h.verified, h.unverified), (1, 1));
+        assert_eq!(a.last_synced.as_deref(), Some("2026-12-17"));
+        assert_eq!(get("Apps/beta").last_synced, None);
         assert!(kinds("Apps/alpha").contains(&"todo-init".to_string()));
         assert!(kinds("Apps/alpha").contains(&"no-git".to_string()));
         assert!(!kinds("Apps/alpha").contains(&"unindexed".to_string()));

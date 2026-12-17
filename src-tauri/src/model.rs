@@ -132,6 +132,8 @@ pub struct ProjectSummary {
     pub plan: Option<PlanSummary>,
     pub handoff: Option<HandoffSummary>,
     pub history_count: u32,
+    /// `last_synced` date from `.template-sync.json`, written when the project is synced.
+    pub last_synced: Option<String>,
     pub builds: Vec<Build>,
     pub primary_commands: Vec<CommandGroup>,
     pub flags: Vec<Flag>,

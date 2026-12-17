@@ -48,7 +48,7 @@ loaded per project on demand.
 | Interface | Provider | Consumers | Contract (where defined) | Stability |
 |---|---|---|---|---|
 | Tauri commands `workspace_summary`, `project_detail`, `commit_diff`, `file_diff`, `read_doc`, `activity`, `get_settings`, `save_settings`, `open_path`, `open_in_editor`, `open_terminal`, `run_in_terminal`, `open_url` | `lib.rs` | `src/core/api.ts` | Rust types in `src-tauri/src/model.rs`, mirrored in `src/core/types.ts` | draft |
-| Workspace conventions read | the projects | Docs, Workspace | `Templates/` layout: `AGENTS.md` `## Commands` bullets `- Label: \`cmd\``, `docs/HANDOFF.md` and `docs/PLAN.md` front matter, `docs/history/INDEX.md` lines `- date \| kind \| [title](path) - summary [tags: ...]` | external, parsed leniently |
+| Workspace conventions read | the projects | Docs, Workspace | `Templates/` layout: `AGENTS.md` `## Commands` bullets `- Label: \`cmd\``, `docs/HANDOFF.md` and `docs/PLAN.md` front matter, `docs/history/INDEX.md` lines `- date \| kind \| [title](path) - summary [tags: ...]`, `.template-sync.json` key `last_synced` | external, parsed leniently |
 
 ## Data and state
 - Nothing is cached on disk; every load reads the current files.

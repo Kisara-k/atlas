@@ -114,6 +114,7 @@ export interface ProjectSummary {
   plan: PlanSummary | null;
   handoff: HandoffSummary | null;
   historyCount: number;
+  lastSynced: string | null;
   builds: Build[];
   primaryCommands: CommandGroup[];
   flags: Flag[];
