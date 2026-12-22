@@ -1,7 +1,15 @@
 import { ArrowDown, ArrowUp, GitBranch, Pin } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { COLUMNS, fitColumns, gridTemplate, moveColumnTo, type ColumnKey } from "../core/columns";
-import { arrange, clearedFilters, facets, isFiltered, SORTS, statusOf, type SortKey } from "../core/filter";
+import {
+  arrange,
+  categoryLabel,
+  clearedFilters,
+  facets,
+  isFiltered,
+  SORTS,
+  type SortKey,
+} from "../core/filter";
 import { plural, relative, stamp } from "../core/format";
 import type { ProjectSummary } from "../core/types";
 import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter } from "./ListMenus";
@@ -165,7 +173,6 @@ function Row({
   template: string;
 }) {
   const select = useStore((s) => s.select);
-  const status = statusOf(p);
   const attention = p.flags.filter((f) => f.level !== "info");
   const inlineTags = !columns.includes("tags");
   const name = useDisplayName(p);
@@ -189,7 +196,7 @@ function Row({
               <span className="name" data-tip={aliased ? `Folder: ${p.name}` : undefined}>
                 {name}
               </span>
-              <span className={`status s-${status}`}>{status}</span>
+              <span className="category-badge">{categoryLabel(p.category)}</span>
               {attention.length > 0 && (
                 <span
                   className={`dot ${attention.some((f) => f.level === "bad") ? "bad" : "warn"}`}
@@ -199,7 +206,6 @@ function Row({
               )}
             </span>
             <span className="line2">
-              <span className="cat">{p.category}</span>
               {p.stack.slice(0, 3).map((s) => (
                 <span key={s} className="stack">
                   {s}

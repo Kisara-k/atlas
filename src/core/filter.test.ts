@@ -10,6 +10,7 @@ import {
   runnable,
   runSteps,
   stepsText,
+  categoryLabel,
   statusOf,
 } from "./filter";
 import { dayKey, parseDate, relative } from "./format";
@@ -81,6 +82,8 @@ describe("filters", () => {
   it("derives status and attention", () => {
     expect(statusOf(byId("Experiments/sketch"))).toBe("unindexed");
     expect(statusOf(byId("Apps/ledger"))).toBe("paused");
+    expect(categoryLabel("Apps")).toBe("app");
+    expect(categoryLabel("Standalone")).toBe("standalone");
     expect(needsAttention(byId("Apps/harbor"))).toBe(true);
     expect(needsAttention(byId("Standalone/lantern"))).toBe(false); // only "No remote"
     const f = facets(projects, {});

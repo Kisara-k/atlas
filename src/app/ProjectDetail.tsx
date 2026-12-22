@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../core/api";
-import { displayName, runSteps, statusOf, stepsText } from "../core/filter";
+import { categoryLabel, displayName, runSteps, stepsText } from "../core/filter";
 import type { ProjectDetail, ProjectSummary } from "../core/types";
 import { ChangesTab, CommitsTab } from "./GitTabs";
 import { Overview } from "./Overview";
@@ -154,13 +154,12 @@ function Header({ p }: { p: ProjectSummary }) {
   const pinned = pins.includes(p.id);
   const steps = runSteps(p.primaryCommands.find((g) => g.role === "run"));
   const run = steps.length > 0 ? stepsText(steps) : undefined;
-  const status = statusOf(p);
 
   return (
     <div className="detail-head">
       <div className="title-row">
         <Title key={p.id} p={p} />
-        <span className={`status s-${status}`}>{status}</span>
+        <span className="category-badge">{categoryLabel(p.category)}</span>
         <span className="path" data-tip={p.path}>
           {p.id}
         </span>

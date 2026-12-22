@@ -614,7 +614,7 @@ kbd {
   color: var(--accent);
   flex: none;
 }
-.status {
+.category-badge {
   flex: none;
   font-size: 10.5px;
   font-weight: 650;
@@ -622,19 +622,6 @@ kbd {
   border-radius: 6px;
   background: var(--control);
   color: var(--muted);
-  text-transform: lowercase;
-}
-.status.s-active {
-  color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 12%, transparent);
-}
-.status.s-paused {
-  color: var(--warn);
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
-}
-.status.s-unindexed {
-  color: var(--bad);
-  background: color-mix(in srgb, var(--bad) 10%, transparent);
 }
 .dot {
   width: 7px;
@@ -652,16 +639,11 @@ kbd {
   font-size: 12px;
   color: var(--muted);
 }
-.cat,
 .stack,
 .tag {
   flex: none;
   font-size: 11px;
   white-space: nowrap;
-}
-.cat {
-  color: var(--text);
-  opacity: 0.75;
 }
 .stack {
   padding: 0 5px;

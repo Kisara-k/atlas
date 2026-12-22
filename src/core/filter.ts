@@ -76,6 +76,21 @@ export function statusOf(p: ProjectSummary): string {
   return p.category === "Standalone" ? "standalone" : "unindexed";
 }
 
+/** The category folder as a singular, lowercase badge label: "Apps" -> "app". */
+export function categoryLabel(category: string): string {
+  const c = category.toLowerCase();
+  return CATEGORY_LABELS[c] ?? c;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  apps: "app",
+  games: "game",
+  experiments: "experiment",
+  services: "service",
+  generators: "generator",
+  libraries: "library",
+};
+
 export function needsAttention(p: ProjectSummary): boolean {
   return p.flags.some((f) => !QUIET.has(f.kind));
 }
