@@ -13,6 +13,7 @@ import {
 } from "../core/filter";
 import { plural, relative, stamp } from "../core/format";
 import type { ProjectSummary } from "../core/types";
+import { CategoriesMenu } from "./CategoriesMenu";
 import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter } from "./ListMenus";
 import { countOptions, Select } from "./Select";
 import { useDisplayName, useStore } from "./store";
@@ -330,24 +331,27 @@ export function ProjectList() {
   return (
     <section className="panel list-panel glass" aria-label="Projects" ref={panelRef}>
       <div className="filters">
-        <div className="segmented small" role="group" aria-label="Category">
-          <button
-            type="button"
-            className={!filters.category ? "on" : ""}
-            onClick={() => setFilters({ category: "" })}
-          >
-            All <span className="count">{projects.length}</span>
-          </button>
-          {f.categories.map(([c, n]) => (
+        <div className="category-bar">
+          <div className="segmented small" role="group" aria-label="Category">
             <button
-              key={c}
               type="button"
-              className={filters.category === c ? "on" : ""}
-              onClick={() => setFilters({ category: filters.category === c ? "" : c })}
+              className={!filters.category ? "on" : ""}
+              onClick={() => setFilters({ category: "" })}
             >
-              {c} <span className="count">{n}</span>
+              All <span className="count">{projects.length}</span>
             </button>
-          ))}
+            {f.categories.map(([c, n]) => (
+              <button
+                key={c}
+                type="button"
+                className={filters.category === c ? "on" : ""}
+                onClick={() => setFilters({ category: filters.category === c ? "" : c })}
+              >
+                {c} <span className="count">{n}</span>
+              </button>
+            ))}
+          </div>
+          <CategoriesMenu projects={summary.projects} />
         </div>
         <div className="filter-row">
           <Select
@@ -407,7 +411,7 @@ export function ProjectList() {
       />
       {list.length === 0 ? (
         projects.length === 0 && summary.projects.length > 0 ? (
-          <Empty title="Every category is hidden">Show one from the eye menu in the top bar.</Empty>
+          <Empty title="Every category is hidden">Show one from the eye menu above.</Empty>
         ) : (
           <Empty title="No project matches">Change or clear the filters.</Empty>
         )

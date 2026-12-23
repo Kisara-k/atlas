@@ -19,15 +19,14 @@ pane on the right.
 - Commit types: feat ok, fix bad, docs info, refactor and perf lilac, style pink, test, build and ci warn.
 
 ## Layout
-- Top bar: brand, Projects or Activity switch, search (`/`), scan time, Reload, an eye menu
-  that hides or shows categories, Settings.
+- Top bar: brand, Projects or Activity switch, search (`/`), scan time, Reload, Settings.
 - Projects: list panel (47%) and detail panel (53%). List rows are two lines: name, status and an
   attention dot above; category, stack and description below (personal tags too, when the Tags column
   is not shown). Optional columns follow, by default Git (128 px), Tags (120 px, two pills and +N),
   12 weeks (72), Plan (74) and Active (76). The user hides, shows and reorders them; the list measures
   its width and drops visible columns that do not fit in the order 12 weeks, Plan, Tags, Git, Active.
   At 1920 px all fit, at 1400 px Git, Tags and Active, at 1000 px Active only.
-- Filter row: Category segments, then Attention, Status, Stack, a Tags dropdown (all-of tags,
+- Filter row: Category segments with an eye menu at the right end that hides or shows categories, then Attention, Status, Stack, a Tags dropdown (all-of tags,
   Untagged), Sort, and a Columns icon dropdown.
 - Detail: title row (name, status, path, pin, reload), an action row (one primary Run, then Folder,
   VS Code, Terminal, a quiet Remote, and personal tags at the end), then tabs. When the tabs do not

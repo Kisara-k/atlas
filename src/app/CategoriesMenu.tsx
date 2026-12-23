@@ -5,7 +5,7 @@ import { facets } from "../core/filter";
 import type { ProjectSummary } from "../core/types";
 import { useStore } from "./store";
 
-/** The eye button in the top bar: shows or hides whole categories in every view. */
+/** The eye button at the end of the category bar: shows or hides whole categories in every view. */
 export function CategoriesMenu({ projects }: { projects: ProjectSummary[] }) {
   const hidden = useStore((s) => s.hiddenCategories);
   const toggle = useStore((s) => s.toggleCategory);
@@ -13,11 +13,11 @@ export function CategoriesMenu({ projects }: { projects: ProjectSummary[] }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="icon-btn"
+        className="icon-btn small"
         aria-label="Show or hide categories"
         data-tip="Show or hide categories"
       >
-        <Eye size={17} aria-hidden />
+        <Eye size={15} aria-hidden />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="menu" align="end" sideOffset={4} collisionPadding={8} loop>

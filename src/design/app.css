@@ -500,6 +500,21 @@ kbd {
   gap: 8px;
   padding: 12px 12px 8px;
 }
+/* The eye menu keeps the right end while the categories wrap. */
+.category-bar {
+  display: flex;
+  align-items: flex-start;
+  padding-right: 3px;
+  border-radius: 11px;
+  background: var(--control);
+}
+.category-bar .segmented {
+  flex: 1;
+  background: none;
+}
+.category-bar .icon-btn {
+  margin-top: 3px;
+}
 .filter-row {
   display: flex;
   flex-wrap: wrap;
