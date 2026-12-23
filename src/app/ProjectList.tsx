@@ -8,43 +8,17 @@ import {
   facets,
   isFiltered,
   SORTS,
+  visibleProjects,
   type SortKey,
 } from "../core/filter";
 import { plural, relative, stamp } from "../core/format";
 import type { ProjectSummary } from "../core/types";
 import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter } from "./ListMenus";
+import { countOptions, Select } from "./Select";
 import { useDisplayName, useStore } from "./store";
 import { Empty, Sparkline } from "./ui";
 
 const NO_TAGS: string[] = [];
-
-function Select({
-  label,
-  value,
-  onChange,
-  options,
-  all,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: [string, number][];
-  all: string;
-}) {
-  return (
-    <label className={`select ${value ? "set" : ""}`}>
-      <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
-        <option value="">{all}</option>
-        {options.map(([v, n]) => (
-          <option key={v} value={v}>
-            {v} ({n})
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 function GitState({ p }: { p: ProjectSummary }) {
   const g = p.git;
@@ -322,6 +296,8 @@ function useWidth<T extends HTMLElement>() {
 
 export function ProjectList() {
   const summary = useStore((s) => s.summary)!;
+  const hidden = useStore((s) => s.hiddenCategories);
+  const projects = useMemo(() => visibleProjects(summary.projects, hidden), [summary, hidden]);
   const filters = useStore((s) => s.filters);
   const setFilters = useStore((s) => s.setFilters);
   const settings = useStore((s) => s.settings);
@@ -334,10 +310,10 @@ export function ProjectList() {
   const template = gridTemplate(columns);
 
   const list = useMemo(
-    () => arrange(summary.projects, filters, settings.pins, settings.tags, settings.aliases),
-    [summary, filters, settings.pins, settings.tags, settings.aliases],
+    () => arrange(projects, filters, settings.pins, settings.tags, settings.aliases),
+    [projects, filters, settings.pins, settings.tags, settings.aliases],
   );
-  const f = useMemo(() => facets(summary.projects, settings.tags), [summary, settings.tags]);
+  const f = useMemo(() => facets(projects, settings.tags), [projects, settings.tags]);
   const filtered = isFiltered(filters);
 
   const onKey = (e: KeyboardEvent) => {
@@ -360,7 +336,7 @@ export function ProjectList() {
             className={!filters.category ? "on" : ""}
             onClick={() => setFilters({ category: "" })}
           >
-            All <span className="count">{summary.projects.length}</span>
+            All <span className="count">{projects.length}</span>
           </button>
           {f.categories.map(([c, n]) => (
             <button
@@ -374,54 +350,40 @@ export function ProjectList() {
           ))}
         </div>
         <div className="filter-row">
-          <label className={`select ${filters.attention ? "set" : ""}`}>
-            <span className="sr-only">Attention</span>
-            <select
-              value={filters.attention}
-              onChange={(e) => setFilters({ attention: e.target.value })}
-              aria-label="Attention"
-            >
-              <option value="">Any state</option>
-              {f.attention
-                .filter((a) => a.count > 0 || a.key === filters.attention)
-                .map((a) => (
-                  <option key={a.key} value={a.key}>
-                    {a.label} ({a.count})
-                  </option>
-                ))}
-            </select>
-          </label>
+          <Select
+            label="Attention"
+            all="Any state"
+            value={filters.attention}
+            onChange={(v) => setFilters({ attention: v })}
+            options={f.attention
+              .filter((a) => a.count > 0 || a.key === filters.attention)
+              .map((a) => ({ value: a.key, label: a.label, count: a.count }))}
+          />
           <Select
             label="Status"
             all="Any status"
             value={filters.status}
             onChange={(v) => setFilters({ status: v })}
-            options={f.statuses}
+            options={countOptions(f.statuses)}
           />
           <Select
             label="Stack"
             all="Any stack"
             value={filters.stack}
             onChange={(v) => setFilters({ stack: v })}
-            options={f.stacks}
+            options={countOptions(f.stacks)}
           />
           {(f.tags.length > 0 || filters.tags.length > 0 || filters.untagged) && (
             <TagFilter counts={f.tags} />
           )}
-          <label className="select sort">
-            <span className="sort-label">Sort</span>
-            <select
-              value={filters.sort}
-              onChange={(e) => setFilters({ sort: e.target.value as SortKey })}
-              aria-label="Sort by"
-            >
-              {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Sort by"
+            prefix="Sort"
+            className="sort"
+            value={filters.sort}
+            onChange={(v) => setFilters({ sort: v as SortKey })}
+            options={SORTS.map((s) => ({ value: s.key, label: s.label }))}
+          />
           <ColumnsMenu fitted={columns} />
           {filtered && (
             <button
@@ -436,15 +398,19 @@ export function ProjectList() {
       </div>
       <ListHead
         count={
-          list.length === summary.projects.length
+          list.length === projects.length
             ? plural(list.length, "project")
-            : `${list.length} of ${summary.projects.length}`
+            : `${list.length} of ${projects.length}`
         }
         columns={columns}
         template={template}
       />
       {list.length === 0 ? (
-        <Empty title="No project matches">Change or clear the filters.</Empty>
+        projects.length === 0 && summary.projects.length > 0 ? (
+          <Empty title="Every category is hidden">Show one from the eye menu in the top bar.</Empty>
+        ) : (
+          <Empty title="No project matches">Change or clear the filters.</Empty>
+        )
       ) : (
         <ul className="rows" ref={listRef} onKeyDown={onKey}>
           {list.map((p) => (

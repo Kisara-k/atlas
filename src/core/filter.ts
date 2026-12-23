@@ -71,6 +71,24 @@ export function clearedFilters(f: Filters): Filters {
   return { ...DEFAULT_FILTERS, sort: f.sort };
 }
 
+/** Categories hidden until the user chooses otherwise. */
+export const DEFAULT_HIDDEN = ["Experiments"];
+
+/** Stored hidden categories made valid; an empty list is a choice and stays empty. */
+export function normalizeHidden(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return DEFAULT_HIDDEN;
+  return [...new Set(raw.filter((c): c is string => typeof c === "string"))];
+}
+
+/** The category folder in a project id: "Apps/atlas" -> "Apps". */
+export function categoryOf(id: string): string {
+  return id.split("/")[0];
+}
+
+export function visibleProjects(projects: ProjectSummary[], hidden: string[]): ProjectSummary[] {
+  return projects.filter((p) => !hidden.includes(p.category));
+}
+
 export function statusOf(p: ProjectSummary): string {
   if (p.index?.status) return p.index.status.toLowerCase();
   return p.category === "Standalone" ? "standalone" : "unindexed";

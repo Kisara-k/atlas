@@ -11,6 +11,9 @@ import {
   runSteps,
   stepsText,
   categoryLabel,
+  DEFAULT_HIDDEN,
+  normalizeHidden,
+  visibleProjects,
   statusOf,
 } from "./filter";
 import { dayKey, parseDate, relative } from "./format";
@@ -45,6 +48,16 @@ describe("filters", () => {
     const untagged = ids({ untagged: true });
     expect(untagged).not.toContain("Apps/harbor");
     expect(untagged).toHaveLength(projects.length - 2);
+  });
+
+  it("hides Experiments by default and keeps the stored choice (AC15)", () => {
+    expect(normalizeHidden(undefined)).toEqual(["Experiments"]);
+    expect(normalizeHidden([])).toEqual([]);
+    expect(normalizeHidden(["Apps", 3, "Apps"])).toEqual(["Apps"]);
+    const ids = visibleProjects(projects, DEFAULT_HIDDEN).map((p) => p.id);
+    expect(ids).toHaveLength(projects.length - 1);
+    expect(ids).not.toContain("Experiments/sketch");
+    expect(visibleProjects(projects, [])).toHaveLength(projects.length);
   });
 
   it("migrates a stored single tag filter (AC12)", () => {

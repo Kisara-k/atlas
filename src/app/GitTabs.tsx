@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../core/api";
 import { relative, stamp } from "../core/format";
 import type { CommitDiff, FileChange, ProjectDetail, TextDiff } from "../core/types";
+import { countOptions, Select } from "./Select";
 import { useStore } from "./store";
 import { CopyButton, DiffView, Empty, Spinner, TypeChip } from "./ui";
 
@@ -68,16 +69,13 @@ export function CommitsTab({ d }: { d: ProjectDetail }) {
             onChange={(e) => setQuery(e.target.value)}
           />
           {kinds.length > 0 && (
-            <label className={`select ${kind ? "set" : ""}`}>
-              <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Commit type">
-                <option value="">All types</option>
-                {kinds.map(([k, n]) => (
-                  <option key={k} value={k}>
-                    {k} ({n})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label="Commit type"
+              all="All types"
+              value={kind}
+              onChange={setKind}
+              options={countOptions(kinds)}
+            />
           )}
         </div>
         <ul className="commits">

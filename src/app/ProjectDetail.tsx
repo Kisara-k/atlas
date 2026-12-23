@@ -17,6 +17,7 @@ import type { ProjectDetail, ProjectSummary } from "../core/types";
 import { ChangesTab, CommitsTab } from "./GitTabs";
 import { Overview } from "./Overview";
 import { useDisplayName, useStore, type Tab } from "./store";
+import { TagInput } from "./TagInput";
 import { DocsTab, HandoffTab, HistoryTab, PlanTab } from "./Tabs";
 import { Empty, Spinner } from "./ui";
 
@@ -27,7 +28,6 @@ function TagEditor({ id }: { id: string }) {
   const setTags = useStore((s) => s.setTags);
   const allTags = useStore((s) => s.settings.tags);
   const tagFocus = useStore((s) => s.tagFocus);
-  const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!tagFocus) return;
@@ -36,11 +36,6 @@ function TagEditor({ id }: { id: string }) {
     return () => cancelAnimationFrame(frame);
   }, [tagFocus]);
   const known = [...new Set(Object.values(allTags).flat())].filter((t) => !tags.includes(t)).sort();
-  const add = () => {
-    const t = draft.trim().replace(/^#/, "");
-    if (t) setTags(id, [...tags, t]);
-    setDraft("");
-  };
   return (
     <div className="tags" aria-label="Personal tags">
       {tags.map((t) => (
@@ -61,28 +56,7 @@ function TagEditor({ id }: { id: string }) {
           </button>
         </span>
       ))}
-      <input
-        ref={input}
-        list="known-tags"
-        className="tag-input"
-        placeholder="+ tag"
-        aria-label="Add a personal tag"
-        value={draft}
-        size={Math.max(5, draft.length + 1)}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault();
-            add();
-          } else if (e.key === "Escape") setDraft("");
-        }}
-        onBlur={add}
-      />
-      <datalist id="known-tags">
-        {known.map((t) => (
-          <option key={t} value={t} />
-        ))}
-      </datalist>
+      <TagInput known={known} onAdd={(t) => setTags(id, [...tags, t])} ref={input} />
     </div>
   );
 }

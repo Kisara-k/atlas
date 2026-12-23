@@ -34,6 +34,9 @@ need a person at the real window.
   and Remote actions, reload on focus, the settings dialog.
 
 ## Done since last handoff
+- Category visibility (R21, AC15) from the top bar's eye menu, Experiments hidden by default; every
+  native select and the tag datalist replaced by the app's own menu. [verified] `pnpm verify` and in
+  the browser on sample data; [unverified] in the release window.
 - Project aliases (R20, AC14): an alias set from the detail title (pencil or double-click) or the
   row menu (Set alias..., Use folder name) replaces the folder name in the list, detail, row menu
   and activity view, and is searched and sorted on. [verified] `pnpm verify` and in the browser on

@@ -48,7 +48,7 @@ export default function App() {
   // Keyboard: "/" focuses search, F5 or Ctrl+R reloads.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select");
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea");
       if (e.key === "/" && !typing) {
         e.preventDefault();
         document.getElementById("search")?.focus();

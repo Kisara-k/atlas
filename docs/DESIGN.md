@@ -1,6 +1,6 @@
 # Design
 
-Tokens live in `src/design/app.css` (`.workspace` custom properties); this file records the decisions.
+Tokens live in `src/design/app.css` (`:root` custom properties, so menus rendered outside `.workspace` get them); this file records the decisions.
 
 ## Direction
 Atlas uses the owner's glass family look, shared with the sibling desktop apps: a deep dark canvas lit
@@ -19,7 +19,8 @@ pane on the right.
 - Commit types: feat ok, fix bad, docs info, refactor and perf lilac, style pink, test, build and ci warn.
 
 ## Layout
-- Top bar: brand, Projects or Activity switch, search (`/`), scan time, Reload, Settings.
+- Top bar: brand, Projects or Activity switch, search (`/`), scan time, Reload, an eye menu
+  that hides or shows categories, Settings.
 - Projects: list panel (47%) and detail panel (53%). List rows are two lines: name, status and an
   attention dot above; category, stack and description below (personal tags too, when the Tags column
   is not shown). Optional columns follow, by default Git (128 px), Tags (120 px, two pills and +N),
@@ -51,6 +52,9 @@ pane on the right.
   items with a 16 px muted icon slot, label, and a muted right hint (a command, a count, "no room");
   an uppercase 11 px title; `--hover` on the highlighted item; separators in `--line`. Checkbox items
   show a check in the icon slot and stay open when toggled.
+- Dropdowns: never a native `select` or `datalist`. Single choice uses `Select` (`src/app/Select.tsx`):
+  the menu with a check on the current item and counts as right hints. The tag field suggests known
+  tags in the same menu surface. Triggers show keyboard focus as a thin neutral ring, not the accent.
 - Row menu order: title, Open details; Run, Launch build; Open folder, VS Code, terminal, remote;
   Pin, Tags submenu (toggle known tags, New tag... focuses the detail tag field), Filter by tag;
   Copy path. Items a project cannot do are left out, not disabled.

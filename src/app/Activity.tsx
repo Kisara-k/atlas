@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { displayName } from "../core/filter";
+import { categoryOf, displayName } from "../core/filter";
 import { dayKey, dayLabel, plural, stamp } from "../core/format";
 import type { ActivityCommit } from "../core/types";
 import { toneAt } from "../design/tones";
@@ -70,11 +70,18 @@ function Calendar({
 }
 
 export function Activity() {
-  const activity = useStore((s) => s.activity);
+  const all = useStore((s) => s.activity);
+  const hidden = useStore((s) => s.hiddenCategories);
+  const activity = useMemo(
+    () => all && all.filter((a) => !hidden.includes(categoryOf(a.projectId))),
+    [all, hidden],
+  );
   const error = useStore((s) => s.activityError);
   const openCommit = useStore((s) => s.openCommit);
   const aliases = useStore((s) => s.settings.aliases);
-  const [project, setProject] = useState("");
+  const [picked, setProject] = useState("");
+  // A project whose category was hidden no longer narrows the view.
+  const project = hidden.includes(categoryOf(picked)) ? "" : picked;
   const [day, setDay] = useState("");
   const [limit, setLimit] = useState(200);
 

@@ -1,6 +1,7 @@
 import { Activity, FolderKanban, RefreshCw, Search, Settings, X } from "lucide-react";
 import { useState } from "react";
 import { relative } from "../core/format";
+import { CategoriesMenu } from "./CategoriesMenu";
 import { SettingsDialog } from "./SettingsDialog";
 import { useStore } from "./store";
 
@@ -96,6 +97,7 @@ export function TopBar() {
           <RefreshCw size={15} className={loading ? "spin" : ""} aria-hidden />
           {loading ? "Reading" : "Reload"}
         </button>
+        {summary && <CategoriesMenu projects={summary.projects} />}
         <button
           type="button"
           className="icon-btn"

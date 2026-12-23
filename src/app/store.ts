@@ -1,7 +1,15 @@
 import { create } from "zustand";
 import { api, errorText } from "../core/api";
 import { DEFAULT_LAYOUT, normalizeLayout, type ColumnLayout } from "../core/columns";
-import { DEFAULT_FILTERS, displayName, normalizeFilters, type Filters } from "../core/filter";
+import {
+  categoryOf,
+  DEFAULT_FILTERS,
+  DEFAULT_HIDDEN,
+  displayName,
+  normalizeFilters,
+  normalizeHidden,
+  type Filters,
+} from "../core/filter";
 import type { ActivityCommit, ProjectDetail, Settings, WorkspaceSummary } from "../core/types";
 
 export type View = "projects" | "activity";
@@ -13,6 +21,7 @@ interface Ui {
   selected: string | null;
   tab: Tab;
   columns: ColumnLayout;
+  hiddenCategories: string[];
 }
 
 interface DetailState {
@@ -31,6 +40,8 @@ interface Store {
   selected: string | null;
   tab: Tab;
   columns: ColumnLayout;
+  /** Categories left out of the project list and the activity view. */
+  hiddenCategories: string[];
   /** Bumped to ask the selected project's tag field to take focus. */
   tagFocus: number;
   /** A project whose title should open for setting its alias, until the title takes it. */
@@ -51,6 +62,7 @@ interface Store {
   setView: (view: View) => void;
   setFilters: (patch: Partial<Filters>) => void;
   setColumns: (columns: ColumnLayout) => void;
+  toggleCategory: (category: string) => void;
   /** Selects a project and focuses its tag field. */
   editTags: (id: string) => void;
   /** Selects a project and opens its title for renaming. */
@@ -70,7 +82,22 @@ const EMPTY_SETTINGS: Settings = { workspaceRoot: "", pins: [], tags: {}, aliase
 function readUi(settings: Settings): Partial<Ui> {
   const ui = settings.ui as Partial<Ui> | null;
   if (!ui || typeof ui !== "object") return {};
-  return { ...ui, filters: normalizeFilters(ui.filters), columns: normalizeLayout(ui.columns) };
+  return {
+    ...ui,
+    filters: normalizeFilters(ui.filters),
+    columns: normalizeLayout(ui.columns),
+    hiddenCategories: normalizeHidden(ui.hiddenCategories),
+  };
+}
+
+/** Drops a category filter and a selection that point into a hidden category. */
+function withoutHidden(s: Pick<Ui, "filters" | "selected" | "hiddenCategories">) {
+  const { filters, selected, hiddenCategories: hidden } = s;
+  return {
+    hiddenCategories: hidden,
+    filters: hidden.includes(filters.category) ? { ...filters, category: "" } : filters,
+    selected: selected && hidden.includes(categoryOf(selected)) ? null : selected,
+  };
 }
 
 /** A project's displayed name: its alias, else its folder name. */
@@ -84,8 +111,8 @@ export const useStore = create<Store>((set, get) => {
   const persist = () => {
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
-      const { filters, view, selected, tab, columns, settings } = get();
-      const ui: Ui = { filters, view, selected, tab, columns };
+      const { filters, view, selected, tab, columns, hiddenCategories, settings } = get();
+      const ui: Ui = { filters, view, selected, tab, columns, hiddenCategories };
       const next = { ...settings, ui };
       set({ settings: next });
       api.saveSettings(next).catch(() => {});
@@ -102,6 +129,7 @@ export const useStore = create<Store>((set, get) => {
     selected: null,
     tab: "overview",
     columns: DEFAULT_LAYOUT,
+    hiddenCategories: DEFAULT_HIDDEN,
     tagFocus: 0,
     aliasEdit: null,
     focusCommit: null,
@@ -116,9 +144,12 @@ export const useStore = create<Store>((set, get) => {
         const ui = readUi(settings);
         set({
           settings,
-          filters: ui.filters ?? DEFAULT_FILTERS,
+          ...withoutHidden({
+            filters: ui.filters ?? DEFAULT_FILTERS,
+            selected: ui.selected ?? null,
+            hiddenCategories: ui.hiddenCategories ?? DEFAULT_HIDDEN,
+          }),
           view: ui.view ?? "projects",
-          selected: ui.selected ?? null,
           tab: ui.tab ?? "overview",
           columns: ui.columns ?? DEFAULT_LAYOUT,
         });
@@ -192,6 +223,14 @@ export const useStore = create<Store>((set, get) => {
     },
     setColumns: (columns) => {
       set({ columns });
+      persist();
+    },
+    toggleCategory: (category) => {
+      set((s) => {
+        const hidden = s.hiddenCategories;
+        const next = hidden.includes(category) ? hidden.filter((c) => c !== category) : [...hidden, category];
+        return withoutHidden({ ...s, hiddenCategories: next });
+      });
       persist();
     },
     editTags: (id) => {

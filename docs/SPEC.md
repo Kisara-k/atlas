@@ -65,6 +65,7 @@ Pin projects, give them personal tags and an alias (a display name) that only At
 | R18 | P1 | The project list has a Tags column showing each project's personal tags. Every column except the project name can be shown or hidden and reordered (dragging its header, or Move left/right from the header's menu); the layout is kept in Atlas's settings and can be reset. Columns that do not fit the list's width are dropped in a fixed priority order, never clipped. | S5 |
 | R19 | P1 | Filtering by tags selects one or more tags (a project must have all of them) or "Untagged"; a project's row menu can filter by one of its tags. | S5 |
 | R20 | P2 | A project can be given an alias, set from its detail title or its row menu and stored in Atlas's settings. The alias is shown instead of the folder name in the list, detail, row menu and activity view, is searched along with the folder name and orders the Name sort; clearing it shows the folder name again. | S5 |
+| R21 | P1 | Categories can be hidden and shown from an eye menu in the top bar. A hidden category's projects, tab and counts are left out of the project list and the activity view. Experiments is hidden by default; the choice persists between runs. | S1 |
 
 ## Non-functional requirements
 | Id | Requirement | Measure |
@@ -131,6 +132,9 @@ Tick `[x]` only after the check has been run.
   back to the folder name, and settings without aliases still load. Check: `pnpm test`,
   `pnpm rust:test`; setting, cancelling (Escape) and clearing an alias from the title and the row
   menu checked by hand in the browser pane on sample data.
+- [x] AC15 (R21): Given no stored choice, Experiments is hidden; a stored choice, including none hidden,
+  is kept. Check: `pnpm test`; toggling a category in the list and activity view checked by hand in
+  the browser pane on sample data.
 
 ## Open questions
 - None.
