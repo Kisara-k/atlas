@@ -97,12 +97,8 @@
   }
 
   /* Controls: the kit's, with what only Atlas adds */
-  .btn.icon.accent,
-  .btn.icon[aria-pressed="true"] {
+  .btn.icon.accent {
     color: var(--t-accent-text);
-  }
-  .btn.icon[aria-pressed="true"] svg {
-    fill: currentColor;
   }
   .btn[aria-current],
   .btn[data-state="open"] {
