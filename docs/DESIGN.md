@@ -22,7 +22,7 @@ pane on the right.
 - Top bar: brand, Projects or Activity switch, search (`/`), scan time, Reload, Settings.
 - Projects: list panel (47%) and detail panel (53%). List rows are two lines: name, status and an
   attention dot above; category, stack and description below (personal tags too, when the Tags column
-  is not shown). Optional columns follow, by default Git (128 px), Tags (120 px, two pills and +N),
+  is not shown). Optional columns follow, by default Git (128 px), Tags (120 px),
   12 weeks (72), Plan (74) and Active (76). The user hides, shows and reorders them; the list measures
   its width and drops visible columns that do not fit in the order 12 weeks, Plan, Tags, Git, Active.
   At 1920 px all fit, at 1400 px Git, Tags and Active, at 1000 px Active only.
@@ -41,6 +41,9 @@ pane on the right.
 ## Components
 - Rows and list items: transparent, `--hover` on hover, `--accent-fill` with `--selected-line` when
   selected.
+- Row tags: 18 px pills that wrap, then an always visible plus that turns into the tag field in place.
+  The cross appears over the end of the hovered or focused tag, so nothing shifts. The name is the
+  row's button; clicks elsewhere on the row select it, except on the tags.
 - Chips: 22 px, 7 px radius, tinted by meaning. Status chips are lowercase.
 - Commands: a role label in a 92 px column, then each command as code with copy and, when it can run
   as written, run. The run label is accent-coloured.
@@ -55,7 +58,7 @@ pane on the right.
   the menu with a check on the current item and counts as right hints. The tag field suggests known
   tags in the same menu surface. Triggers show keyboard focus as a thin neutral ring, not the accent.
 - Row menu order: title, Open details; Run, Launch build; Open folder, VS Code, terminal, remote;
-  Pin, Tags submenu (toggle known tags, New tag... focuses the detail tag field), Filter by tag;
+  Pin, Tags submenu (toggle known tags, New tag... opens the row's tag field), Filter by tag;
   Copy path. Items a project cannot do are left out, not disabled.
 - Column headers: grab cursor, drag horizontally (pointer events) with a 2 px accent bar where the
   column will land; right-click for Move left/right, Hide, the column checklist and Reset.

@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, GitBranch, Pin } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowDown, ArrowUp, GitBranch, Pin, Plus, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { COLUMNS, fitColumns, gridTemplate, moveColumnTo, type ColumnKey } from "../core/columns";
 import {
   arrange,
@@ -14,9 +14,10 @@ import {
 import { plural, relative, stamp } from "../core/format";
 import type { ProjectSummary } from "../core/types";
 import { CategoriesMenu } from "./CategoriesMenu";
-import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter } from "./ListMenus";
+import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter, useKnownTags } from "./ListMenus";
 import { countOptions, Select } from "./Select";
 import { useDisplayName, useStore } from "./store";
+import { TagInput } from "./TagInput";
 import { Empty, Sparkline } from "./ui";
 
 const NO_TAGS: string[] = [];
@@ -79,17 +80,62 @@ function PlanCell({ p }: { p: ProjectSummary }) {
   );
 }
 
-function TagsCell({ tags }: { tags: string[] }) {
-  if (tags.length === 0) return <span className="muted">-</span>;
-  const shown = tags.slice(0, 2);
+/** A row's tags: hovering one shows its cross, and the plus opens a field in place. */
+function RowTags({ id, tags }: { id: string; tags: string[] }) {
+  const setTags = useStore((s) => s.setTags);
+  const editTags = useStore((s) => s.editTags);
+  const adding = useStore((s) => s.tagEdit === id);
+  const known = useKnownTags().filter((t) => !tags.includes(t));
+  const plus = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!adding && refocus.current) plus.current?.focus();
+    refocus.current = false;
+  }, [adding]);
   return (
-    <span className="tags-cell" data-tip={tags.map((t) => `#${t}`).join("\n")}>
-      {shown.map((t) => (
+    // Editing tags does not select the project.
+    <span className="row-tags" onClick={(e) => e.stopPropagation()}>
+      {tags.map((t) => (
         <span key={t} className="tag-pill">
-          #{t}
+          <span className="tag-text">#{t}</span>
+          <button
+            type="button"
+            aria-label={`Remove tag ${t}`}
+            data-tip={`Remove #${t}`}
+            onClick={() => {
+              setTags(
+                id,
+                tags.filter((x) => x !== t),
+              );
+              plus.current?.focus();
+            }}
+          >
+            <X size={11} aria-hidden />
+          </button>
         </span>
       ))}
-      {tags.length > shown.length && <span className="more">+{tags.length - shown.length}</span>}
+      {adding && (
+        <TagInput
+          known={known}
+          onAdd={(t) => setTags(id, [...tags, t])}
+          onClose={(back) => {
+            refocus.current = back;
+            // Another row may have opened its own field meanwhile.
+            if (useStore.getState().tagEdit === id) editTags(null);
+          }}
+        />
+      )}
+      <button
+        ref={plus}
+        type="button"
+        className="tag-add"
+        hidden={adding}
+        aria-label="Add a tag"
+        data-tip="Add a tag"
+        onClick={() => editTags(id)}
+      >
+        <Plus size={12} aria-hidden />
+      </button>
     </span>
   );
 }
@@ -105,7 +151,7 @@ function Cell({ k, p, tags }: { k: ColumnKey; p: ProjectSummary; tags: string[] 
     case "tags":
       return (
         <span className="cell c-tags">
-          <TagsCell tags={tags} />
+          <RowTags id={p.id} tags={tags} />
         </span>
       );
     case "spark":
@@ -154,23 +200,27 @@ function Row({
   const aliased = name !== p.name;
   return (
     <li>
+      {/* The name is the row's button, since the tags hold buttons of their own. */}
       <RowMenu p={p}>
-        <button
-          type="button"
+        <div
           className={`row ${selected ? "selected" : ""} ${p.exists ? "" : "gone"}`}
-          aria-current={selected ? "true" : undefined}
-          aria-haspopup="menu"
           onClick={() => select(p.id)}
           onKeyDown={menuKey}
-          data-id={p.id}
           style={{ gridTemplateColumns: template }}
         >
           <span className="cell main">
             <span className="line1">
               {pinned && <Pin size={12} className="pin" aria-label="Pinned" />}
-              <span className="name" data-tip={aliased ? `Folder: ${p.name}` : undefined}>
+              <button
+                type="button"
+                className="name"
+                aria-current={selected ? "true" : undefined}
+                aria-haspopup="menu"
+                data-id={p.id}
+                data-tip={aliased ? `Folder: ${p.name}` : undefined}
+              >
                 {name}
-              </span>
+              </button>
               <span className="category-badge">{categoryLabel(p.category)}</span>
               {attention.length > 0 && (
                 <span
@@ -186,19 +236,14 @@ function Row({
                   {s}
                 </span>
               ))}
-              {inlineTags &&
-                tags.map((t) => (
-                  <span key={t} className="tag">
-                    #{t}
-                  </span>
-                ))}
+              {inlineTags && <RowTags id={p.id} tags={tags} />}
               <span className="desc">{p.description}</span>
             </span>
           </span>
           {columns.map((k) => (
             <Cell key={k} k={k} p={p} tags={tags} />
           ))}
-        </button>
+        </div>
       </RowMenu>
     </li>
   );
@@ -318,6 +363,7 @@ export function ProjectList() {
   const filtered = isFiltered(filters);
 
   const onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented) return; // the tag field's own arrows
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
     const i = list.findIndex((p) => p.id === selected);

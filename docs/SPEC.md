@@ -61,8 +61,8 @@ Pin projects, give them personal tags and an alias (a display name) that only At
 | R14 | P2 | A workspace activity view shows the most recent commits across all projects, newest first, and commit counts per day for the last year. | S4 |
 | R15 | P2 | Pins and personal tags are stored by Atlas in its own settings, never in a project. Pinned projects sort first. | S5 |
 | R16 | P1 | The data is reloaded on demand and when the window regains focus after a minute or more; the workspace root is found automatically and can be changed in settings. | S1 |
-| R17 | P1 | Right-clicking a project row (or pressing the context-menu key or Shift+F10 on it) opens a menu with that project's actions: run its primary command, launch its main build, open the folder, VS Code or a terminal, open the remote, pin or unpin, toggle and add personal tags, copy its path. Unavailable actions are left out. | S3, S5 |
-| R18 | P1 | The project list has a Tags column showing each project's personal tags. Every column except the project name can be shown or hidden and reordered (dragging its header, or Move left/right from the header's menu); the layout is kept in Atlas's settings and can be reset. Columns that do not fit the list's width are dropped in a fixed priority order, never clipped. | S5 |
+| R17 | P1 | Right-clicking a project row (or pressing the context-menu key or Shift+F10 on it) opens a menu with that project's actions: run its primary command, launch its main build, open the folder, VS Code or a terminal, open the remote, pin or unpin, toggle and add personal tags (a new tag is typed in the row itself), copy its path. Unavailable actions are left out. | S3, S5 |
+| R18 | P1 | The project list has a Tags column showing each project's personal tags, which are edited there: a plus adds a tag and a cross on the hovered tag removes it; without the column, the tags and the plus are in the row's second line. Every column except the project name can be shown or hidden and reordered (dragging its header, or Move left/right from the header's menu); the layout is kept in Atlas's settings and can be reset. Columns that do not fit the list's width are dropped in a fixed priority order, never clipped. | S5 |
 | R19 | P1 | Filtering by tags selects one or more tags (a project must have all of them) or "Untagged"; a project's row menu can filter by one of its tags. | S5 |
 | R20 | P2 | A project can be given an alias, set from its detail title or its row menu and stored in Atlas's settings. The alias is shown instead of the folder name in the list, detail, row menu and activity view, is searched along with the folder name and orders the Name sort; clearing it shows the folder name again. | S5 |
 | R21 | P1 | Categories can be hidden and shown from an eye menu at the right end of the category bar. A hidden category's projects, tab and counts are left out of the project list and the activity view. Experiments is hidden by default; the choice persists between runs. | S1 |
@@ -126,7 +126,8 @@ Tick `[x]` only after the check has been run.
   Check: `pnpm test`.
 - [ ] AC13 (R17, R18, R19): In the browser on sample data at 1400 x 900 and 1000 x 700: the row menu
   opens by right-click and keyboard and its pin and tag items change the row; columns hide, reorder by
-  drag and by menu, survive a reload and reset; the tag filter narrows the list. Check: by hand in
+  drag and by menu, survive a reload and reset; the tag filter narrows the list; the plus and the
+  hover cross change a row's tags without selecting it. Check: by hand in
   the browser pane.
 - [x] AC14 (R20): Given an alias, the project is shown, found and sorted by it, a blank alias falls
   back to the folder name, and settings without aliases still load. Check: `pnpm test`,

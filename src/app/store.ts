@@ -42,8 +42,8 @@ interface Store {
   columns: ColumnLayout;
   /** Categories left out of the project list and the activity view. */
   hiddenCategories: string[];
-  /** Bumped to ask the selected project's tag field to take focus. */
-  tagFocus: number;
+  /** The project whose list row shows its tag field. */
+  tagEdit: string | null;
   /** A project whose title should open for setting its alias, until the title takes it. */
   aliasEdit: string | null;
   /** A commit to show when the commits tab opens (from the activity feed). */
@@ -63,8 +63,8 @@ interface Store {
   setFilters: (patch: Partial<Filters>) => void;
   setColumns: (columns: ColumnLayout) => void;
   toggleCategory: (category: string) => void;
-  /** Selects a project and focuses its tag field. */
-  editTags: (id: string) => void;
+  /** Opens the tag field in a project's list row, or closes it with null. */
+  editTags: (id: string | null) => void;
   /** Selects a project and opens its title for renaming. */
   editAlias: (id: string | null) => void;
   togglePin: (id: string) => void;
@@ -130,7 +130,7 @@ export const useStore = create<Store>((set, get) => {
     tab: "overview",
     columns: DEFAULT_LAYOUT,
     hiddenCategories: DEFAULT_HIDDEN,
-    tagFocus: 0,
+    tagEdit: null,
     aliasEdit: null,
     focusCommit: null,
     details: {},
@@ -233,10 +233,7 @@ export const useStore = create<Store>((set, get) => {
       });
       persist();
     },
-    editTags: (id) => {
-      set((s) => ({ view: "projects", tab: s.tab, tagFocus: s.tagFocus + 1 }));
-      get().select(id);
-    },
+    editTags: (id) => set({ tagEdit: id }),
     editAlias: (id) => {
       set({ aliasEdit: id });
       if (id) {

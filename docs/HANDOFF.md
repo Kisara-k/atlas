@@ -34,6 +34,9 @@ need a person at the real window.
   and Remote actions, reload on focus, the settings dialog.
 
 ## Done since last handoff
+- Tags are added (plus) and removed (hover cross) in the list row itself; New tag... in the row menu
+  opens that field instead of the detail panel. [verified] in the browser on sample data;
+  [unverified] in the release window.
 - Category visibility (R21, AC15) from the category bar's eye menu, Experiments hidden by default; every
   native select and the tag datalist replaced by the app's own menu. [verified] `pnpm verify` and in
   the browser on sample data; [unverified] in the release window.
@@ -43,8 +46,8 @@ need a person at the real window.
   sample data; [unverified] in the release window.
 - M2 project list (R17-R19): row right-click menu (also Shift+F10 / Menu key), Tags column, columns
   hidden, shown, reordered by pointer drag or header menu and reset, fitted to the list width by
-  priority; Tags filter with several tags (all must match) or Untagged; New tag... focuses the
-  detail tag field, which suggests known tags. [verified] in the browser on sample data at 1920 x
+  priority; Tags filter with several tags (all must match) or Untagged; the tag field
+  suggests known tags. [verified] in the browser on sample data at 1920 x
   1080, 1400 x 900 and 1000 x 700. [unverified] in the release window, and the layout surviving a
   restart (PLAN T8, AC13). Native HTML drag was replaced by pointer events because Tauri's webview
   handles drag and drop on Windows (record 2026-12-14-list-menus-columns).

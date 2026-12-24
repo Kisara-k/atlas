@@ -1,4 +1,4 @@
-import { useId, useState, type RefObject } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const showOnMount = (el: HTMLElement | null) => el?.showPopover();
 
@@ -6,16 +6,24 @@ const showOnMount = (el: HTMLElement | null) => el?.showPopover();
 export function TagInput({
   known,
   onAdd,
-  ref,
+  onClose,
 }: {
   known: string[];
   onAdd: (tag: string) => void;
-  ref: RefObject<HTMLInputElement | null>;
+  /** For a field that is only shown while adding: it starts focused and open, and closes when done. */
+  onClose?: (refocus: boolean) => void;
 }) {
   const [draft, setDraft] = useState("");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(onClose));
   const [active, setActive] = useState(-1);
   const listId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  // Removing the focused field can blur it, which must not add its text again.
+  const closed = useRef(false);
+  const transient = Boolean(onClose);
+  useEffect(() => {
+    if (transient) input.current?.focus();
+  }, [transient]);
 
   const typed = draft.trim().replace(/^#/, "");
   const found = known.filter((t) => t.toLowerCase().includes(typed.toLowerCase()));
@@ -25,16 +33,22 @@ export function TagInput({
     setOpen(on);
     setActive(-1);
   };
-  const add = (tag: string) => {
+  const close = (refocus: boolean) => {
+    closed.current = true;
+    onClose?.(refocus);
+  };
+  const add = (tag: string, refocus = true) => {
+    if (closed.current) return;
     if (tag) onAdd(tag);
     setDraft("");
     show(false);
+    if (onClose) close(refocus);
   };
 
   return (
     <>
       <input
-        ref={ref}
+        ref={input}
         className="tag-input"
         placeholder="+ tag"
         aria-label="Add a personal tag"
@@ -61,11 +75,12 @@ export function TagInput({
             else if (e.key === "ArrowDown") setActive((active + 1) % found.length);
             else setActive(active <= 0 ? found.length - 1 : active - 1);
           } else if (e.key === "Escape") {
-            if (shown) show(false);
+            if (onClose) close(true);
+            else if (shown) show(false);
             else setDraft("");
           }
         }}
-        onBlur={() => add(typed)}
+        onBlur={() => add(typed, false)}
       />
       {shown && (
         <div

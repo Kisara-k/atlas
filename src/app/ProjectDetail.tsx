@@ -27,14 +27,6 @@ function TagEditor({ id }: { id: string }) {
   const tags = useStore((s) => s.settings.tags[id] ?? NO_TAGS);
   const setTags = useStore((s) => s.setTags);
   const allTags = useStore((s) => s.settings.tags);
-  const tagFocus = useStore((s) => s.tagFocus);
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!tagFocus) return;
-    // After a closing menu has returned focus to its trigger.
-    const frame = requestAnimationFrame(() => input.current?.focus());
-    return () => cancelAnimationFrame(frame);
-  }, [tagFocus]);
   const known = [...new Set(Object.values(allTags).flat())].filter((t) => !tags.includes(t)).sort();
   return (
     <div className="tags" aria-label="Personal tags">
@@ -56,7 +48,7 @@ function TagEditor({ id }: { id: string }) {
           </button>
         </span>
       ))}
-      <TagInput known={known} onAdd={(t) => setTags(id, [...tags, t])} ref={input} />
+      <TagInput known={known} onAdd={(t) => setTags(id, [...tags, t])} />
     </div>
   );
 }

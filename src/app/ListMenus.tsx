@@ -40,7 +40,7 @@ import { useDisplayName, useStore } from "./store";
 const NO_TAGS: string[] = [];
 
 /** Every personal tag in use, sorted. */
-function useKnownTags(): string[] {
+export function useKnownTags(): string[] {
   const tags = useStore((s) => s.settings.tags);
   return [...new Set(Object.values(tags).flat())].sort((a, b) => a.localeCompare(b));
 }
@@ -95,9 +95,9 @@ export function menuKey(e: KeyboardEvent<HTMLElement>) {
   );
 }
 
-/** After "Set alias...", the title editor keeps focus instead of the row the menu returns it to. */
-function focusTitleEditor(e: Event) {
-  const editor = document.querySelector<HTMLInputElement>(".title-input");
+/** After "Set alias..." or "New tag...", that field keeps focus instead of the row the menu returns it to. */
+function focusEditor(e: Event) {
+  const editor = document.querySelector<HTMLInputElement>(".title-input, .row .tag-input");
   if (!editor) return;
   e.preventDefault();
   editor.focus();
@@ -110,7 +110,7 @@ export function RowMenu({ p, children }: { p: ProjectSummary; children: ReactNod
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="menu" collisionPadding={8} loop onCloseAutoFocus={focusTitleEditor}>
+        <ContextMenu.Content className="menu" collisionPadding={8} loop onCloseAutoFocus={focusEditor}>
           <RowMenuItems p={p} />
         </ContextMenu.Content>
       </ContextMenu.Portal>
