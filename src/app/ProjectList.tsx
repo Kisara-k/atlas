@@ -13,6 +13,7 @@ import {
 } from "../core/filter";
 import { plural, relative, stamp } from "../core/format";
 import type { ProjectSummary } from "../core/types";
+import { ToggleBar } from "../theme-kit/ui/ToggleBar";
 import { CategoriesMenu } from "./CategoriesMenu";
 import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter } from "./ListMenus";
 import { countOptions, Select } from "./Select";
@@ -26,17 +27,17 @@ function GitState({ p }: { p: ProjectSummary }) {
   if (!g.isRepo) return <span className="muted">No Git</span>;
   return (
     <span className="git-state">
-      <span className="branch" data-tip={g.upstream ? `Tracks ${g.upstream}` : "No upstream branch"}>
+      <span className="branch" data-tooltip={g.upstream ? `Tracks ${g.upstream}` : "No upstream branch"}>
         <GitBranch size={13} aria-hidden />
         <span className="branch-name">{g.branch ?? "detached"}</span>
       </span>
       {g.changes.total > 0 && (
-        <span className="badge warn" data-tip={`${plural(g.changes.total, "uncommitted file")}`}>
+        <span className="badge warn" data-tooltip={`${plural(g.changes.total, "uncommitted file")}`}>
           {g.changes.total}
         </span>
       )}
       {g.ahead > 0 && (
-        <span className="ab" data-tip={`${plural(g.ahead, "commit")} not pushed`}>
+        <span className="ab" data-tooltip={`${plural(g.ahead, "commit")} not pushed`}>
           <ArrowUp size={12} aria-hidden />
           {g.ahead}
         </span>
@@ -44,7 +45,7 @@ function GitState({ p }: { p: ProjectSummary }) {
       {g.behind > 0 && (
         <span
           className="ab"
-          data-tip={`${plural(g.behind, "commit")} behind upstream (as of the last fetch)`}
+          data-tooltip={`${plural(g.behind, "commit")} behind upstream (as of the last fetch)`}
         >
           <ArrowDown size={12} aria-hidden />
           {g.behind}
@@ -67,7 +68,7 @@ function PlanCell({ p }: { p: ProjectSummary }) {
     .filter(Boolean)
     .join("\n");
   return (
-    <span className="plan-cell" data-tip={tip}>
+    <span className="plan-cell" data-tooltip={tip}>
       {plan.milestonesTotal > 0 && (
         <span className="ms">
           {plan.milestonesDone}/{plan.milestonesTotal}
@@ -125,7 +126,7 @@ function Cell({ k, p }: { k: ColumnKey; p: ProjectSummary }) {
       );
     case "time":
       return (
-        <span className="cell c-time" data-tip={p.lastActivity ? stamp(p.lastActivity) : undefined}>
+        <span className="cell c-time" data-tooltip={p.lastActivity ? stamp(p.lastActivity) : undefined}>
           {p.lastActivity ? relative(p.lastActivity) : "-"}
         </span>
       );
@@ -155,7 +156,7 @@ function Row({
       {/* The name is the row's button, since the tags hold buttons of their own. */}
       <RowMenu p={p}>
         <div
-          className={`row ${selected ? "selected" : ""} ${p.exists ? "" : "gone"}`}
+          className={`project-row pressable ${selected ? "selected" : ""} ${p.exists ? "" : "gone"}`}
           onClick={() => select(p.id)}
           onKeyDown={menuKey}
           style={{ gridTemplateColumns: template }}
@@ -169,22 +170,22 @@ function Row({
                 aria-current={selected ? "true" : undefined}
                 aria-haspopup="menu"
                 data-id={p.id}
-                data-tip={aliased ? `Folder: ${p.name}` : undefined}
+                data-tooltip={aliased ? `Folder: ${p.name}` : undefined}
               >
                 {name}
               </button>
-              <span className="category-badge">{categoryLabel(p.category)}</span>
+              <span className="badge mini">{categoryLabel(p.category)}</span>
               {attention.length > 0 && (
                 <span
                   className={`dot ${attention.some((f) => f.level === "bad") ? "bad" : "warn"}`}
-                  data-tip={attention.map((f) => f.label).join("\n")}
+                  data-tooltip={attention.map((f) => f.label).join("\n")}
                   aria-label={attention.map((f) => f.label).join(", ")}
                 />
               )}
             </span>
             <span className="line2">
               {p.stack.slice(0, 3).map((s) => (
-                <span key={s} className="stack">
+                <span key={s} className="badge mini">
                   {s}
                 </span>
               ))}
@@ -245,7 +246,7 @@ function ListHead({ count, columns, template }: { count: string; columns: Column
               drag === k ? "dragging" : "",
               drop?.key === k ? `drop-${drop.side}` : "",
             ].join(" ")}
-            data-tip={drag ? undefined : "Drag to reorder; right-click for column options"}
+            data-tooltip={drag ? undefined : "Drag to reorder; right-click for column options"}
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               press.current = { key: k, x: e.clientX, id: e.pointerId };
@@ -330,25 +331,15 @@ export function ProjectList() {
     <section className="panel list-panel glass" aria-label="Projects" ref={panelRef}>
       <div className="filters">
         <div className="category-bar">
-          <div className="segmented small" role="group" aria-label="Category">
-            <button
-              type="button"
-              className={!filters.category ? "on" : ""}
-              onClick={() => setFilters({ category: "" })}
-            >
-              All <span className="count">{projects.length}</span>
-            </button>
-            {f.categories.map(([c, n]) => (
-              <button
-                key={c}
-                type="button"
-                className={filters.category === c ? "on" : ""}
-                onClick={() => setFilters({ category: filters.category === c ? "" : c })}
-              >
-                {c} <span className="count">{n}</span>
-              </button>
-            ))}
-          </div>
+          <ToggleBar
+            aria-label="Category"
+            value={filters.category}
+            onChange={(c) => setFilters({ category: filters.category === c ? "" : c })}
+            options={[
+              { value: "", label: `All ${projects.length}` },
+              ...f.categories.map(([c, n]) => ({ value: c, label: `${c} ${n}` })),
+            ]}
+          />
           <CategoriesMenu projects={summary.projects} />
         </div>
         <div className="filter-row">
@@ -378,10 +369,11 @@ export function ProjectList() {
           {(f.tags.length > 0 || filters.tags.length > 0 || filters.untagged) && (
             <TagFilter counts={f.tags} />
           )}
+          <span className="muted sort-label" aria-hidden>
+            Sort
+          </span>
           <Select
             label="Sort by"
-            prefix="Sort"
-            className="sort"
             value={filters.sort}
             onChange={(v) => setFilters({ sort: v as SortKey })}
             options={SORTS.map((s) => ({ value: s.key, label: s.label }))}
@@ -390,7 +382,7 @@ export function ProjectList() {
           {filtered && (
             <button
               type="button"
-              className="btn quiet small"
+              className="btn ghost small"
               onClick={() => setFilters(clearedFilters(filters))}
             >
               Clear filters

@@ -81,19 +81,19 @@ export function TerminalPanel() {
                 type="button"
                 role="tab"
                 aria-selected={s === active}
-                data-tip={stepsText(s.steps)}
+                data-tooltip={stepsText(s.steps)}
                 onClick={() => show(s.key)}
               >
                 <span className={`run-dot ${s.state} ${s.exit ? "failed" : ""}`} aria-hidden />
                 <span className="terminal-name">{s.name}</span>
-                <span className="muted small">{stateText(s)}</span>
+                <span className="muted small-text">{stateText(s)}</span>
               </button>
               {!isRunning(s) && (
                 <button
                   type="button"
                   className="terminal-x"
                   aria-label={`Close the ${s.name} tab`}
-                  data-tip="Close tab"
+                  data-tooltip="Close tab"
                   onClick={() => remove(s.key)}
                 >
                   <X size={13} />
@@ -107,7 +107,7 @@ export function TerminalPanel() {
             <button
               type="button"
               className="btn small primary"
-              data-tip={active.url}
+              data-tooltip={active.url}
               onClick={() => void act("", () => api.openUrl(active.url!))}
             >
               <ExternalLink size={13} aria-hidden /> Open page
@@ -143,9 +143,9 @@ export function TerminalPanel() {
           )}
           <button
             type="button"
-            className="icon-btn"
+            className="btn ghost icon"
             aria-label="Hide terminal"
-            data-tip="Hide terminal. Programs keep running."
+            data-tooltip="Hide terminal. Programs keep running."
             onClick={() => setOpen(false)}
           >
             <ChevronDown size={17} />

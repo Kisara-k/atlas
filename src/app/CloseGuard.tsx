@@ -25,22 +25,15 @@ export function CloseGuard() {
   if (!asking) return null;
   const names = new Intl.ListFormat("en").format(running.map((s) => s.name));
   return (
-    <dialog
-      ref={dialog}
-      className="dialog glass"
-      aria-labelledby="close-title"
-      onClose={() => setAsking(false)}
-    >
-      <div className="dialog-head">
-        <h2 id="close-title">Close Atlas?</h2>
-      </div>
+    <dialog ref={dialog} className="dialog" aria-labelledby="close-title" onClose={() => setAsking(false)}>
+      <h2 id="close-title">Close Atlas?</h2>
       <p>
         {names
           ? `${names} ${running.length === 1 ? "is" : "are"} running in Atlas and will stop.`
           : "Nothing is running anymore."}
       </p>
-      <div className="dialog-actions">
-        <button type="button" className="btn quiet" onClick={() => dialog.current?.close()}>
+      <div className="actions">
+        <button type="button" className="btn ghost" onClick={() => dialog.current?.close()}>
           Keep open
         </button>
         <button type="button" className="btn primary" onClick={() => void getCurrentWindow().destroy()}>

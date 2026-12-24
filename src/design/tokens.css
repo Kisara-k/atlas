@@ -1,0 +1,82 @@
+/* Values only Atlas uses. Shared ones are theme-kit's (src/theme-kit/ui/tokens.css); decisions: docs/DESIGN.md. */
+@layer app {
+  :root {
+    --ui-page-glow:
+      radial-gradient(ellipse at 11% 2%, var(--t-glow-2), transparent 56%),
+      radial-gradient(ellipse at 98% 108%, var(--t-glow-1), transparent 44%);
+  }
+
+  /* Again in the area that shows another app, from that app's colors and mode. */
+  :root,
+  [data-theme-scope] {
+    --app-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+    --app-gutter: clamp(12px, 1.4vw, 22px);
+    --app-gap: 14px;
+    --app-group-bg: var(--t-raised); /* a box inside a panel */
+    --app-group-radius: var(--t-radius-sm);
+    --app-code-radius: var(--t-radius-xs);
+    --app-selected-bg: var(--t-accent-subtle);
+    --app-soft-tracking: -0.02em; /* headings */
+    --app-faded: 0.45; /* a hidden app, a dragged column */
+    --app-duration-spin: calc(0.9s * var(--ui-motion-scale));
+    --app-tab-fade: 28px;
+    --app-tab-line: 2px;
+    --app-quote-line: 3px solid var(--ui-line-color);
+    --app-settings-width: 760px;
+
+    /* Commits per day, fewest to most */
+    --app-heat-0: var(--t-raised);
+    --app-heat-1: color-mix(in srgb, var(--t-accent) 28%, transparent);
+    --app-heat-2: color-mix(in srgb, var(--t-accent) 48%, transparent);
+    --app-heat-3: color-mix(in srgb, var(--t-accent) 70%, transparent);
+    --app-heat-4: var(--t-accent);
+
+    --app-diff-add: color-mix(in srgb, var(--t-success) 35%, var(--t-text));
+    --app-diff-del: color-mix(in srgb, var(--t-danger) 35%, var(--t-text));
+
+    --app-window-close: #b3372f; /* as Windows' own, in both modes */
+    --app-window-close-text: #fff;
+
+    /* Commit types without a status color of their own */
+    --app-type-core: #c9b3ff;
+    --app-type-style: #f2a7cf;
+
+    /* Projects in the activity view, by position (tones.ts) */
+    --app-tone-1: #5fd3a8;
+    --app-tone-2: #6cb6ff;
+    --app-tone-3: #f0b35b;
+    --app-tone-4: #f08fb0;
+    --app-tone-5: #b79cff;
+    --app-tone-6: #7fd7e6;
+    --app-tone-7: #d6c36a;
+    --app-tone-8: #f29a76;
+
+    /* Terminal; read by sessions.ts, which needs plain hex colors */
+    --app-term-bg: var(--t-bg);
+    --app-term-text: var(--t-text);
+    --app-term-selection: var(--t-accent-subtle);
+    --app-term-bright-black: #8d9791;
+    --app-term-blue: #7fb2f5;
+    --app-term-cyan: #6fd3cf;
+    --app-term-red: #ff8fa3;
+    --app-term-magenta: #d3a4f0;
+  }
+
+  :is(:root, [data-theme-scope])[data-theme="light"] {
+    --app-type-core: #6a45c4;
+    --app-type-style: #a8336f;
+    --app-tone-1: #00704f;
+    --app-tone-2: #1565b8;
+    --app-tone-3: #8a5a00;
+    --app-tone-4: #a83260;
+    --app-tone-5: #6a45c4;
+    --app-tone-6: #0a6c7c;
+    --app-tone-7: #6f6200;
+    --app-tone-8: #a5471c;
+    --app-term-bright-black: #5b6660;
+    --app-term-blue: #0b57b0;
+    --app-term-cyan: #00696b;
+    --app-term-red: #b3261e;
+    --app-term-magenta: #8a2fb0;
+  }
+}

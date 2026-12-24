@@ -1,5 +1,4 @@
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronDown } from "lucide-react";
+import { Select as KitSelect } from "../theme-kit/ui/Combobox";
 
 export interface SelectOption {
   value: string;
@@ -12,8 +11,8 @@ export const countOptions = (pairs: [string, number][]): SelectOption[] =>
   pairs.map(([value, count]) => ({ value, label: value, count }));
 
 /**
- * The app's single-choice dropdown, used instead of a native select. With `all`, an empty value
- * means no choice and any other value marks the control as set.
+ * theme-kit's dropdown for filters. With `all`, an empty value means no choice and any other value
+ * marks the control as set.
  */
 export function Select({
   label,
@@ -21,47 +20,26 @@ export function Select({
   onChange,
   options,
   all,
-  prefix,
-  className = "",
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: SelectOption[];
   all?: string;
-  prefix?: string;
-  className?: string;
 }) {
-  const items = all === undefined ? options : [{ value: "", label: all }, ...options];
-  const current = items.find((o) => o.value === value)?.label ?? value;
-  const set = all !== undefined && value !== "";
+  const items = options.map((o) => ({
+    value: o.value,
+    label: o.count === undefined ? o.label : `${o.label} (${o.count})`,
+  }));
+  if (value && !options.some((o) => o.value === value)) items.push({ value, label: value });
+  if (all !== undefined) items.unshift({ value: "", label: all });
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        className={`select menu-trigger ${set ? "set" : ""} ${className}`}
-        aria-label={`${label}: ${current}`}
-      >
-        {prefix && <span className="select-prefix">{prefix}</span>}
-        <span className="menu-trigger-label">{current}</span>
-        <ChevronDown size={12} aria-hidden className="chev" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content className="menu" align="start" sideOffset={4} collisionPadding={8} loop>
-          <DropdownMenu.RadioGroup value={value} onValueChange={onChange}>
-            {items.map((o) => (
-              <DropdownMenu.RadioItem key={o.value} value={o.value} className="menu-item">
-                <span className="menu-icon">
-                  <DropdownMenu.ItemIndicator>
-                    <Check size={14} />
-                  </DropdownMenu.ItemIndicator>
-                </span>
-                <span className="menu-label">{o.label}</span>
-                {o.count !== undefined && <span className="menu-hint">{o.count}</span>}
-              </DropdownMenu.RadioItem>
-            ))}
-          </DropdownMenu.RadioGroup>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+    <KitSelect
+      aria-label={label}
+      className={`filter ${all !== undefined && value !== "" ? "set" : ""}`}
+      value={value}
+      onChange={onChange}
+      options={items}
+    />
   );
 }

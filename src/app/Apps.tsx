@@ -22,33 +22,16 @@ import { appEntries, GRID_LIMITS, type AppEntry, type AppGrid } from "../core/ap
 import { categoryOf } from "../core/filter";
 import { plural, relative } from "../core/format";
 import type { AppLook, AppStatus } from "../core/types";
-import { toneAt } from "../design/tones";
+import { Slider } from "../theme-kit/ui/Slider";
 import { Item, menuKey } from "./ListMenus";
 import { isRunning, useSessions, type Session } from "./sessions";
 import { useStore } from "./store";
-import { Empty } from "./ui";
+import { AppIcon, Empty, useLooks } from "./ui";
 
 const POLL_MS = 1500;
 const PATIENCE_MS = 20_000;
 
 type Wait = { action: "show" | "close" | "quit"; since: number };
-
-function useLooks(ids: string[]): Record<string, AppLook> {
-  const [looks, setLooks] = useState<Record<string, AppLook>>({});
-  const list = ids.join("\n");
-  useEffect(() => {
-    let live = true;
-    const wanted = list.split("\n").filter(Boolean);
-    api
-      .appLooks(wanted)
-      .then((found) => live && setLooks(Object.fromEntries(wanted.map((id, i) => [id, found[i]]))))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [list]);
-  return looks;
-}
 
 /** Every app of the workspace as an icon: click to open or show it, with what is running marked. */
 export function Apps() {
@@ -172,7 +155,7 @@ export function Apps() {
       </div>
       <footer className="apps-foot">
         {hiddenCount > 0 && (
-          <button type="button" className="btn small quiet" onClick={() => setShowHidden(!showHidden)}>
+          <button type="button" className="btn ghost small" onClick={() => setShowHidden(!showHidden)}>
             {showHidden ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
             {showHidden ? "Leave out hidden apps" : `Show ${plural(hiddenCount, "hidden app")}`}
           </button>
@@ -186,26 +169,26 @@ export function Apps() {
   );
 }
 
-/** One quiet slider of the page's footer. */
+/** One slider of the page's footer. */
 function GridSlider({ of, label, icon }: { of: keyof AppGrid; label: string; icon: ReactNode }) {
   const value = useStore((s) => s.appGrid[of]);
   const setAppGrid = useStore((s) => s.setAppGrid);
   const [min, max] = GRID_LIMITS[of];
+  const set = (to: number) => setAppGrid({ [of]: to });
   return (
-    <label className="grid-slider" data-tip={label}>
-      {icon}
-      <input
-        type="range"
+    <span className="grid-slider">
+      <span data-tooltip={label}>{icon}</span>
+      <Slider
+        aria-label={label}
         min={min}
         max={max}
         step={2}
+        unit="px"
         value={value}
-        style={{ "--at": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
-        aria-label={label}
-        aria-valuetext={`${value} pixels`}
-        onChange={(e) => setAppGrid({ [of]: Number(e.target.value) })}
+        onPreview={set}
+        onChange={set}
       />
-    </label>
+    </span>
   );
 }
 
@@ -333,19 +316,13 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
           <button
             type="button"
             className="app-main"
-            data-tip=""
+            data-tip
             aria-label={`${e.name}${label ? `, ${label}` : ""}. ${does}`}
             aria-busy={!!busy}
             disabled={e.missing && !running}
             onClick={main}
           >
-            {look?.icon ? (
-              <img className="app-icon" src={look.icon} alt="" draggable={false} />
-            ) : (
-              <span className="app-icon app-letter" style={{ color: toneAt(e.name.length) }} aria-hidden>
-                {e.name.charAt(0)}
-              </span>
-            )}
+            <AppIcon look={look} name={e.name} />
             <span className="app-name">{e.name}</span>
             <span className={`app-state ${failed && !busy ? "bad-text" : ""}`}>
               {label && (
@@ -370,7 +347,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
               type="button"
               className="app-quit app-tray"
               aria-label={inTray ? `Restore ${e.name} from tray` : `Minimize ${e.name} to tray`}
-              data-tip={inTray ? "Restore from tray" : "Minimize to tray"}
+              data-tooltip={inTray ? "Restore from tray" : "Minimize to tray"}
               onClick={() => onAsk(inTray ? "show" : "close")}
             >
               {inTray ? <ArrowUpLeft size={12} /> : <ArrowDownRight size={12} />}
@@ -384,7 +361,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
         </li>
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="menu" collisionPadding={8} loop>
+        <ContextMenu.Content className="popover menu actions-menu" collisionPadding={8} loop>
           <ContextMenu.Label className="menu-title">{e.name}</ContextMenu.Label>
           {terminal ? (
             <>

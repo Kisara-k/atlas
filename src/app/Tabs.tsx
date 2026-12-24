@@ -3,12 +3,13 @@ import { useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../core/api";
 import { relative, stamp } from "../core/format";
 import type { ProjectDetail, Task } from "../core/types";
+import { ToggleBar } from "../theme-kit/ui/ToggleBar";
 import { useStore } from "./store";
 import { Chip, Empty, Markdown, Spinner } from "./ui";
 
 function milestoneTone(status: string): string {
   const w = status.toLowerCase().split(/\W/)[0];
-  return w === "done" || w === "complete" ? "ok" : w === "active" ? "accent" : "";
+  return w === "done" || w === "complete" ? "good" : w === "active" ? "accent" : "";
 }
 
 /** A document loaded on demand and rendered, with links to other documents followed in place. */
@@ -34,7 +35,7 @@ function DocReader({ id, path, onDoc }: { id: string; path: string; onDoc: (p: s
         <span className="spacer" />
         <button
           type="button"
-          className="btn quiet small"
+          className="btn ghost small"
           onClick={() => void act("", () => api.openFile(id, path, false))}
         >
           <ExternalLink size={13} aria-hidden /> Open
@@ -98,7 +99,7 @@ export function PlanTab({ d }: { d: ProjectDetail }) {
                   <td>
                     <Markdown className="inline" text={m.goal} />
                   </td>
-                  <td className="muted small">{m.covers}</td>
+                  <td className="muted small-text">{m.covers}</td>
                   <td>
                     <Chip tone={milestoneTone(m.status)} tip={m.status}>
                       {m.status.split(/\s\(/)[0]}
@@ -113,12 +114,12 @@ export function PlanTab({ d }: { d: ProjectDetail }) {
       <section className="card">
         <div className="card-head">
           <h3>Tasks</h3>
-          <span className="muted small">
+          <span className="muted small-text">
             {plan.tasks.length - done} open, {done} done
           </span>
           <span className="spacer" />
           {done > 0 && (
-            <button type="button" className="btn quiet small" onClick={() => setShowDone(!showDone)}>
+            <button type="button" className="btn ghost small" onClick={() => setShowDone(!showDone)}>
               {showDone ? "Hide done" : "Show done"}
             </button>
           )}
@@ -187,7 +188,7 @@ export function HandoffTab({ d }: { d: ProjectDetail }) {
           <ul className="state-items">
             {state.map((s, i) => (
               <li key={i}>
-                <span className={`state-chip st-${s.status}`} data-tip={s.label || undefined}>
+                <span className={`badge st-${s.status}`} data-tooltip={s.label || undefined}>
                   {s.status === "other" ? s.label || "note" : s.status}
                 </span>
                 <Markdown className="state-text" text={s.text} />
@@ -217,16 +218,12 @@ export function HistoryTab({ d }: { d: ProjectDetail }) {
     <div className="split">
       <div className="split-list">
         {kinds.length > 1 && (
-          <div className="segmented small" role="group" aria-label="Kind">
-            <button type="button" className={!kind ? "on" : ""} onClick={() => setKind("")}>
-              All
-            </button>
-            {kinds.map((k) => (
-              <button key={k} type="button" className={kind === k ? "on" : ""} onClick={() => setKind(k)}>
-                {k}
-              </button>
-            ))}
-          </div>
+          <ToggleBar
+            aria-label="Kind"
+            value={kind}
+            onChange={setKind}
+            options={[{ value: "", label: "All" }, ...kinds.map((k) => ({ value: k, label: k }))]}
+          />
         )}
         <ul className="records">
           {list.map((h) => (
@@ -239,14 +236,16 @@ export function HistoryTab({ d }: { d: ProjectDetail }) {
               >
                 <span className="record-top">
                   <span className="mono muted">{h.date}</span>
-                  <span className={`kind-chip kd-${h.kind}`}>{h.kind}</span>
+                  <span className={`badge mini kd-${h.kind}`}>{h.kind}</span>
                 </span>
                 <span className="record-title">{h.title}</span>
                 <span className="record-summary">{h.summary}</span>
                 {h.tags.length > 0 && (
                   <span className="record-tags">
                     {h.tags.map((t) => (
-                      <span key={t}>{t}</span>
+                      <span key={t} className="badge mini">
+                        {t}
+                      </span>
                     ))}
                   </span>
                 )}
@@ -288,7 +287,7 @@ export function DocsTab({ d }: { d: ProjectDetail }) {
                 type="button"
                 className={`doc ${open === doc.path ? "selected" : ""}`}
                 onClick={() => setOpen(doc.path)}
-                data-tip={`${doc.path}\nchanged ${stamp(doc.modified)}`}
+                data-tooltip={`${doc.path}\nchanged ${stamp(doc.modified)}`}
               >
                 <span className="doc-title">{doc.title}</span>
                 <span className="doc-meta">

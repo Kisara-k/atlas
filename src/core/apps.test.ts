@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appEntries, DEFAULT_GRID, localUrl, normalizeGrid, shortAbout } from "./apps";
+import { appEntries, DEFAULT_GRID, localUrl, normalizeGrid, projectTitle, shortAbout } from "./apps";
 import { sampleSummary } from "./sample";
 
 const projects = sampleSummary().projects;
@@ -50,4 +50,13 @@ describe("localUrl", () => {
     expect(localUrl("see https://example.com/x \n")).toBeNull();
     expect(localUrl("http://127.0.0.1:87")).toBeNull();
   });
+});
+
+it("names a project by its alias, its only shortcut, its page's title, then its folder", () => {
+  const harbor = projects.find((p) => p.id === "Apps/harbor")!;
+  const look = { icon: null, title: "Page" };
+  expect(projectTitle("Apps/harbor", "Mail", harbor.builds, look)).toBe("Mail");
+  expect(projectTitle("Apps/harbor", undefined, harbor.builds, look)).toBe("Harbor");
+  expect(projectTitle("Apps/home-ledger", undefined, [], look)).toBe("Page");
+  expect(projectTitle("Apps/home-ledger")).toBe("Home Ledger");
 });

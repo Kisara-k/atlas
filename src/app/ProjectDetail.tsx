@@ -73,9 +73,9 @@ function Title({ p }: { p: ProjectSummary }) {
       <h2 onDoubleClick={() => setDraft(name)}>{name}</h2>
       <button
         type="button"
-        className="icon-btn small title-edit"
+        className="btn ghost icon small title-edit"
         aria-label="Set alias"
-        data-tip={name === p.name ? "Set alias" : `Set alias (folder: ${p.name})`}
+        data-tooltip={name === p.name ? "Set alias" : `Set alias (folder: ${p.name})`}
         onClick={() => setDraft(name)}
       >
         <Pencil size={13} />
@@ -98,26 +98,26 @@ function Header({ p }: { p: ProjectSummary }) {
     <div className="detail-head">
       <div className="title-row">
         <Title key={p.id} p={p} />
-        <span className="category-badge">{categoryLabel(p.category)}</span>
-        <span className="path" data-tip={p.path}>
+        <span className="badge mini">{categoryLabel(p.category)}</span>
+        <span className="path" data-tooltip={p.path}>
           {p.id}
         </span>
         <span className="spacer" />
         <button
           type="button"
-          className="icon-btn"
+          className="btn ghost icon"
           aria-label={pinned ? "Unpin" : "Pin to the top"}
           aria-pressed={pinned}
-          data-tip={pinned ? "Unpin" : "Pin to the top"}
+          data-tooltip={pinned ? "Unpin" : "Pin to the top"}
           onClick={() => togglePin(p.id)}
         >
           {pinned ? <PinOff size={16} /> : <Pin size={16} />}
         </button>
         <button
           type="button"
-          className="icon-btn"
+          className="btn ghost icon"
           aria-label="Reload this project"
-          data-tip="Reload this project"
+          data-tooltip="Reload this project"
           onClick={() => void loadDetail(p.id, true)}
           disabled={loading}
         >
@@ -130,7 +130,7 @@ function Header({ p }: { p: ProjectSummary }) {
             <button
               type="button"
               className="btn primary"
-              data-tip={`Run ${run} in the terminal below`}
+              data-tooltip={`Run ${run} in the terminal below`}
               onClick={() => void runInAtlas(p.id, steps)}
             >
               <Play size={15} aria-hidden /> Run
@@ -160,8 +160,8 @@ function Header({ p }: { p: ProjectSummary }) {
           {p.git.remoteUrl && (
             <button
               type="button"
-              className="btn quiet"
-              data-tip={p.git.remoteUrl}
+              className="btn ghost"
+              data-tooltip={p.git.remoteUrl}
               onClick={() => void act("", () => api.openRemote(p.id))}
             >
               <ExternalLink size={15} aria-hidden /> Remote

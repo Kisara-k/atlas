@@ -1,6 +1,8 @@
 // The only module that talks to the Rust back end. Outside the desktop app (plain `pnpm dev` in a
 // browser) it answers from invented sample data so the interface can be developed and checked.
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { tauriBackend, type Backend, type Unsubscribe } from "../theme-kit/appearance";
 import * as sample from "./sample";
 import type {
   ActivityCommit,
@@ -11,6 +13,7 @@ import type {
   ProjectDetail,
   Settings,
   TextDiff,
+  ThemedApp,
   WorkspaceSummary,
 } from "./types";
 
@@ -88,10 +91,40 @@ export const api = {
     action: "show" | "close" | "quit",
   ): Promise<void> =>
     inApp ? invoke("app_action", { id, path, title, action }) : delay(sample.sampleAction(id, action)),
+  themedApps: async (): Promise<ThemedApp[]> =>
+    inApp ? invoke("themed_apps") : (await sampleThemes()).sampleThemedApps(),
+  /** Calls back with an app's id after every change of its look, whoever made it. */
+  onThemeVersion: (listener: (app: string, version: string) => void): Unsubscribe => {
+    const stop = inApp
+      ? listen<{ app: string; version: string }>("theme-version", ({ payload }) =>
+          listener(payload.app, payload.version),
+        )
+      : sampleThemes().then((s) => s.onSampleVersion(listener));
+    return () => void stop.then((end) => end());
+  },
   openRemote: (id: string): Promise<void> => (inApp ? invoke("open_remote", { id }) : delay(undefined)),
   openUrl: (url: string): Promise<void> =>
     inApp ? invoke("open_url", { url }) : delay(void window.open(url, "_blank", "noopener")),
 };
+
+const sampleThemes = () => import("./sampleThemes");
+
+/** theme-kit's operations for one app: Atlas's own or another that `themedApps` found. */
+export function themeBackend(app: string): Backend {
+  if (inApp)
+    return tauriBackend(invoke, listen, {
+      command: "app_theme",
+      extra: { app },
+      accept: (payload) => {
+        const change = payload as { app: string; version: string };
+        return change.app === app ? change.version : null;
+      },
+    });
+  return {
+    call: async (op, args) => (await sampleThemes()).sampleTheme(app, op, args),
+    onVersion: (listener) => api.onThemeVersion((changed, version) => changed === app && listener(version)),
+  };
+}
 
 export function errorText(e: unknown): string {
   if (typeof e === "string") return e;

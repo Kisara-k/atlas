@@ -10,7 +10,7 @@ import { CopyButton, FlagChip, Markdown, Progress, TypeChip } from "./ui";
 
 function Stat({ label, value, sub, tip }: { label: string; value: string; sub?: string; tip?: string }) {
   return (
-    <div className="stat" data-tip={tip}>
+    <div className="stat" data-tooltip={tip}>
       <span className="stat-label">{label}</span>
       <span className="stat-value">{value}</span>
       {sub && <span className="stat-sub">{sub}</span>}
@@ -29,9 +29,9 @@ function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; p
         {steps.length > 0 && (
           <button
             type="button"
-            className={`btn small cmd-run-all ${accent ? "primary" : "quiet"}`}
+            className={`btn small cmd-run-all ${accent ? "primary" : "ghost"}`}
             aria-label="Run all steps in a terminal"
-            data-tip="Run every step in order in the terminal below, stopping if one fails"
+            data-tooltip="Run every step in order in the terminal below, stopping if one fails"
             onClick={() => void runInAtlas(id, steps)}
           >
             <Play size={12} aria-hidden /> Run all
@@ -48,9 +48,9 @@ function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; p
             {runnable(c) && (
               <button
                 type="button"
-                className={`icon-btn small ${steps.length > 0 ? "" : accent}`}
+                className={`btn ghost icon small ${steps.length > 0 ? "" : accent}`}
                 aria-label={`Run ${c} in a terminal`}
-                data-tip={steps.length > 0 ? "Run only this step" : "Run in the terminal below"}
+                data-tooltip={steps.length > 0 ? "Run only this step" : "Run in the terminal below"}
                 onClick={() => void runInAtlas(id, [c], c)}
               >
                 <Play size={13} />
@@ -78,7 +78,7 @@ function Commands({ d }: { d: ProjectDetail }) {
     <section className="card">
       <div className="card-head">
         <h3>Commands</h3>
-        <span className="muted small">from AGENTS.md</span>
+        <span className="muted small-text">from AGENTS.md</span>
       </div>
       {d.commands?.notes.map((n) => (
         <Markdown key={n} className="cmd-note" text={n} />
@@ -101,7 +101,7 @@ function Commands({ d }: { d: ProjectDetail }) {
         <>
           <button
             type="button"
-            className="btn quiet small"
+            className="btn ghost small"
             onClick={() => setShowScripts(!showScripts)}
             aria-expanded={showScripts}
           >
@@ -148,8 +148,10 @@ function BuildRow({
     codeTime > b.modified + 60;
   return (
     <div className="build">
-      <span className={`kind k-${b.kind}`}>{b.kind === "shortcut" ? "release" : b.kind}</span>
-      <span className="build-name" data-tip={b.target ?? b.path}>
+      <span className={`badge mini build-kind k-${b.kind}`}>
+        {b.kind === "shortcut" ? "release" : b.kind}
+      </span>
+      <span className="build-name" data-tooltip={b.target ?? b.path}>
         {b.kind === "shortcut" ? `${b.name}.lnk` : b.name}
       </span>
       <span className="build-meta">
@@ -157,11 +159,11 @@ function BuildRow({
           <span className="bad-text">target missing</span>
         ) : (
           <>
-            <span data-tip={stamp(b.modified)}>built {relative(b.modified)}</span>
+            <span data-tooltip={stamp(b.modified)}>built {relative(b.modified)}</span>
             {b.size != null && <span className="muted">{bytes(b.size)}</span>}
-            {b.console && <span data-tip="A console program; run it from a terminal">command line</span>}
+            {b.console && <span data-tooltip="A console program; run it from a terminal">command line</span>}
             {stale && (
-              <span className="warn-text" data-tip={`Last code commit ${stamp(codeTime)}`}>
+              <span className="warn-text" data-tooltip={`Last code commit ${stamp(codeTime)}`}>
                 older than code
               </span>
             )}
@@ -181,9 +183,9 @@ function BuildRow({
         )}
         <button
           type="button"
-          className="icon-btn small"
+          className="btn ghost icon small"
           aria-label={`Show ${b.name} in Explorer`}
-          data-tip="Show in Explorer"
+          data-tooltip="Show in Explorer"
           onClick={() => void act("", () => api.openFile(id, b.path.slice(root.length + 1), true))}
         >
           <FolderSearch size={14} />
@@ -216,10 +218,10 @@ function Builds({
         <>
           <button
             type="button"
-            className="btn quiet small"
+            className="btn ghost small"
             onClick={() => setShowOther(!showOther)}
             aria-expanded={showOther}
-            data-tip="Debug builds, command-line programs and executables no shortcut points to"
+            data-tooltip="Debug builds, command-line programs and executables no shortcut points to"
           >
             {showOther ? "Hide" : "Show"} {plural(other.length, main.length > 0 ? "other build" : "build")}
           </button>
@@ -295,7 +297,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
           tip={g.remoteUrl ?? undefined}
         />
         <div
-          className="stat clickable"
+          className="stat clickable pressable"
           onClick={() => setTab("plan")}
           role="button"
           tabIndex={0}
@@ -315,7 +317,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
           {plan?.current && <span className="stat-sub">{plan.current}</span>}
         </div>
         <div
-          className="stat clickable"
+          className="stat clickable pressable"
           onClick={() => setTab("handoff")}
           role="button"
           tabIndex={0}
@@ -358,7 +360,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
             <section className="card">
               <div className="card-head">
                 <h3>Recent commits</h3>
-                <button type="button" className="btn quiet small" onClick={() => setTab("commits")}>
+                <button type="button" className="btn ghost small" onClick={() => setTab("commits")}>
                   All commits
                 </button>
               </div>
@@ -370,7 +372,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
                       <span className="subject">
                         {c.kind ? c.subject.replace(/^[^:]+:\s*/, "") : c.subject}
                       </span>
-                      <span className="when" data-tip={stamp(c.time)}>
+                      <span className="when" data-tooltip={stamp(c.time)}>
                         {relative(c.time)}
                       </span>
                     </button>

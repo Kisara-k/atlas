@@ -46,6 +46,10 @@ Pin projects, give them personal tags and an alias (a display name) that only At
 See all own apps as icons, what is running, and open, show or quit any of them from one page,
 including the ones that run as a server in a terminal.
 
+### S7 (P1): Set how the apps look
+Change Atlas's own look, and give any app or several at once a preset or single settings, without
+opening them.
+
 ## Functional requirements
 | Id | Priority | Requirement | Scenario |
 |---|---|---|---|
@@ -64,7 +68,7 @@ including the ones that run as a server in a terminal.
 | R13 | P1 | Actions: open the project folder, open it in VS Code, open a terminal there, run a listed command in Atlas's terminal (R23; Atlas's own commands get a new terminal window) in the project folder (for a sequence such as "`a`, then `b`", all its steps in order, stopping at the first that fails), copy a command, launch a build, open the remote URL. Each action is started only by the user. | S3 |
 | R14 | P2 | A workspace activity view shows the most recent commits across all projects, newest first, and commit counts per day for the last year. | S4 |
 | R15 | P2 | Pins and personal tags are stored by Atlas in its own settings, never in a project. Pinned projects sort first. | S5 |
-| R16 | P1 | The data is reloaded on demand and when the window regains focus after a minute or more; the workspace root is found automatically and can be changed in settings. | S1 |
+| R16 | P1 | The data is reloaded on demand and when the window regains focus after a minute or more; the workspace root is found automatically and can be changed on the Settings page. | S1 |
 | R17 | P1 | Right-clicking a project row (or pressing the context-menu key or Shift+F10 on it) opens a menu with that project's actions: run its primary command, launch its main build, open the folder, VS Code or a terminal, open the remote, pin or unpin, toggle and add personal tags (a new tag is typed in the row itself), copy its path. Unavailable actions are left out. | S3, S5 |
 | R18 | P1 | The project list has a Tags column showing each project's personal tags, which are edited there: a plus adds a tag and a cross on the hovered tag removes it; without the column, the tags and the plus are in the row's second line. Every column except the project name can be shown or hidden and reordered (dragging its header, or Move left/right from the header's menu); the layout is kept in Atlas's settings and can be reset. Columns that do not fit the list's width are dropped in a fixed priority order, never clipped. | S5 |
 | R19 | P1 | Filtering by tags selects one or more tags (a project must have all of them) or "Untagged"; a project's row menu can filter by one of its tags. | S5 |
@@ -72,12 +76,14 @@ including the ones that run as a server in a terminal.
 | R21 | P1 | Categories can be hidden and shown from an eye menu at the right end of the category bar. A hidden category's projects, tab and counts are left out of the project list and the activity view. Experiments is hidden by default; the choice persists between runs. | S1 |
 | R22 | P1 | An Apps page shows every app of the visible categories (Apps, Games, Services, Standalone) as an icon with its name: one per main build, or the project's Run command when it has no build. A click opens the app or brings its window to the front. While an app that has a notification area icon is open, a button by its quit mark sends it there, as its own close button does, and then brings its window back. Each icon says whether the app is open, running in the background, or running in Atlas's terminal, whoever started it, and a running app can be quit from its icon without force. A build that does not exist is shown as not built. Apps can be hidden from the page and shown again. Two sliders on the page set the icon size and the padding, kept between runs; names wrap when space is tight. | S6 |
 | R23 | P1 | Commands run in a terminal inside Atlas that takes input, keeps several programs in tabs, stays available on every page, and shows for each whether it is running or how it ended. Each tab is a normal PowerShell in the project's folder: it stays open at its prompt when the program has ended, and a command typed there counts as running too. Ctrl+click opens a web address in the output, and a right click copies the selection or pastes. A program can be stopped (Ctrl+C, with a batch file's question answered so it ends by itself; ended with everything it started after 5 s) and restarted or run again in a fresh shell, and a local web address it prints has its own button. Shells and programs end with their tab and with Atlas, which asks first while any program runs. | S3, S6 |
+| R24 | P1 | The gear opens a Settings page with the workspace folder and Atlas's own look: mode, contrast, animations, transparency, colors, corners, borders and presets. Every change applies at once, everywhere in Atlas, and is kept. | S7 |
+| R25 | P1 | An Appearance page, after Activity, lists every app whose project has a `theme-kit.json`, Atlas included, with its preset, whether it stays in sync with it and whether it was changed. A preset is chosen right in the list, or for several selected apps at once, with or without sync. The chosen app's full settings are shown in its own look. A change reaches an open app without a restart, and a change made in the app shows in Atlas. An app that has not run yet shows its defaults. The page works without a workspace scan. | S7 |
 
 ## Non-functional requirements
 | Id | Requirement | Measure |
 |---|---|---|
 | N1 | Fast enough to open often | Workspace summary of 20 projects loads in under 3 s cold, under 1.5 s warm, on this machine |
-| N2 | Read-only toward projects | No file in any project changes by browsing; Git runs only read commands with optional locks off |
+| N2 | Read-only toward projects | No file in any project changes by browsing or by changing an app's look; Git runs only read commands with optional locks off |
 | N3 | Local only | No network access except opening a remote URL in the browser when asked |
 | N4 | Robust to uneven projects | A project missing any document, Git, or with malformed files still lists, with the gap shown and no error dialog |
 
@@ -151,6 +157,15 @@ Tick `[x]` only after the check has been run.
 - [x] AC18 (R22, R23): In the release build, Engram, Envoy, Endroll and Franziska open, show their state
   and quit from their icons; Spotify Memoir runs in the terminal, its page answers, and Stop leaves no
   process. Check: by hand or driven through the web view.
+- [x] AC19 (R25, N2): Given projects with a usable, a duplicate and an unusable `theme-kit.json`, all are
+  listed, the last two with the reason; a change writes only that app's own appearance folder, is
+  reported, and an unknown app or a path is refused. Check: `cargo test --lib theme`.
+- [x] AC20 (R24, R25): On sample data, dark and light, with corners 0 and 20 and borders 0 and 100, every page
+  is readable and follows the settings; applying a preset with sync to three apps changes all three.
+  Check: `pnpm dev` in a browser.
+- [x] AC21 (R25): In the window, a change made in Atlas reaches a running app and the other way round,
+  without a restart. Check: a debug build with `ATLAS_CONFIG_DIR` and the app's folder set to a trial
+  folder.
 
 ## Open questions
 - None.

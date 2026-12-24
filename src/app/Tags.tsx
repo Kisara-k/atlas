@@ -97,7 +97,7 @@ function TagDraft({
           id={listId}
           role="listbox"
           aria-label="Tags"
-          className="menu tag-suggestions"
+          className="popover menu tag-suggestions"
           popover="manual"
           ref={showOnMount}
           // Keeps the field focused, so its blur does not add the half-typed text first.
@@ -163,7 +163,7 @@ export function Tags({
           <button
             type="button"
             aria-label={`Remove tag ${t}`}
-            data-tip={`Remove ${t}`}
+            data-tooltip={`Remove ${t}`}
             onClick={() => {
               setTags(
                 id,
@@ -193,7 +193,7 @@ export function Tags({
         className="tag-add"
         hidden={adding}
         aria-label="Add a tag"
-        data-tip="Add a tag"
+        data-tooltip="Add a tag"
         onClick={() => onAdding(true)}
       >
         <Plus size={large ? 14 : 12} aria-hidden />

@@ -46,7 +46,7 @@ function Calendar({
           type="button"
           className={`day l${level} ${selected === key ? "picked" : ""}`}
           style={{ gridColumn: w + 1, gridRow: dIdx + 1 }}
-          data-tip={`${plural(n, "commit")}, ${dayLabel(key)}`}
+          data-tooltip={`${plural(n, "commit")}, ${dayLabel(key)}`}
           aria-label={`${plural(n, "commit")} on ${key}`}
           onClick={() => onPick(selected === key ? "" : key)}
         />,
@@ -62,7 +62,7 @@ function Calendar({
           </span>
         ))}
       </div>
-      <div className="calendar" style={{ gridTemplateColumns: `repeat(${WEEKS}, 1fr)` }}>
+      <div className="commit-calendar" style={{ gridTemplateColumns: `repeat(${WEEKS}, 1fr)` }}>
         {cells}
       </div>
     </div>
@@ -172,7 +172,7 @@ export function Activity() {
               className={`pf ${project === id ? "selected" : ""}`}
               onClick={() => setProject(project === id ? "" : id)}
             >
-              <span className="swatch" style={{ background: tone(id) }} />
+              <span className="tone-dot" style={{ background: tone(id) }} />
               <span className="pf-name">{info.name}</span>
               <span className="count">{info.n}</span>
             </button>
@@ -182,7 +182,7 @@ export function Activity() {
           {day && (
             <div className="feed-filter">
               Showing {dayLabel(day)}
-              <button type="button" className="btn quiet small" onClick={() => setDay("")}>
+              <button type="button" className="btn ghost small" onClick={() => setDay("")}>
                 Show all days
               </button>
             </div>
@@ -201,7 +201,7 @@ export function Activity() {
                       className="feed-item"
                       onClick={() => openCommit(a.projectId, a.commit.hash)}
                     >
-                      <span className="time" data-tip={stamp(a.commit.time)}>
+                      <span className="time" data-tooltip={stamp(a.commit.time)}>
                         {new Date(a.commit.time * 1000).toLocaleTimeString("en-GB", {
                           hour: "2-digit",
                           minute: "2-digit",

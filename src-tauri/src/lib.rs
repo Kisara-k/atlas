@@ -12,17 +12,20 @@ mod scan;
 mod sessions;
 mod settings;
 mod stack;
+mod theme;
 mod workspace;
 
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use tauri::ipc::{Channel, InvokeResponseBody};
-use tauri::{Manager, State};
+use tauri::window::Color;
+use tauri::{Emitter, Manager, State, Theme, WindowEvent};
 
 use model::{ActivityCommit, CommitDiff, ProjectDetail, TextDiff, WorkspaceSummary};
 use sessions::Sessions;
 use settings::Settings;
+use theme::{ThemedApp, Themes};
 
 struct AppState {
     settings_path: PathBuf,
@@ -289,6 +292,50 @@ fn open_url(url: String) -> Result<(), String> {
     actions::open_url(&url)
 }
 
+/// Every app whose look can be set here: the projects with a `theme-kit.json`, and Atlas.
+#[tauri::command]
+async fn themed_apps(
+    state: State<'_, AppState>,
+    themes: State<'_, Arc<Themes>>,
+) -> Result<Vec<ThemedApp>, String> {
+    let (root, themes) = (state.root().ok(), themes.inner().clone());
+    blocking(move || Ok(themes.list(root.as_deref()))).await
+}
+
+/// One operation of the Appearance panel. `app` must be one `themed_apps` found.
+#[tauri::command]
+async fn app_theme(
+    themes: State<'_, Arc<Themes>>,
+    app: String,
+    op: String,
+    args: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let themes = themes.inner().clone();
+    blocking(move || themes.handle(&app, &op, &args)).await
+}
+
+/// The window's own background, seen while it is resized, follows Atlas's look.
+fn follow_background(app: &tauri::AppHandle) {
+    let (Some(window), Some(themes)) = (app.get_webview_window("main"), app.try_state::<Arc<Themes>>())
+    else {
+        return;
+    };
+    let dark = window.theme().map_or_else(|_| theme::system_dark(), |t| t == Theme::Dark);
+    let (r, g, b) = theme::background(themes.own(), dark);
+    let _ = window.set_background_color(Some(Color(r, g, b, 255)));
+}
+
+/// Where Atlas keeps its settings, and the folder that stands in for every app's own appearance
+/// folder. `ATLAS_CONFIG_DIR` (trial runs) moves both, and a debug build never uses the real ones.
+fn data_dirs(app: &tauri::App) -> tauri::Result<(PathBuf, Option<PathBuf>)> {
+    if let Some(dir) = std::env::var_os("ATLAS_CONFIG_DIR").filter(|d| !d.is_empty()).map(PathBuf::from) {
+        return Ok((dir.clone(), Some(dir.join("appearance"))));
+    }
+    let dir = app.path().app_config_dir()?;
+    let appearance = cfg!(debug_assertions).then(|| dir.join("appearance"));
+    Ok((dir, appearance))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -300,17 +347,34 @@ pub fn run() {
         }))
         .manage(Sessions::default())
         .setup(|app| {
-            let dir = app.path().app_config_dir()?;
+            let (dir, appearance) = data_dirs(app)?;
             let settings_path = dir.join("settings.json");
             let settings = settings::load(&settings_path);
             app.manage(AppState { settings_path, settings: Mutex::new(settings) });
+            let handle = app.handle().clone();
+            let themes = Themes::open(appearance, move |app, version| {
+                let _ = handle.emit("theme-version", serde_json::json!({ "app": app, "version": version }));
+                if handle.try_state::<Arc<Themes>>().is_some_and(|t| t.own().app() == app) {
+                    follow_background(&handle);
+                }
+            })?;
+            let (r, g, b) = theme::background(themes.own(), theme::system_dark());
+            let first_paint = theme::first_paint(themes.own());
+            app.manage(Arc::new(themes));
             // Made here because the configuration file cannot allow reading the clipboard, which
             // pasting with a right click in the terminal needs.
             let window = &app.config().app.windows[0];
             tauri::WebviewWindowBuilder::from_config(app.handle(), window)?
                 .enable_clipboard_access()
+                .background_color(Color(r, g, b, 255))
+                .initialization_script(first_paint)
                 .build()?;
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::ThemeChanged(_) = event {
+                follow_background(window.app_handle());
+            }
         })
         .invoke_handler(tauri::generate_handler![
             workspace_summary,
@@ -336,6 +400,8 @@ pub fn run() {
             app_action,
             open_remote,
             open_url,
+            themed_apps,
+            app_theme,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Atlas");

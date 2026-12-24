@@ -62,9 +62,34 @@ function openLink(e: MouseEvent, url: string) {
   if (e.ctrlKey) void useStore.getState().act("", () => api.openUrl(url));
 }
 
-function createTerm(key: string): Term {
+/** The terminal's colors from the page's tokens, since it draws outside of CSS. */
+function terminalColors() {
   const css = getComputedStyle(document.documentElement);
-  const color = (name: string) => css.getPropertyValue(name).trim();
+  const color = (name: string) => css.getPropertyValue(`--app-term-${name}`).trim();
+  return {
+    background: color("bg"),
+    foreground: color("text"),
+    cursor: color("text"),
+    selectionBackground: color("selection"),
+    brightBlack: color("bright-black"),
+    blue: color("blue"),
+    cyan: color("cyan"),
+    red: color("red"),
+    magenta: color("magenta"),
+  };
+}
+
+/** Open terminals follow the look: a new stylesheet, or another mode under the same one. */
+export function followLook() {
+  const seen = new MutationObserver(() => {
+    const theme = terminalColors();
+    for (const { term } of terms.values()) term.options.theme = theme;
+  });
+  seen.observe(document.head, { childList: true });
+  seen.observe(document.documentElement, { attributeFilter: ["data-theme"], childList: true });
+}
+
+function createTerm(key: string): Term {
   const term = new Terminal({
     fontFamily: '"Cascadia Mono", "Cascadia Code", Consolas, monospace',
     fontSize: 12.5,
@@ -73,18 +98,9 @@ function createTerm(key: string): Term {
     cursorBlink: false,
     // Links that a program marks itself; plain addresses are found by the add-on below.
     linkHandler: { activate: openLink },
-    theme: {
-      background: color("--term-bg"),
-      foreground: color("--term-text"),
-      cursor: color("--term-text"),
-      selectionBackground: "#ffffff33",
-      // The defaults are too dark to read on this background.
-      brightBlack: "#8d9791",
-      blue: "#7fb2f5",
-      cyan: "#6fd3cf",
-      red: "#ff8fa3",
-      magenta: "#d3a4f0",
-    },
+    // A program picks its own colors; they stay readable in light and dark.
+    minimumContrastRatio: 4.5,
+    theme: terminalColors(),
   });
   const fit = new FitAddon();
   term.loadAddon(fit);

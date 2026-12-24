@@ -20,7 +20,7 @@ Development run with hot reload: `pnpm app:dev`. The front end alone runs on inv
 a browser with `pnpm dev` (http://localhost:1450).
 
 Atlas finds the workspace by looking for `PROJECTS.md` and `Templates` above its own folder. You can
-also set `AGENTIC_WORKSPACE`, or choose the folder in Settings (gear icon).
+also set `AGENTIC_WORKSPACE`, or choose the folder on the Settings page (gear icon).
 
 ## Using it
 

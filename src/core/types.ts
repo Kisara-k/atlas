@@ -1,4 +1,5 @@
 // Mirrors src-tauri/src/model.rs. Keep both in step.
+import type { AppearanceState } from "../theme-kit/appearance";
 
 export interface IndexRow {
   name: string;
@@ -257,6 +258,15 @@ export interface AppStatus {
 export interface AppLook {
   icon: string | null;
   title: string | null;
+}
+
+/** An app whose look can be set in Atlas. Without `app` its theme-kit.json cannot be used, and `error` says why. */
+export interface ThemedApp {
+  app: string | null;
+  /** Its project; null for Atlas when its own project is not in the workspace. */
+  project: string | null;
+  state: AppearanceState | null;
+  error: string | null;
 }
 
 export interface Settings {

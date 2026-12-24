@@ -1,7 +1,6 @@
-// One hover box for every control with a `data-tip` attribute, instead of the browser's own.
-// Shown after a short hover or on keyboard focus, anchored below the control (above when there
-// is no room), and closed on click, scroll or Escape. An empty `data-tip` shows the laid-out content of
-// the `.tip-source` element next to the control.
+// The hover box with laid-out content, which theme-kit's text tooltip (`data-tooltip`) does not have.
+// A control with a `data-tip` attribute shows the `.tip-source` element beside it: after a short hover
+// or on keyboard focus, below the control (above when there is no room), until a click, scroll or Escape.
 
 const SHOW_AFTER = 150;
 
@@ -22,14 +21,9 @@ export function installTips(): () => void {
   };
 
   const show = (el: HTMLElement) => {
-    const text = el.dataset.tip;
-    // Laid-out content: a hidden `.tip-source` beside the control, copied as it is.
     const source = el.parentElement?.querySelector<HTMLElement>(":scope > .tip-source");
-    const rich = text === "" && source;
-    if ((!text && !rich) || !el.isConnected) return;
-    box.classList.toggle("rich", !!rich);
-    if (rich) box.replaceChildren(...[...source.childNodes].map((n) => n.cloneNode(true)));
-    else box.textContent = text!;
+    if (!source || !el.isConnected) return;
+    box.replaceChildren(...[...source.childNodes].map((n) => n.cloneNode(true)));
     if (!box.matches(":popover-open")) box.showPopover();
     const at = el.getBoundingClientRect();
     const size = box.getBoundingClientRect();

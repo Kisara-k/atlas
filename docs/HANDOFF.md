@@ -1,7 +1,7 @@
 ---
 updated: 2026-12-24
 branch: main
-history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli]
+history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli, 2026-12-24-appearance-page, 2026-12-24-one-store-per-app]
 plan: docs/PLAN.md
 ---
 
@@ -18,7 +18,7 @@ need a person at the real window.
 ## Constraints
 - Requirements and criteria are in [SPEC.md](SPEC.md); design in [ARCHITECTURE.md](ARCHITECTURE.md),
   look in [DESIGN.md](DESIGN.md).
-- Atlas never writes to projects (N2); no changes to other projects or the templates.
+- Atlas never writes to projects (N2), only to appearance files and presets; no changes to other projects or the templates.
 
 ## State
 - [verified] `pnpm verify` passes: typecheck, ESLint, Prettier, 6 Vitest tests, rustfmt, clippy with
@@ -31,9 +31,16 @@ need a person at the real window.
 - [verified] The interface on sample data in the browser at 1400 x 900 and 1000 x 700: list,
   overview, commits with diff, handoff, activity.
 - [unverified] The release window with real data (AC7-AC9), Run, Folder, VS Code, Terminal, Launch
-  and Remote actions, reload on focus, the settings dialog.
+  and Remote actions, reload on focus.
 
 ## Done since last handoff
+- theme-kit 4.0.0, Settings page and Appearance page (R24, R25, AC19-AC21; records
+  2026-12-24-appearance-page and 2026-12-24-one-store-per-app). [verified] in a debug window with trial folders:
+  a change in Atlas reached the running YouTube Memoir page, and a change to its file showed in both, without a
+  restart; the terminal's colors follow the mode; a wrong workspace folder is refused with the reason.
+  [verified] on sample data: all pages dark and light, at corners 0 and 20 and borders 0 and 100.
+  [verified] the release window in light mode with trial folders: first frames already light, every page drawn.
+  [unverified] a real change in the other apps' own windows; the close question in light mode.
 - Apps page and terminal (R22, R23, AC16-AC18; record 2026-12-24-apps-page-and-terminal). [verified] in
   the release window, driven through its web view: Engram, Envoy, Endroll and Franziska opened, went to
   the background and quit from their icons; Spotify Memoir ran, answered on its address and stopped;
@@ -89,10 +96,15 @@ need a person at the real window.
 
 ## Run and verify
 Commands are listed under Commands in [../AGENTS.md](../AGENTS.md); they are not repeated here.
-Last verification run: `pnpm verify` passed on 2026-12-13.
+Last verification run: `pnpm verify` passed on 2026-12-24.
 
 ## Gotchas
 - The front end calls `invoke` only inside Tauri; in a plain browser `src/core/api.ts` answers from
   `src/core/sample.ts`, so `pnpm dev` shows invented projects, not the workspace.
+- Trial runs: set `ATLAS_CONFIG_DIR`, so that no app's real appearance file changes. The other app needs its own
+  folder variable pointing at `<dir>\appearance\apps\<app>` and `AGENTIC_PRESETS_DIR` at `<dir>\appearance\presets`.
+- `src/core/sample-themes.json` is written by
+  `cargo test --lib write_sample_themes -- --ignored`; run it again after a theme-kit update or a new default look.
+- Never edit `src/theme-kit` or `src-tauri/crates/theme_kit`; update them with `project_sync.py update-library`.
 - Zustand selectors must return stable values (no `?? []` inline), or React loops.
 - `cargo test --lib real_workspace -- --ignored --nocapture` prints what Atlas sees in the real workspace.

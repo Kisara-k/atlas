@@ -13,14 +13,20 @@ export function CategoriesMenu({ projects }: { projects: ProjectSummary[] }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="icon-btn small"
+        className="btn ghost icon small"
         aria-label="Show or hide categories"
-        data-tip="Show or hide categories"
+        data-tooltip="Show or hide categories"
       >
         <Eye size={15} aria-hidden />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className="menu" align="end" sideOffset={4} collisionPadding={8} loop>
+        <DropdownMenu.Content
+          className="popover menu actions-menu"
+          align="end"
+          sideOffset={4}
+          collisionPadding={8}
+          loop
+        >
           <DropdownMenu.Label className="menu-title">Categories</DropdownMenu.Label>
           {categories.map(([c, n]) => (
             <DropdownMenu.CheckboxItem

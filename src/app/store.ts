@@ -12,8 +12,9 @@ import {
   type Filters,
 } from "../core/filter";
 import type { ActivityCommit, ProjectDetail, Settings, WorkspaceSummary } from "../core/types";
+import { toast } from "../theme-kit/ui/toast";
 
-export type View = "apps" | "projects" | "activity";
+export type View = "apps" | "projects" | "activity" | "appearance" | "settings";
 export type Tab = "overview" | "plan" | "handoff" | "history" | "commits" | "changes" | "docs";
 
 interface Ui {
@@ -48,6 +49,8 @@ interface Store {
   /** Apps left out of the Apps page, by entry key. */
   hiddenApps: string[];
   appGrid: AppGrid;
+  /** The app whose look the Appearance page shows. */
+  themedApp: string | null;
   /** The project whose list row shows its tag field. */
   tagEdit: string | null;
   /** A project whose title should open for setting its alias, until the title takes it. */
@@ -57,7 +60,6 @@ interface Store {
   details: Record<string, DetailState>;
   activity: ActivityCommit[] | null;
   activityError: string | null;
-  toast: { text: string; bad: boolean; id: number } | null;
 
   init: () => Promise<void>;
   load: () => Promise<void>;
@@ -121,7 +123,10 @@ export const useStore = create<Store>((set, get) => {
     saveTimer = window.setTimeout(() => {
       const { filters, view, selected, tab, columns, hiddenCategories, hiddenApps, appGrid, settings } =
         get();
-      const ui: Ui = { filters, view, selected, tab, columns, hiddenCategories, hiddenApps, appGrid };
+      // Atlas opens on the page last worked in, not in its settings.
+      const last = (settings.ui as Partial<Ui> | null)?.view ?? "projects";
+      const page = view === "settings" ? last : view;
+      const ui: Ui = { filters, view: page, selected, tab, columns, hiddenCategories, hiddenApps, appGrid };
       const next = { ...settings, ui };
       set({ settings: next });
       api.saveSettings(next).catch(() => {});
@@ -141,13 +146,13 @@ export const useStore = create<Store>((set, get) => {
     hiddenCategories: DEFAULT_HIDDEN,
     hiddenApps: [],
     appGrid: DEFAULT_GRID,
+    themedApp: null,
     tagEdit: null,
     aliasEdit: null,
     focusCommit: null,
     details: {},
     activity: null,
     activityError: null,
-    toast: null,
 
     init: async () => {
       try {
@@ -304,7 +309,7 @@ export const useStore = create<Store>((set, get) => {
       void get().loadDetail(projectId);
       persist();
     },
-    notify: (text, bad = false) => set({ toast: { text, bad, id: Date.now() } }),
+    notify: (text, bad = false) => void toast(text, bad ? "error" : "success"),
     act: async (label, run) => {
       try {
         await run();

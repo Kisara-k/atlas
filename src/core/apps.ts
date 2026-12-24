@@ -1,6 +1,6 @@
 // What the Apps page shows: which projects can be opened, and how.
 import { categoryOf, displayName, runSteps, visibleProjects } from "./filter";
-import type { AppLook, AppTarget, ProjectSummary } from "./types";
+import type { AppLook, AppTarget, Build, ProjectSummary } from "./types";
 
 /** Categories that hold things to use. The others hold tools that are run with arguments. */
 const CATEGORIES = ["Apps", "Games", "Services", "Standalone"];
@@ -63,6 +63,12 @@ function words(folder: string): string {
     .split(/[-_]/)
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
+}
+
+/** An app's name: its alias, else its only shortcut's, else the title of its page, else its folder's. */
+export function projectTitle(id: string, alias?: string, builds: Build[] = [], look?: AppLook): string {
+  const shortcuts = builds.filter((b) => b.primary && b.kind === "shortcut");
+  return alias ?? (shortcuts.length === 1 ? shortcuts[0].name : (look?.title ?? words(id.split("/").pop()!)));
 }
 
 export function sessionKey(projectId: string, steps: string[]): string {

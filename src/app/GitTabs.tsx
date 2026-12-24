@@ -91,7 +91,7 @@ export function CommitsTab({ d }: { d: ProjectDetail }) {
                   <TypeChip kind={c.kind} breaking={c.breaking} />
                   {c.scope && <span className="scope">{c.scope}</span>}
                   <span className="spacer" />
-                  <span className="when" data-tip={stamp(c.time)}>
+                  <span className="when" data-tooltip={stamp(c.time)}>
                     {relative(c.time)}
                   </span>
                 </span>
@@ -101,7 +101,7 @@ export function CommitsTab({ d }: { d: ProjectDetail }) {
           ))}
           {list.length === 0 && <Empty title="No commit matches" />}
         </ul>
-        {d.commits.length >= 400 && <p className="muted small pad">Showing the latest 400 commits.</p>}
+        {d.commits.length >= 400 && <p className="muted small-text pad">Showing the latest 400 commits.</p>}
       </div>
       <div className="split-view">
         {!selected && <Empty title="Select a commit" />}
@@ -177,10 +177,10 @@ export function ChangesTab({ d }: { d: ProjectDetail }) {
               className={`change ${open === c.path ? "selected" : ""}`}
               onClick={() => setOpen(c.path)}
             >
-              <span className={`fs fs-${KIND_LETTER[c.kind]}`} data-tip={c.kind}>
+              <span className={`fs fs-${KIND_LETTER[c.kind]}`} data-tooltip={c.kind}>
                 {KIND_LETTER[c.kind]}
               </span>
-              <span className="file-path" data-tip={c.origPath ? `from ${c.origPath}` : undefined}>
+              <span className="file-path" data-tooltip={c.origPath ? `from ${c.origPath}` : undefined}>
                 {c.path}
               </span>
               {c.staged !== "." && c.kind !== "untracked" && <span className="staged">staged</span>}

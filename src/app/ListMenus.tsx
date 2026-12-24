@@ -92,7 +92,7 @@ export function menuKey(e: KeyboardEvent<HTMLElement>) {
 
 /** After "Set alias..." or "New tag...", that field keeps focus instead of the row the menu returns it to. */
 function focusEditor(e: Event) {
-  const editor = document.querySelector<HTMLInputElement>(".title-input, .row .tag-input");
+  const editor = document.querySelector<HTMLInputElement>(".title-input, .project-row .tag-input");
   if (!editor) return;
   e.preventDefault();
   editor.focus();
@@ -105,7 +105,12 @@ export function RowMenu({ p, children }: { p: ProjectSummary; children: ReactNod
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="menu" collisionPadding={8} loop onCloseAutoFocus={focusEditor}>
+        <ContextMenu.Content
+          className="popover menu actions-menu"
+          collisionPadding={8}
+          loop
+          onCloseAutoFocus={focusEditor}
+        >
           <RowMenuItems p={p} />
         </ContextMenu.Content>
       </ContextMenu.Portal>
@@ -204,7 +209,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
           <ChevronRight size={14} className="menu-sub-arrow" aria-hidden />
         </ContextMenu.SubTrigger>
         <ContextMenu.Portal>
-          <ContextMenu.SubContent className="menu" collisionPadding={8} loop>
+          <ContextMenu.SubContent className="popover menu actions-menu" collisionPadding={8} loop>
             {known.map((t) => (
               <ContextMenu.CheckboxItem
                 key={t}
@@ -238,7 +243,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
             <ChevronRight size={14} className="menu-sub-arrow" aria-hidden />
           </ContextMenu.SubTrigger>
           <ContextMenu.Portal>
-            <ContextMenu.SubContent className="menu" collisionPadding={8} loop>
+            <ContextMenu.SubContent className="popover menu actions-menu" collisionPadding={8} loop>
               {tags.map((t) => (
                 <Item
                   key={t}
@@ -321,15 +326,20 @@ export function ColumnsMenu({ fitted }: { fitted: ColumnKey[] }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="select menu-trigger"
+        className="btn ghost icon small"
         aria-label="Columns"
-        data-tip="Show, hide or reset columns"
+        data-tooltip="Show, hide or reset columns"
       >
-        <Columns3 size={14} aria-hidden />
-        <ChevronDown size={12} aria-hidden className="chev" />
+        <Columns3 aria-hidden />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className="menu" align="end" sideOffset={4} collisionPadding={8} loop>
+        <DropdownMenu.Content
+          className="popover menu actions-menu"
+          align="end"
+          sideOffset={4}
+          collisionPadding={8}
+          loop
+        >
           <ColumnChecks layout={layout} fitted={fitted} onChange={setColumns} M={DropdownMenu} />
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
@@ -355,7 +365,7 @@ export function HeaderMenu({
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="menu" collisionPadding={8} loop>
+        <ContextMenu.Content className="popover menu actions-menu" collisionPadding={8} loop>
           {column && (
             <>
               <ContextMenu.Label className="menu-title">{COLUMNS[column].label}</ContextMenu.Label>
@@ -402,15 +412,20 @@ export function TagFilter({ counts }: { counts: [string, number][] }) {
     setFilters({ untagged: false, tags: on ? [...filters.tags, t] : filters.tags.filter((x) => x !== t) });
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        className={`select menu-trigger ${set ? "set" : ""}`}
-        aria-label={`Tags: ${label}`}
-      >
-        <span className="menu-trigger-label">{label}</span>
-        <ChevronDown size={12} aria-hidden className="chev" />
-      </DropdownMenu.Trigger>
+      <span className={`combobox select filter ${set ? "set" : ""}`}>
+        <DropdownMenu.Trigger className="input" aria-label={`Tags: ${label}`}>
+          <span className="combobox-value">{label}</span>
+        </DropdownMenu.Trigger>
+        <ChevronDown className="combobox-icon" aria-hidden />
+      </span>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className="menu" align="start" sideOffset={4} collisionPadding={8} loop>
+        <DropdownMenu.Content
+          className="popover menu actions-menu"
+          align="start"
+          sideOffset={4}
+          collisionPadding={8}
+          loop
+        >
           <DropdownMenu.Label className="menu-title">Projects with all of</DropdownMenu.Label>
           {counts.map(([t, n]) => (
             <DropdownMenu.CheckboxItem

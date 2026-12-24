@@ -2,18 +2,25 @@ import {
   Activity,
   FolderKanban,
   LayoutGrid,
+  Palette,
   RefreshCw,
   Search,
   Settings,
   SquareTerminal,
   X,
+  type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
 import { relative } from "../core/format";
-import { SettingsDialog } from "./SettingsDialog";
 import { isRunning, useSessions } from "./sessions";
-import { useStore } from "./store";
+import { useStore, type View } from "./store";
 import { WindowControls } from "./WindowControls";
+
+const VIEWS: { key: View; label: string; Icon: LucideIcon }[] = [
+  { key: "apps", label: "Apps", Icon: LayoutGrid },
+  { key: "projects", label: "Projects", Icon: FolderKanban },
+  { key: "activity", label: "Activity", Icon: Activity },
+  { key: "appearance", label: "Appearance", Icon: Palette },
+];
 
 export function TopBar() {
   const view = useStore((s) => s.view);
@@ -27,7 +34,6 @@ export function TopBar() {
   const sessions = useSessions((s) => s.sessions);
   const terminal = useSessions((s) => s.open);
   const running = sessions.filter(isRunning).length;
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <header className="topbar glass" data-tauri-drag-region>
@@ -42,42 +48,26 @@ export function TopBar() {
         <h1 data-tauri-drag-region>Atlas</h1>
       </div>
 
-      <div className="segmented" role="tablist" aria-label="View">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "apps"}
-          className={view === "apps" ? "on" : ""}
-          onClick={() => setView("apps")}
-        >
-          <LayoutGrid size={15} aria-hidden /> Apps
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "projects"}
-          className={view === "projects" ? "on" : ""}
-          onClick={() => setView("projects")}
-        >
-          <FolderKanban size={15} aria-hidden /> Projects
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "activity"}
-          className={view === "activity" ? "on" : ""}
-          onClick={() => setView("activity")}
-        >
-          <Activity size={15} aria-hidden /> Activity
-        </button>
-      </div>
+      <nav className="views glide" aria-label="View">
+        {VIEWS.map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            type="button"
+            aria-current={view === key ? "page" : undefined}
+            onClick={() => setView(key)}
+          >
+            <Icon size={15} aria-hidden /> {label}
+          </button>
+        ))}
+      </nav>
 
       {view === "projects" && (
-        <label className="search">
+        <div className="search">
           <Search size={15} aria-hidden />
           <input
             id="search"
             type="search"
+            className="input"
             placeholder="Search projects"
             aria-label="Search projects"
             value={query}
@@ -87,9 +77,9 @@ export function TopBar() {
           {query ? (
             <button
               type="button"
-              className="icon-btn small"
+              className="btn ghost icon small"
               aria-label="Clear search"
-              data-tip="Clear search"
+              data-tooltip="Clear search"
               onClick={() => setFilters({ query: "" })}
             >
               <X size={14} />
@@ -97,7 +87,7 @@ export function TopBar() {
           ) : (
             <kbd aria-hidden>/</kbd>
           )}
-        </label>
+        </div>
       )}
 
       <div className="topbar-end" data-tauri-drag-region>
@@ -105,7 +95,9 @@ export function TopBar() {
           <span
             data-tauri-drag-region
             className={`scan-info ${error ? "bad" : ""}`}
-            data-tip={error ? error : `Read ${summary.projects.length} projects in ${summary.elapsedMs} ms`}
+            data-tooltip={
+              error ? error : `Read ${summary.projects.length} projects in ${summary.elapsedMs} ms`
+            }
           >
             {error ? "Reload failed" : `Read ${relative(summary.scannedAt)} in ${summary.elapsedMs} ms`}
           </span>
@@ -113,14 +105,14 @@ export function TopBar() {
         {sessions.length > 0 && (
           <button
             type="button"
-            className="btn quiet"
+            className="btn ghost"
             aria-pressed={terminal}
-            data-tip={terminal ? "Hide terminal" : "Show terminal"}
+            data-tooltip={terminal ? "Hide terminal" : "Show terminal"}
             onClick={() => useSessions.getState().setOpen(!terminal)}
           >
             <SquareTerminal size={15} aria-hidden /> Terminal
             {running > 0 && (
-              <span className="run-count" aria-label={`${running} running`}>
+              <span className="badge good" aria-label={`${running} running`}>
                 {running}
               </span>
             )}
@@ -131,23 +123,23 @@ export function TopBar() {
           className="btn"
           onClick={() => void load()}
           disabled={loading}
-          data-tip="Reload all projects (F5)"
+          data-tooltip="Reload all projects (F5)"
         >
           <RefreshCw size={15} className={loading ? "spin" : ""} aria-hidden />
           {loading ? "Reading" : "Reload"}
         </button>
         <button
           type="button"
-          className="icon-btn"
+          className="btn ghost icon"
           aria-label="Settings"
-          data-tip="Settings"
-          onClick={() => setSettingsOpen(true)}
+          data-tooltip="Settings"
+          aria-current={view === "settings" ? "page" : undefined}
+          onClick={() => setView("settings")}
         >
           <Settings size={17} />
         </button>
         <WindowControls />
       </div>
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </header>
   );
 }

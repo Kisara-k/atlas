@@ -1,12 +1,16 @@
 import { useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { inApp } from "../core/api";
+import { Toasts } from "../theme-kit/ui/Toasts";
+import { Tooltips } from "../theme-kit/ui/Tooltips";
 import { Activity } from "./Activity";
+import { AppearancePage } from "./AppearancePage";
 import { Apps } from "./Apps";
 import { CloseGuard } from "./CloseGuard";
 import { ProjectDetailPane } from "./ProjectDetail";
 import { ProjectList } from "./ProjectList";
 import { useSessions } from "./sessions";
+import { SettingsPage } from "./SettingsPage";
 import { useStore } from "./store";
 import { TerminalPanel } from "./TerminalPanel";
 import { TopBar } from "./TopBar";
@@ -18,8 +22,8 @@ export default function App() {
   const view = useStore((s) => s.view);
   const summary = useStore((s) => s.summary);
   const error = useStore((s) => s.error);
-  const toast = useStore((s) => s.toast);
   const terminal = useSessions((s) => s.open);
+  const needsSummary = view !== "appearance" && view !== "settings";
 
   useEffect(() => {
     void useStore.getState().init();
@@ -68,24 +72,22 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (!toast) return;
-    const t = window.setTimeout(() => useStore.setState({ toast: null }), toast.bad ? 6000 : 2400);
-    return () => window.clearTimeout(t);
-  }, [toast]);
-
   return (
     <div className="workspace">
       <TopBar />
-      {error && !summary && (
+      {view === "appearance" && <AppearancePage />}
+      {view === "settings" && <SettingsPage />}
+      {needsSummary && error && !summary && (
         <div className="glass fill center">
           <Empty title="The workspace could not be read">
             <p>{error}</p>
-            <p>Set the workspace folder in Settings (gear icon, top right).</p>
+            <button type="button" className="btn" onClick={() => useStore.getState().setView("settings")}>
+              Open Settings
+            </button>
           </Empty>
         </div>
       )}
-      {!error && !summary && (
+      {needsSummary && !error && !summary && (
         <div className="glass fill center">
           <Spinner label="Reading the workspace" />
         </div>
@@ -100,11 +102,8 @@ export default function App() {
       {summary && view === "activity" && <Activity />}
       {terminal && <TerminalPanel />}
       <CloseGuard />
-      {toast && (
-        <div key={toast.id} className={`toast ${toast.bad ? "bad" : ""}`} role="status">
-          {toast.text}
-        </div>
-      )}
+      <Toasts />
+      <Tooltips />
     </div>
   );
 }

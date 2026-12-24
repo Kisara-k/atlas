@@ -1,28 +1,60 @@
 import { Check, Copy, LoaderCircle } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { api } from "../core/api";
-import type { Flag } from "../core/types";
+import type { AppLook, Flag } from "../core/types";
+import { toneAt } from "../design/tones";
 import { useStore } from "./store";
+
+/** The icons and names of these projects, by project id. */
+export function useLooks(ids: string[]): Record<string, AppLook> {
+  const [looks, setLooks] = useState<Record<string, AppLook>>({});
+  const list = ids.join("\n");
+  useEffect(() => {
+    let live = true;
+    const wanted = list.split("\n").filter(Boolean);
+    api
+      .appLooks(wanted)
+      .then((found) => live && setLooks(Object.fromEntries(wanted.map((id, i) => [id, found[i]]))))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [list]);
+  return looks;
+}
+
+/** An app's icon, or its first letter; `--app-size` around it sets the size. */
+export function AppIcon({ look, name }: { look?: AppLook; name: string }) {
+  if (look?.icon) return <img className="app-icon" src={look.icon} alt="" draggable={false} />;
+  return (
+    <span className="app-icon app-letter" style={{ color: toneAt(name.length) }} aria-hidden>
+      {name.charAt(0)}
+    </span>
+  );
+}
 
 export function Chip({ children, tone, tip }: { children: ReactNode; tone?: string; tip?: string }) {
   return (
-    <span className={`chip ${tone ?? ""}`} data-tip={tip}>
+    <span className={`badge ${tone ?? ""}`} data-tooltip={tip}>
       {children}
     </span>
   );
 }
 
 export function FlagChip({ flag }: { flag: Flag }) {
-  return <span className={`chip flag ${flag.level}`}>{flag.label}</span>;
+  return <span className={`badge ${flag.level === "bad" ? "danger" : flag.level}`}>{flag.label}</span>;
 }
 
 /** Conventional Commit type as a small colored label. */
 export function TypeChip({ kind, breaking }: { kind: string | null; breaking?: boolean }) {
   if (!kind) return null;
   return (
-    <span className={`type-chip t-${kind}`} data-tip={breaking ? "Breaking change" : undefined}>
+    <span
+      className={`badge mini type-label t-${kind}`}
+      data-tooltip={breaking ? "Breaking change" : undefined}
+    >
       {kind}
       {breaking ? "!" : ""}
     </span>
@@ -34,7 +66,7 @@ export function Sparkline({ values, label }: { values: number[]; label: string }
   const max = Math.max(1, ...values);
   const total = values.reduce((a, b) => a + b, 0);
   return (
-    <span className="spark" role="img" aria-label={`${total} commits in 12 weeks`} data-tip={label}>
+    <span className="spark" role="img" aria-label={`${total} commits in 12 weeks`} data-tooltip={label}>
       {values.map((v, i) => (
         <span
           key={i}
@@ -78,9 +110,9 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
   return (
     <button
       type="button"
-      className="icon-btn small"
+      className="btn ghost icon small"
       aria-label={label ?? `Copy ${text}`}
-      data-tip={done ? "Copied" : "Copy"}
+      data-tooltip={done ? "Copied" : "Copy"}
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setDone(true);
@@ -136,7 +168,7 @@ export function Markdown({
                   if (web) void act("", () => api.openUrl(h));
                   else if (doc) onDoc?.(resolveLink(from, h));
                 }}
-                data-tip={web ? h : doc ? `Open ${resolveLink(from, h)}` : undefined}
+                data-tooltip={web ? h : doc ? `Open ${resolveLink(from, h)}` : undefined}
               >
                 {children}
               </a>
