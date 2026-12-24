@@ -30,6 +30,8 @@ interface Store {
   open: boolean;
   start: (projectId: string, name: string, steps: string[]) => Promise<void>;
   stop: (key: string) => void;
+  /** Stops the program as Stop does, then runs it again. */
+  restart: (key: string) => void;
   /** The shell's mark in the output: `C` when a typed command starts, `D;code` when one has ended. */
   mark: (key: string, data: string) => void;
   /** Removes a tab and ends its shell. */
@@ -48,6 +50,8 @@ interface Term {
   prompted: boolean;
   /** Output kept until an address is found, for one that arrives in two pieces. */
   tail: string;
+  /** Restart was asked for: start again once the program has ended. */
+  again: boolean;
 }
 let runs = 0;
 const terms = new Map<string, Term>();
@@ -88,7 +92,7 @@ function createTerm(key: string): Term {
   const element = document.createElement("div");
   element.className = "term-host";
   term.open(element);
-  const made: Term = { term, fit, element, run: null, prompted: false, tail: "" };
+  const made: Term = { term, fit, element, run: null, prompted: false, tail: "", again: false };
   term.onData((data) => {
     if (made.run) void api.sessionWrite(made.run, data).catch(() => {});
   });
@@ -147,6 +151,13 @@ export const useSessions = create<Store>((set, get) => {
   const patch = (key: string, change: Partial<Session>) =>
     set((s) => ({ sessions: s.sessions.map((x) => (x.key === key ? { ...x, ...change } : x)) }));
 
+  const ended = (key: string, exit: number | null) => {
+    patch(key, { state: "ended", exit, url: null });
+    const s = get().sessions.find((x) => x.key === key);
+    // Later, as this can run while the terminal is still reading the output that said so.
+    if (s && terms.get(key)?.again) window.setTimeout(() => void get().start(s.projectId, s.name, s.steps));
+  };
+
   return {
     sessions: [],
     active: null,
@@ -163,7 +174,7 @@ export const useSessions = create<Store>((set, get) => {
       const { term } = t;
       if (t.run) void api.sessionClose(t.run).catch(() => {});
       const run = `${key} ${++runs}`;
-      Object.assign(t, { run, prompted: false, tail: "" });
+      Object.assign(t, { run, prompted: false, tail: "", again: false });
       term.reset();
       term.options.disableStdin = false;
       const fresh: Session = {
@@ -201,7 +212,7 @@ export const useSessions = create<Store>((set, get) => {
             t.run = null;
             const stopped = get().sessions.find((s) => s.key === key)?.state === "stopping";
             endInput(term);
-            patch(key, { state: "ended", exit: stopped ? null : message.exit, url: null });
+            ended(key, stopped ? null : message.exit);
           }
         });
       } catch (e) {
@@ -217,6 +228,11 @@ export const useSessions = create<Store>((set, get) => {
       const run = terms.get(key)?.run;
       if (run) api.sessionStop(run).catch((e) => useStore.getState().notify(errorText(e), true));
     },
+    restart: (key) => {
+      const t = terms.get(key);
+      if (t) t.again = true;
+      get().stop(key);
+    },
     mark: (key, data) => {
       const t = terms.get(key);
       const s = get().sessions.find((x) => x.key === key);
@@ -229,11 +245,7 @@ export const useSessions = create<Store>((set, get) => {
         t.prompted = true;
         // An empty line at the prompt ends nothing.
         if (!isRunning(s)) return;
-        patch(key, {
-          state: "ended",
-          exit: s.state === "stopping" || !code ? null : Number(code),
-          url: null,
-        });
+        ended(key, s.state === "stopping" || !code ? null : Number(code));
       }
     },
     remove: (key) => {

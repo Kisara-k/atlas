@@ -1,5 +1,5 @@
 import "@xterm/xterm/css/xterm.css";
-import { ChevronDown, ExternalLink, Play, Square, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Play, RotateCw, Square, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { api } from "../core/api";
 import { stepsText } from "../core/filter";
@@ -19,7 +19,7 @@ function stateText(s: Session): string {
 export function TerminalPanel() {
   const sessions = useSessions((s) => s.sessions);
   const activeKey = useSessions((s) => s.active);
-  const { start, stop, remove, show, setOpen } = useSessions.getState();
+  const { start, stop, restart, remove, show, setOpen } = useSessions.getState();
   const act = useStore((s) => s.act);
   const host = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(() => Math.round(window.innerHeight * 0.36));
@@ -114,14 +114,24 @@ export function TerminalPanel() {
             </button>
           )}
           {isRunning(active) ? (
-            <button
-              type="button"
-              className="btn small"
-              disabled={active.state === "stopping"}
-              onClick={() => stop(active.key)}
-            >
-              <Square size={12} aria-hidden /> Stop
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn small"
+                disabled={active.state === "stopping"}
+                onClick={() => restart(active.key)}
+              >
+                <RotateCw size={13} aria-hidden /> Restart
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                disabled={active.state === "stopping"}
+                onClick={() => stop(active.key)}
+              >
+                <Square size={12} aria-hidden /> Stop
+              </button>
+            </>
           ) : (
             <button
               type="button"
