@@ -521,7 +521,7 @@ const appStates = new Map<string, AppStatus["state"]>();
 export function sampleStatuses(targets: AppTarget[]): AppStatus[] {
   return targets.map((t) => {
     const id = [...appStates.keys()].find((k) => t.exe.includes(k));
-    return { state: id ? appStates.get(id)! : "off", quits: true, quitNote: null };
+    return { state: id ? appStates.get(id)! : "off", tray: true, quits: true, quitNote: null };
   });
 }
 

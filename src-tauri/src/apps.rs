@@ -29,6 +29,8 @@ pub enum State {
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     pub state: State,
+    /// It has a notification area icon, so closing its window leaves it there.
+    pub tray: bool,
     /// Whether Atlas can end it. Without this, an app that stays after its window closes can only
     /// be ended from its own tray icon.
     pub quits: bool,
@@ -96,13 +98,14 @@ pub fn statuses(targets: &[Target]) -> Vec<Status> {
     let windows = win::windows();
     let names: Vec<String> = targets.iter().map(|t| file_name(&t.exe)).collect();
     let running = win::processes(&names);
+    let tray = win::tray_programs();
     targets
         .iter()
         .map(|t| {
             let state = state_of(t, &windows, &running);
             // Closing the window is enough for an app that has one and is not listed.
             let quits = !quit_steps(&t.exe).is_empty() || state == State::Open;
-            Status { state, quits, quit_note: quit_note(&t.exe) }
+            Status { state, tray: tray.iter().any(|p| same(p, &t.exe)), quits, quit_note: quit_note(&t.exe) }
         })
         .collect()
 }
@@ -189,10 +192,15 @@ fn page_title(html: &str) -> Option<String> {
 mod win {
     use super::AppWindow;
     use std::path::PathBuf;
+    use std::ptr::{null, null_mut};
     use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, LPARAM};
     use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{
         CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
+    };
+    use windows_sys::Win32::System::Registry::{
+        HKEY, HKEY_CURRENT_USER, KEY_READ, RRF_RT_REG_SZ, RegCloseKey, RegEnumKeyExW, RegGetValueW,
+        RegOpenKeyExW,
     };
     use windows_sys::Win32::System::Threading::{
         OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
@@ -243,6 +251,42 @@ mod win {
                 more = Process32NextW(snapshot, &mut entry);
             }
             CloseHandle(snapshot);
+        }
+        out
+    }
+
+    /// Programs that have shown a notification area icon, as Windows 11 lists them for its taskbar
+    /// settings. This needs nothing from the apps and no list of them here.
+    pub fn tray_programs() -> Vec<PathBuf> {
+        let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let (root, value) = (wide("Control Panel\\NotifyIconSettings"), wide("ExecutablePath"));
+        let mut out = Vec::new();
+        // SAFETY: the key is checked and closed here; every buffer outlives its call and its length
+        // is passed with it.
+        unsafe {
+            let mut key: HKEY = null_mut();
+            if RegOpenKeyExW(HKEY_CURRENT_USER, root.as_ptr(), 0, KEY_READ, &mut key) != 0 {
+                return out;
+            }
+            for index in 0.. {
+                let (mut name, mut len) = ([0u16; 256], 256u32);
+                let (none, no_len) = (null_mut(), null_mut());
+                if RegEnumKeyExW(key, index, name.as_mut_ptr(), &mut len, null(), none, no_len, null_mut())
+                    != 0
+                {
+                    break;
+                }
+                let mut path = [0u16; 1024];
+                let mut bytes = size_of_val(&path) as u32;
+                let buffer = path.as_mut_ptr().cast();
+                let kind = RRF_RT_REG_SZ;
+                if RegGetValueW(key, name.as_ptr(), value.as_ptr(), kind, null_mut(), buffer, &mut bytes) == 0
+                {
+                    let end = path.iter().position(|&c| c == 0).unwrap_or(path.len());
+                    out.push(PathBuf::from(String::from_utf16_lossy(&path[..end])));
+                }
+            }
+            RegCloseKey(key);
         }
         out
     }

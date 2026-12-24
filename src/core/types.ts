@@ -248,6 +248,8 @@ export interface AppTarget {
 
 export interface AppStatus {
   state: "off" | "background" | "open";
+  /** Closing its window leaves it in the notification area. */
+  tray: boolean;
   quits: boolean;
   quitNote: string | null;
 }

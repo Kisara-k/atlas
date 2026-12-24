@@ -48,7 +48,7 @@ function useLooks(ids: string[]): Record<string, AppLook> {
   return looks;
 }
 
-/** Every app of the workspace as an icon: click to open or show it, with what is running marked. */
+/** Every app of the workspace as an icon: click to open it, show it or send it to the tray, with what is running marked. */
 export function Apps() {
   const projects = useStore((s) => s.summary!.projects);
   const aliases = useStore((s) => s.settings.aliases);
@@ -270,10 +270,14 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
   const open = terminal ? running : status?.state === "open";
   const failed = terminal && session?.state === "ended" && !!session.exit;
   const quits = terminal ? running : running && !!status?.quits;
+  // A click puts such an app away, as its own close button does.
+  const toTray = open && !terminal && !!status?.tray;
   const busy = wait
     ? wait.action === "show"
       ? "Opening"
-      : "Closing"
+      : wait.action === "close" && status?.tray
+        ? "To tray"
+        : "Closing"
     : session?.state === "stopping"
       ? "Stopping"
       : "";
@@ -294,7 +298,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
 
   const main = () => {
     if (!terminal) {
-      onAsk("show");
+      onAsk(toTray ? "close" : "show");
     } else if (session && running) {
       show(session.key);
       if (session.url) void act("", () => api.openUrl(session.url!));
@@ -312,11 +316,13 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
           ? `Open ${session.url}`
           : "Show its terminal"
         : e.steps!.join("\n")
-      : open
-        ? "Bring to the front"
-        : running
-          ? "Open its window"
-          : "Open";
+      : toTray
+        ? "Send to tray"
+        : open
+          ? "Bring to the front"
+          : running
+            ? "Open its window"
+            : "Open";
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>
@@ -392,12 +398,12 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
             </>
           ) : (
             <>
-              <Item icon={<ArrowUpRight size={14} />} disabled={e.missing} onSelect={main}>
+              <Item icon={<ArrowUpRight size={14} />} disabled={e.missing} onSelect={() => onAsk("show")}>
                 {open ? "Bring to the front" : "Open"}
               </Item>
               {open && (
                 <Item icon={<AppWindow size={14} />} onSelect={() => onAsk("close")}>
-                  Close window
+                  {toTray ? "Send to tray" : "Close window"}
                 </Item>
               )}
             </>
