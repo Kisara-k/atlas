@@ -35,15 +35,9 @@ import {
 } from "../core/columns";
 import { runSteps, stepsText } from "../core/filter";
 import type { ProjectSummary } from "../core/types";
-import { useDisplayName, useStore } from "./store";
+import { useDisplayName, useKnownTags, useStore } from "./store";
 
 const NO_TAGS: string[] = [];
-
-/** Every personal tag in use, sorted. */
-export function useKnownTags(): string[] {
-  const tags = useStore((s) => s.settings.tags);
-  return [...new Set(Object.values(tags).flat())].sort((a, b) => a.localeCompare(b));
-}
 
 async function copy(text: string, what: string) {
   const { notify } = useStore.getState();

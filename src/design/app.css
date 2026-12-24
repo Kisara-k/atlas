@@ -779,13 +779,19 @@ kbd {
 .head-cell.drop-after::after {
   right: -6px;
 }
-.row-tags {
+/* Tags: 18 px in the list, 24 px (.large) in the detail panel. */
+.tag-list {
+  --tag-h: 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   min-width: 0;
-  anchor-scope: --tag-input;
+  anchor-scope: --tag-draft;
+}
+.tag-list.large {
+  --tag-h: 24px;
+  margin-left: auto;
 }
 .tag-pill {
   position: relative;
@@ -795,9 +801,13 @@ kbd {
   border-radius: 6px;
   overflow: hidden;
   font-size: 11px;
-  line-height: 18px;
+  line-height: var(--tag-h, 18px);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent-choice) 12%, transparent);
+}
+.large .tag-pill {
+  border-radius: 7px;
+  font-size: 12px;
 }
 .tag-text {
   min-width: 0;
@@ -806,13 +816,16 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.large .tag-text {
+  padding: 0 8px;
+}
 /* The cross covers the tag's end, so that hovering moves nothing. */
 .tag-pill button {
   position: absolute;
   inset: 0 0 0 auto;
   display: grid;
   place-items: center;
-  width: 18px;
+  width: var(--tag-h);
   padding: 0;
   border: 0;
   color: inherit;
@@ -829,27 +842,49 @@ kbd {
 .tag-pill button:focus-visible {
   outline-offset: -2px;
 }
+/* A tag being typed: the same pill, lit up, with the caret after its #. */
+.tag-pill.draft {
+  anchor-name: --tag-draft;
+  padding: 0 6px;
+  cursor: text;
+  background: color-mix(in srgb, var(--accent-choice) 26%, transparent);
+}
+.large .tag-pill.draft {
+  padding: 0 8px;
+}
+.tag-input {
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 100%;
+  height: var(--tag-h);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  line-height: inherit;
+  caret-color: var(--text);
+}
+.tag-input::placeholder {
+  color: var(--accent);
+  opacity: 0.5;
+}
 .tag-add {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: var(--tag-h);
+  height: var(--tag-h);
   padding: 0;
   border: 0;
   border-radius: 6px;
   background: var(--control);
   color: var(--muted);
 }
+.large .tag-add {
+  border-radius: 7px;
+}
 .tag-add:hover {
   background: var(--pressed);
   color: var(--text);
-}
-.row .tag-input {
-  height: 20px;
-  max-width: 100%;
-  padding: 0 6px;
-  border-radius: 6px;
-  font-size: 11px;
 }
 
 /* Menus (Radix context and dropdown menus) */
@@ -1065,55 +1100,6 @@ kbd {
   flex-wrap: wrap;
   gap: 6px;
 }
-.tags {
-  anchor-scope: --tag-input;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-left: auto;
-}
-.tag-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 24px;
-  padding: 0 4px 0 8px;
-  border-radius: 7px;
-  font-size: 12px;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent-choice) 12%, transparent);
-}
-.tag-chip button {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: inherit;
-  padding: 0;
-}
-.tag-chip button:hover {
-  background: var(--hover);
-}
-.tag-input {
-  anchor-name: --tag-input;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 7px;
-  border: 1px dashed var(--line);
-  background: transparent;
-  font-size: 12px;
-  color: var(--text);
-  outline: 0;
-}
-.tag-input:focus {
-  border-style: solid;
-  border-color: var(--accent);
-  background: var(--well);
-}
 /* In the top layer, below the field and kept inside the window. */
 .tag-suggestions {
   position: fixed;
@@ -1121,12 +1107,16 @@ kbd {
   margin: 4px 0;
   min-width: 140px;
   max-height: 260px;
-  position-anchor: --tag-input;
+  position-anchor: --tag-draft;
   position-area: bottom span-right;
   position-try-fallbacks:
     flip-inline,
     flip-block,
     flip-block flip-inline;
+}
+.tag-suggestions .create {
+  margin-right: 6px;
+  color: var(--muted);
 }
 /* The tab row scrolls sideways when narrow, with no scrollbar; a fade marks the clipped edge. */
 .tabs {

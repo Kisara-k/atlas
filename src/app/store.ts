@@ -290,3 +290,9 @@ export const useStore = create<Store>((set, get) => {
     },
   };
 });
+
+/** Every personal tag in use, sorted. */
+export function useKnownTags(): string[] {
+  const tags = useStore((s) => s.settings.tags);
+  return [...new Set(Object.values(tags).flat())].sort((a, b) => a.localeCompare(b));
+}

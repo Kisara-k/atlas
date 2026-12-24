@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, GitBranch, Pin, Plus, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowDown, ArrowUp, GitBranch, Pin } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { COLUMNS, fitColumns, gridTemplate, moveColumnTo, type ColumnKey } from "../core/columns";
 import {
   arrange,
@@ -14,13 +14,11 @@ import {
 import { plural, relative, stamp } from "../core/format";
 import type { ProjectSummary } from "../core/types";
 import { CategoriesMenu } from "./CategoriesMenu";
-import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter, useKnownTags } from "./ListMenus";
+import { ColumnsMenu, HeaderMenu, menuKey, RowMenu, TagFilter } from "./ListMenus";
 import { countOptions, Select } from "./Select";
 import { useDisplayName, useStore } from "./store";
-import { TagInput } from "./TagInput";
+import { Tags } from "./Tags";
 import { Empty, Sparkline } from "./ui";
-
-const NO_TAGS: string[] = [];
 
 function GitState({ p }: { p: ProjectSummary }) {
   const g = p.git;
@@ -80,67 +78,23 @@ function PlanCell({ p }: { p: ProjectSummary }) {
   );
 }
 
-/** A row's tags: hovering one shows its cross, and the plus opens a field in place. */
-function RowTags({ id, tags }: { id: string; tags: string[] }) {
-  const setTags = useStore((s) => s.setTags);
+function RowTags({ id }: { id: string }) {
   const editTags = useStore((s) => s.editTags);
   const adding = useStore((s) => s.tagEdit === id);
-  const known = useKnownTags().filter((t) => !tags.includes(t));
-  const plus = useRef<HTMLButtonElement>(null);
-  const refocus = useRef(false);
-  useLayoutEffect(() => {
-    if (!adding && refocus.current) plus.current?.focus();
-    refocus.current = false;
-  }, [adding]);
   return (
-    // Editing tags does not select the project.
-    <span className="row-tags" onClick={(e) => e.stopPropagation()}>
-      {tags.map((t) => (
-        <span key={t} className="tag-pill">
-          <span className="tag-text">#{t}</span>
-          <button
-            type="button"
-            aria-label={`Remove tag ${t}`}
-            data-tip={`Remove #${t}`}
-            onClick={() => {
-              setTags(
-                id,
-                tags.filter((x) => x !== t),
-              );
-              plus.current?.focus();
-            }}
-          >
-            <X size={11} aria-hidden />
-          </button>
-        </span>
-      ))}
-      {adding && (
-        <TagInput
-          known={known}
-          onAdd={(t) => setTags(id, [...tags, t])}
-          onClose={(back) => {
-            refocus.current = back;
-            // Another row may have opened its own field meanwhile.
-            if (useStore.getState().tagEdit === id) editTags(null);
-          }}
-        />
-      )}
-      <button
-        ref={plus}
-        type="button"
-        className="tag-add"
-        hidden={adding}
-        aria-label="Add a tag"
-        data-tip="Add a tag"
-        onClick={() => editTags(id)}
-      >
-        <Plus size={12} aria-hidden />
-      </button>
-    </span>
+    <Tags
+      id={id}
+      adding={adding}
+      onAdding={(on) => {
+        // When closing, another row may have opened its own field meanwhile.
+        if (on) editTags(id);
+        else if (useStore.getState().tagEdit === id) editTags(null);
+      }}
+    />
   );
 }
 
-function Cell({ k, p, tags }: { k: ColumnKey; p: ProjectSummary; tags: string[] }) {
+function Cell({ k, p }: { k: ColumnKey; p: ProjectSummary }) {
   switch (k) {
     case "git":
       return (
@@ -151,7 +105,7 @@ function Cell({ k, p, tags }: { k: ColumnKey; p: ProjectSummary; tags: string[] 
     case "tags":
       return (
         <span className="cell c-tags">
-          <RowTags id={p.id} tags={tags} />
+          <RowTags id={p.id} />
         </span>
       );
     case "spark":
@@ -182,14 +136,12 @@ function Row({
   p,
   selected,
   pinned,
-  tags,
   columns,
   template,
 }: {
   p: ProjectSummary;
   selected: boolean;
   pinned: boolean;
-  tags: string[];
   columns: ColumnKey[];
   template: string;
 }) {
@@ -236,12 +188,12 @@ function Row({
                   {s}
                 </span>
               ))}
-              {inlineTags && <RowTags id={p.id} tags={tags} />}
+              {inlineTags && <RowTags id={p.id} />}
               <span className="desc">{p.description}</span>
             </span>
           </span>
           {columns.map((k) => (
-            <Cell key={k} k={k} p={p} tags={tags} />
+            <Cell key={k} k={k} p={p} />
           ))}
         </div>
       </RowMenu>
@@ -469,7 +421,6 @@ export function ProjectList() {
               p={p}
               selected={p.id === selected}
               pinned={settings.pins.includes(p.id)}
-              tags={settings.tags[p.id] ?? NO_TAGS}
               columns={columns}
               template={template}
             />

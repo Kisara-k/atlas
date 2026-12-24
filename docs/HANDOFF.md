@@ -35,7 +35,8 @@ need a person at the real window.
 
 ## Done since last handoff
 - Tags are added (plus) and removed (hover cross) in the list row itself; New tag... in the row menu
-  opens that field instead of the detail panel. [verified] in the browser on sample data;
+  opens that field instead of the detail panel. A new tag is typed inside a tag pill, the same in the
+  detail panel (`src/app/Tags.tsx`). [verified] in the browser on sample data;
   [unverified] in the release window.
 - Category visibility (R21, AC15) from the category bar's eye menu, Experiments hidden by default; every
   native select and the tag datalist replaced by the app's own menu. [verified] `pnpm verify` and in

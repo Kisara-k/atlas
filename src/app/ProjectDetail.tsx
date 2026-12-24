@@ -8,7 +8,6 @@ import {
   Play,
   RefreshCw,
   SquareTerminal,
-  X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../core/api";
@@ -17,40 +16,13 @@ import type { ProjectDetail, ProjectSummary } from "../core/types";
 import { ChangesTab, CommitsTab } from "./GitTabs";
 import { Overview } from "./Overview";
 import { useDisplayName, useStore, type Tab } from "./store";
-import { TagInput } from "./TagInput";
 import { DocsTab, HandoffTab, HistoryTab, PlanTab } from "./Tabs";
+import { Tags } from "./Tags";
 import { Empty, Spinner } from "./ui";
 
-const NO_TAGS: string[] = [];
-
-function TagEditor({ id }: { id: string }) {
-  const tags = useStore((s) => s.settings.tags[id] ?? NO_TAGS);
-  const setTags = useStore((s) => s.setTags);
-  const allTags = useStore((s) => s.settings.tags);
-  const known = [...new Set(Object.values(allTags).flat())].filter((t) => !tags.includes(t)).sort();
-  return (
-    <div className="tags" aria-label="Personal tags">
-      {tags.map((t) => (
-        <span key={t} className="tag-chip">
-          #{t}
-          <button
-            type="button"
-            aria-label={`Remove tag ${t}`}
-            data-tip="Remove tag"
-            onClick={() =>
-              setTags(
-                id,
-                tags.filter((x) => x !== t),
-              )
-            }
-          >
-            <X size={11} />
-          </button>
-        </span>
-      ))}
-      <TagInput known={known} onAdd={(t) => setTags(id, [...tags, t])} />
-    </div>
-  );
+function DetailTags({ id }: { id: string }) {
+  const [adding, setAdding] = useState(false);
+  return <Tags id={id} adding={adding} onAdding={setAdding} large />;
 }
 
 /** The project's displayed name; editing it sets an alias, and clearing it restores the folder name. */
@@ -194,7 +166,7 @@ function Header({ p }: { p: ProjectSummary }) {
               <ExternalLink size={15} aria-hidden /> Remote
             </button>
           )}
-          <TagEditor id={p.id} />
+          <DetailTags key={p.id} id={p.id} />
         </div>
       )}
     </div>

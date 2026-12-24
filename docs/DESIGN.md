@@ -41,9 +41,14 @@ pane on the right.
 ## Components
 - Rows and list items: transparent, `--hover` on hover, `--accent-fill` with `--selected-line` when
   selected.
-- Row tags: 18 px pills that wrap, then an always visible plus that turns into the tag field in place.
-  The cross appears over the end of the hovered or focused tag, so nothing shifts. The name is the
-  row's button; clicks elsewhere on the row select it, except on the tags.
+- Tags (`src/app/Tags.tsx`, the list and the detail panel): 18 px pills in the list, 24 px in the
+  detail panel, wrapping, then an always visible plus. The cross appears over the end of the hovered
+  or focused tag, so nothing shifts. The plus turns into a tag being typed: the same pill in a
+  stronger tint with the caret after its #, growing with the text; never a box or a dark well.
+  Enter or a comma adds it and starts the next, leaving keeps the text, Escape drops it, Backspace
+  when empty removes the last tag. Suggestions show tags as pills, and an unknown name as "Create".
+  Pattern grounded in Ant Design's dynamic tags and Mantine's TagsInput.
+- List rows: the name is the row's button; clicks elsewhere on the row select it, except on the tags.
 - Chips: 22 px, 7 px radius, tinted by meaning. Status chips are lowercase.
 - Commands: a role label in a 92 px column, then each command as code with copy and, when it can run
   as written, run. The run label is accent-coloured.
@@ -55,8 +60,8 @@ pane on the right.
   an uppercase 11 px title; `--hover` on the highlighted item; separators in `--line`. Checkbox items
   show a check in the icon slot and stay open when toggled.
 - Dropdowns: never a native `select` or `datalist`. Single choice uses `Select` (`src/app/Select.tsx`):
-  the menu with a check on the current item and counts as right hints. The tag field suggests known
-  tags in the same menu surface. Triggers show keyboard focus as a thin neutral ring, not the accent.
+  the menu with a check on the current item and counts as right hints. Triggers show keyboard
+  focus as a thin neutral ring, not the accent.
 - Row menu order: title, Open details; Run, Launch build; Open folder, VS Code, terminal, remote;
   Pin, Tags submenu (toggle known tags, New tag... opens the row's tag field), Filter by tag;
   Copy path. Items a project cannot do are left out, not disabled.
