@@ -88,6 +88,12 @@ function createTerm(key: string): Term {
   return made;
 }
 
+/** Nothing reads input once a program has ended, so the cursor goes too. */
+function endInput(term: Terminal) {
+  term.options.disableStdin = true;
+  term.write("\x1b[?25l");
+}
+
 export const useSessions = create<Store>((set, get) => {
   const patch = (key: string, change: Partial<Session>) =>
     set((s) => ({ sessions: s.sessions.map((x) => (x.key === key ? { ...x, ...change } : x)) }));
@@ -106,6 +112,7 @@ export const useSessions = create<Store>((set, get) => {
       }
       const { term } = terms.get(key) ?? createTerm(key);
       term.reset();
+      term.options.disableStdin = false;
       const fresh: Session = { key, projectId, name, steps, state: "running", exit: null, url: null };
       set((s) => ({
         sessions: known ? s.sessions.map((x) => (x.key === key ? fresh : x)) : [...s.sessions, fresh],
@@ -126,11 +133,13 @@ export const useSessions = create<Store>((set, get) => {
             }
           } else {
             const stopped = get().sessions.find((s) => s.key === key)?.state === "stopping";
+            endInput(term);
             patch(key, { state: "ended", exit: stopped ? null : message.exit, url: null });
           }
         });
       } catch (e) {
         term.write(errorText(e));
+        endInput(term);
         patch(key, { state: "ended", exit: 1 });
       }
     },

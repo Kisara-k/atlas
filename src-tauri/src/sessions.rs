@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
@@ -14,10 +15,15 @@ use tauri::ipc::{Channel, InvokeResponseBody};
 /// How long a program may take to end after Ctrl+C before it is ended.
 const STOP_WAIT: Duration = Duration::from_secs(5);
 
+/// What a batch file (`pnpm`, `npm`) asks after Ctrl+C. Until it is answered, it has not ended.
+const BATCH_QUESTION: &[u8] = b"Terminate batch job (Y/N)?";
+
 struct Session {
     master: Box<dyn MasterPty + Send>,
     writer: Box<dyn Write + Send>,
     job: Arc<job::Job>,
+    /// Stop was asked for, so a batch file's question is answered with yes.
+    stopping: Arc<AtomicBool>,
 }
 
 #[derive(Default, Clone)]
@@ -46,22 +52,35 @@ impl Sessions {
         let mut cmd = CommandBuilder::new("powershell.exe");
         cmd.args(["-NoLogo", "-EncodedCommand", &crate::actions::encode_ps(script)]);
         cmd.cwd(dir);
+        job::allow_ctrl_c();
         let mut child = pty.slave.spawn_command(cmd).map_err(|e| text(&e))?;
         drop(pty.slave);
         let job = Arc::new(job::Job::holding(child.process_id()));
         let mut reader = pty.master.try_clone_reader().map_err(|e| text(&e))?;
         let writer = pty.master.take_writer().map_err(|e| text(&e))?;
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(id.into(), Session { master: pty.master, writer, job: job.clone() });
+        let stopping = Arc::new(AtomicBool::new(false));
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).insert(
+            id.into(),
+            Session { master: pty.master, writer, job: job.clone(), stopping: stopping.clone() },
+        );
 
         let output = out.clone();
+        let (answering, own_id) = (self.clone(), id.to_string());
         let reading = std::thread::spawn(move || {
             let mut buffer = [0u8; 16 * 1024];
+            // Output since Stop, as the question may arrive in pieces.
+            let mut tail: Vec<u8> = Vec::new();
             while let Ok(n) = reader.read(&mut buffer) {
                 if n == 0 || output.send(InvokeResponseBody::Raw(buffer[..n].to_vec())).is_err() {
                     break;
+                }
+                if stopping.load(Ordering::Relaxed) {
+                    tail.extend_from_slice(&buffer[..n]);
+                    if let Some(at) = tail.windows(BATCH_QUESTION.len()).position(|w| w == BATCH_QUESTION) {
+                        // A batch file that was started by another asks again.
+                        tail.drain(..at + BATCH_QUESTION.len());
+                        let _ = answering.write(&own_id, "Y\r");
+                    }
                 }
             }
         });
@@ -89,9 +108,13 @@ impl Sessions {
         self.with(id, |s| s.master.resize(size(cols, rows)));
     }
 
-    /// Ctrl+C first, so a server can close its files; whatever is left after [`STOP_WAIT`] is ended.
+    /// Ctrl+C first, so a server can close its files and the console ends as it would by hand; whatever is left after [`STOP_WAIT`] is ended.
     pub fn stop(&self, id: &str) -> Result<(), String> {
-        let Some(job) = self.with(id, |s| s.job.clone()) else { return Ok(()) };
+        let asked = self.with(id, |s| {
+            s.stopping.store(true, Ordering::Relaxed);
+            s.job.clone()
+        });
+        let Some(job) = asked else { return Ok(()) };
         self.write(id, "\x03")?;
         std::thread::spawn(move || {
             std::thread::sleep(STOP_WAIT);
@@ -121,6 +144,12 @@ mod job {
     // SAFETY: a job handle may be used from any thread.
     unsafe impl Send for Job {}
     unsafe impl Sync for Job {}
+
+    /// Programs inherit whether Ctrl+C is ignored from Atlas, and Atlas from what started it.
+    pub fn allow_ctrl_c() {
+        // SAFETY: no handler is passed; this only clears the inherited setting.
+        unsafe { windows_sys::Win32::System::Console::SetConsoleCtrlHandler(None, 0) };
+    }
 
     impl Job {
         pub fn holding(pid: Option<u32>) -> Self {
@@ -215,5 +244,23 @@ mod tests {
             }
         });
         assert!(stopped && started.elapsed() < Duration::from_secs(30));
+    }
+
+    #[test]
+    fn stop_lets_a_batch_file_end_by_itself() {
+        let file = std::env::temp_dir().join(format!("atlas-stop-{}.cmd", std::process::id()));
+        std::fs::write(&file, "@echo ready\r\n@ping.exe -n 60 127.0.0.1\r\n").unwrap();
+        let (sessions, rx) = run(&format!("& '{}'", file.display()));
+        let mut stopped = None;
+        let (text, _) = finish(&rx, |text| {
+            if stopped.is_none() && text.contains("Pinging") {
+                stopped = Some(Instant::now());
+                sessions.stop("t").unwrap();
+            }
+        });
+        let _ = std::fs::remove_file(&file);
+        assert!(stopped.unwrap().elapsed() < STOP_WAIT, "ended by force: {text}");
+        let (_, after) = text.rsplit_once("(Y/N)?").expect("the batch file asked");
+        assert!(after.contains('Y') && after.contains('\n'), "{after:?}");
     }
 }
