@@ -269,7 +269,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
   const terminal = e.kind === "terminal";
   const running = terminal ? !!session && isRunning(session) : (status?.state ?? "off") !== "off";
   const open = terminal ? running : status?.state === "open";
-  const failed = terminal && session?.state === "ended" && !!session.exit;
+  const failed = terminal && session?.state === "ended" && !!session.exit && !session.typed;
   const quits = terminal ? running : running && !!status?.quits;
   const toTray = open && !terminal && !!status?.tray;
   const busy = wait

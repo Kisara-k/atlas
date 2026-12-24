@@ -201,6 +201,12 @@ fn session_stop(sessions: State<'_, Sessions>, session: String) -> Result<(), St
     sessions.stop(&session)
 }
 
+/// Ends a session's shell and everything in it.
+#[tauri::command]
+fn session_close(sessions: State<'_, Sessions>, session: String) {
+    sessions.close(&session);
+}
+
 #[tauri::command]
 async fn app_statuses(targets: Vec<apps::Target>) -> Result<Vec<apps::Status>, String> {
     blocking(move || Ok(apps::statuses(&targets))).await
@@ -298,6 +304,12 @@ pub fn run() {
             let settings_path = dir.join("settings.json");
             let settings = settings::load(&settings_path);
             app.manage(AppState { settings_path, settings: Mutex::new(settings) });
+            // Made here because the configuration file cannot allow reading the clipboard, which
+            // pasting with a right click in the terminal needs.
+            let window = &app.config().app.windows[0];
+            tauri::WebviewWindowBuilder::from_config(app.handle(), window)?
+                .enable_clipboard_access()
+                .build()?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -318,6 +330,7 @@ pub fn run() {
             session_write,
             session_resize,
             session_stop,
+            session_close,
             app_statuses,
             app_looks,
             app_action,

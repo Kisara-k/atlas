@@ -75,6 +75,8 @@ export const api = {
     inApp ? invoke("session_resize", { session, size: [cols, rows] }) : delay(undefined),
   sessionStop: (session: string): Promise<void> =>
     inApp ? invoke("session_stop", { session }) : sample.sampleStop(session),
+  sessionClose: (session: string): Promise<void> =>
+    inApp ? invoke("session_close", { session }) : delay(sample.sampleClose(session)),
   appStatuses: (targets: AppTarget[]): Promise<AppStatus[]> =>
     inApp ? invoke("app_statuses", { targets }) : delay(sample.sampleStatuses(targets)),
   appLooks: (ids: string[]): Promise<AppLook[]> =>

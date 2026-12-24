@@ -1,6 +1,8 @@
 // Programs running in Atlas's terminal. Each session keeps its own xterm terminal for as long as its
 // tab exists, so output arrives while the panel is hidden and is still there when it is shown.
+// The program runs in a PowerShell that stays open, so its tab has a prompt once it has ended.
 import { FitAddon } from "@xterm/addon-fit";
+import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
 import { create } from "zustand";
 import { api, errorText } from "../core/api";
@@ -14,8 +16,10 @@ export interface Session {
   name: string;
   steps: string[];
   state: "running" | "stopping" | "ended";
-  /** The exit code, or null while it runs and when it was stopped from here. */
+  /** The exit code, or null while it runs and when it was interrupted. */
   exit: number | null;
+  /** The last command was typed at the prompt, so how it ended says nothing about the program. */
+  typed: boolean;
   /** A local address the program printed. */
   url: string | null;
 }
@@ -26,7 +30,9 @@ interface Store {
   open: boolean;
   start: (projectId: string, name: string, steps: string[]) => Promise<void>;
   stop: (key: string) => void;
-  /** Removes an ended session's tab. */
+  /** The shell's mark in the output: `C` when a typed command starts, `D;code` when one has ended. */
+  mark: (key: string, data: string) => void;
+  /** Removes a tab and ends its shell. */
   remove: (key: string) => void;
   show: (key: string) => void;
   setOpen: (open: boolean) => void;
@@ -36,9 +42,21 @@ interface Term {
   term: Terminal;
   fit: FitAddon;
   element: HTMLDivElement;
+  /** The open shell, or null once it has ended. */
+  run: string | null;
+  /** Whether the shell has shown its prompt. */
+  prompted: boolean;
+  /** Output kept until an address is found, for one that arrives in two pieces. */
+  tail: string;
 }
+let runs = 0;
 const terms = new Map<string, Term>();
 export const termOf = (key: string) => terms.get(key);
+
+/** As in other terminals, a plain click is left for selecting text. */
+function openLink(e: MouseEvent, url: string) {
+  if (e.ctrlKey) void useStore.getState().act("", () => api.openUrl(url));
+}
 
 function createTerm(key: string): Term {
   const css = getComputedStyle(document.documentElement);
@@ -49,6 +67,8 @@ function createTerm(key: string): Term {
     lineHeight: 1.2,
     scrollback: 5000,
     cursorBlink: false,
+    // Links that a program marks itself; plain addresses are found by the add-on below.
+    linkHandler: { activate: openLink },
     theme: {
       background: color("--term-bg"),
       foreground: color("--term-text"),
@@ -64,11 +84,42 @@ function createTerm(key: string): Term {
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
+  term.loadAddon(new WebLinksAddon(openLink));
   const element = document.createElement("div");
   element.className = "term-host";
   term.open(element);
-  term.onData((data) => void api.sessionWrite(key, data).catch(() => {}));
-  term.onResize(({ cols, rows }) => void api.sessionResize(key, cols, rows).catch(() => {}));
+  const made: Term = { term, fit, element, run: null, prompted: false, tail: "" };
+  term.onData((data) => {
+    if (made.run) void api.sessionWrite(made.run, data).catch(() => {});
+  });
+  term.onResize(({ cols, rows }) => {
+    if (made.run) void api.sessionResize(made.run, cols, rows).catch(() => {});
+  });
+  term.parser.registerOscHandler(133, (data) => {
+    useSessions.getState().mark(key, data);
+    return true;
+  });
+  const copy = () => {
+    void navigator.clipboard.writeText(term.getSelection());
+    term.clearSelection();
+  };
+  // As in PowerShell's own window: a right click copies the selection, or pastes without one.
+  // Capturing, since xterm would select the word under the pointer.
+  element.addEventListener(
+    "contextmenu",
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (term.hasSelection()) copy();
+      else
+        void navigator.clipboard.readText().then(
+          (text) => term.paste(text),
+          () => {},
+        );
+      term.focus();
+    },
+    true,
+  );
   // Ctrl+C copies when text is selected and interrupts otherwise; Ctrl+V pastes (the browser does it).
   term.attachCustomKeyEventHandler((e) => {
     if (!e.ctrlKey || e.altKey) return true;
@@ -76,19 +127,17 @@ function createTerm(key: string): Term {
     if (k === "v") return false;
     if (k === "c" && term.hasSelection()) {
       if (e.type === "keydown") {
-        void navigator.clipboard.writeText(term.getSelection());
-        term.clearSelection();
+        copy();
       }
       return false;
     }
     return true;
   });
-  const made = { term, fit, element };
   terms.set(key, made);
   return made;
 }
 
-/** Nothing reads input once a program has ended, so the cursor goes too. */
+/** Nothing reads input once the shell has ended, so the cursor goes too. */
 function endInput(term: Terminal) {
   term.options.disableStdin = true;
   term.write("\x1b[?25l");
@@ -110,34 +159,54 @@ export const useSessions = create<Store>((set, get) => {
         get().show(key);
         return;
       }
-      const { term } = terms.get(key) ?? createTerm(key);
+      const t = terms.get(key) ?? createTerm(key);
+      const { term } = t;
+      if (t.run) void api.sessionClose(t.run).catch(() => {});
+      const run = `${key} ${++runs}`;
+      Object.assign(t, { run, prompted: false, tail: "" });
       term.reset();
       term.options.disableStdin = false;
-      const fresh: Session = { key, projectId, name, steps, state: "running", exit: null, url: null };
+      const fresh: Session = {
+        key,
+        projectId,
+        name,
+        steps,
+        state: "running",
+        exit: null,
+        typed: false,
+        url: null,
+      };
       set((s) => ({
         sessions: known ? s.sessions.map((x) => (x.key === key ? fresh : x)) : [...s.sessions, fresh],
         active: key,
         open: true,
       }));
-      // Kept until an address is found, for one that arrives in two pieces.
-      let tail = "";
       const decoder = new TextDecoder();
       try {
-        await api.sessionStart(projectId, steps, key, [term.cols, term.rows], (message) => {
+        await api.sessionStart(projectId, steps, run, [term.cols, term.rows], (message) => {
+          // The last words of a shell that was replaced or whose tab was closed.
+          if (t.run !== run) return;
           if (message instanceof ArrayBuffer) {
             term.write(new Uint8Array(message));
-            if (!get().sessions.find((s) => s.key === key)?.url) {
-              tail = (tail + decoder.decode(message, { stream: true })).slice(-4000);
-              const url = localUrl(tail);
+            const s = get().sessions.find((x) => x.key === key);
+            if (s?.state === "running" && !s.url) {
+              t.tail = (t.tail + decoder.decode(message, { stream: true })).slice(-4000);
+              const url = localUrl(t.tail);
               if (url) patch(key, { url });
             }
+          } else if (t.prompted && message.exit === 0) {
+            // `exit` was typed.
+            get().remove(key);
           } else {
+            t.run = null;
             const stopped = get().sessions.find((s) => s.key === key)?.state === "stopping";
             endInput(term);
             patch(key, { state: "ended", exit: stopped ? null : message.exit, url: null });
           }
         });
       } catch (e) {
+        if (t.run !== run) return;
+        t.run = null;
         term.write(errorText(e));
         endInput(term);
         patch(key, { state: "ended", exit: 1 });
@@ -145,10 +214,33 @@ export const useSessions = create<Store>((set, get) => {
     },
     stop: (key) => {
       patch(key, { state: "stopping", url: null });
-      api.sessionStop(key).catch((e) => useStore.getState().notify(errorText(e), true));
+      const run = terms.get(key)?.run;
+      if (run) api.sessionStop(run).catch((e) => useStore.getState().notify(errorText(e), true));
+    },
+    mark: (key, data) => {
+      const t = terms.get(key);
+      const s = get().sessions.find((x) => x.key === key);
+      if (!t || !s) return;
+      const [what, code] = data.split(";");
+      if (what === "C") {
+        t.tail = "";
+        patch(key, { state: "running", exit: null, typed: true, url: null });
+      } else if (what === "D") {
+        t.prompted = true;
+        // An empty line at the prompt ends nothing.
+        if (!isRunning(s)) return;
+        patch(key, {
+          state: "ended",
+          exit: s.state === "stopping" || !code ? null : Number(code),
+          url: null,
+        });
+      }
     },
     remove: (key) => {
-      terms.get(key)?.term.dispose();
+      const t = terms.get(key);
+      if (t?.run) void api.sessionClose(t.run).catch(() => {});
+      if (t) t.run = null;
+      t?.term.dispose();
       terms.delete(key);
       set((s) => {
         const at = s.sessions.findIndex((x) => x.key === key);

@@ -543,5 +543,13 @@ export async function sampleSession(session: string, commands: string[], on: Lis
 }
 
 export async function sampleStop(session: string): Promise<void> {
-  window.setTimeout(() => sampleSessions.get(session)?.({ exit: 0 }), 500);
+  const text = "^C\r\n\x1b]133;D;\x07PS C:\\Sample> ";
+  window.setTimeout(
+    () => sampleSessions.get(session)?.(new TextEncoder().encode(text).buffer as ArrayBuffer),
+    500,
+  );
+}
+
+export function sampleClose(session: string): void {
+  sampleSessions.delete(session);
 }

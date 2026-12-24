@@ -53,7 +53,8 @@ pane on the right.
   than 84 px, and names wrap to as many lines as they need.
 - Terminal: a panel below whichever page is open, with a tab per program. Its height is dragged or set
   with the arrow keys; a small window keeps a row of the page above it. The top bar's Terminal button,
-  shown once something has run, hides and shows it and counts what is running.
+  shown once something has run, hides and shows it and counts what is running. Web addresses underline
+  under the pointer and open with Ctrl+click.
 
 ## Components
 - Rows and list items: transparent, `--hover` on hover, `--accent-fill` with `--selected-line` when

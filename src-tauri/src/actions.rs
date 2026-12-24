@@ -53,10 +53,38 @@ pub fn run_script(dir: &Path, commands: &[String], title: &str) -> String {
     )
 }
 
-/// The same steps for a terminal inside Atlas: the script ends with the last program's exit code, or
-/// 1 when a step failed.
+/// Marks in the output where a command typed at the prompt starts (`133;C`) and where any command
+/// has ended with its code (`133;D;code`, no code when it was interrupted), as terminals with shell
+/// integration do. The user's own prompt and line editor are kept.
+const SHELL_MARKS: &str = r#"
+$global:__atlas = @{ first = $true; code = $null; prompt = $function:prompt; read = $function:PSConsoleHostReadLine }
+$Error.Clear()
+function global:prompt {
+  $ok = $?; $last = $global:LASTEXITCODE; $a = $global:__atlas
+  $code = if (-not $a.first) { if ($ok) { 0 } elseif ($last) { $last } else { 1 } }
+    elseif ($null -ne $a.code) { $a.code } elseif ($Error.Count) { 1 }
+  if ($code -eq -1073741510) { $code = $null }
+  $a.first = $false
+  $text = & $a.prompt
+  $global:LASTEXITCODE = $last
+  "$([char]27)]133;D;$code$([char]7)$text"
+}
+if ($global:__atlas.read) {
+  function global:PSConsoleHostReadLine {
+    $line = & $global:__atlas.read
+    if ("$line".Trim()) { [Console]::Write("$([char]27)]133;C$([char]7)") }
+    $line
+  }
+}
+"#;
+
+/// The same steps for a terminal inside Atlas, whose PowerShell stays open afterwards. Its first
+/// prompt reports the last program's exit code, or 1 when a step failed.
 pub fn session_script(commands: &[String]) -> String {
-    format!("{}; exit $LASTEXITCODE", steps_script(commands, "; exit 1"))
+    format!(
+        "{SHELL_MARKS}{}; if ($null -eq $global:__atlas.code) {{ $global:__atlas.code = [int]$LASTEXITCODE }}",
+        steps_script(commands, "; $global:__atlas.code = 1")
+    )
 }
 
 /// `on_stop` is added after the message about a failed step.
@@ -156,6 +184,6 @@ mod tests {
         assert!(s.contains("'Stopped: a failed, so the next steps did not run.'"));
         assert!(!s.contains("exit"));
         let inside = session_script(&["a".into(), "b".into()]);
-        assert!(inside.contains("Red; exit 1 }") && inside.ends_with("; exit $LASTEXITCODE"));
+        assert!(inside.contains("Red; $global:__atlas.code = 1 }") && !inside.contains("exit "));
     }
 }

@@ -71,7 +71,7 @@ including the ones that run as a server in a terminal.
 | R20 | P2 | A project can be given an alias, set from its detail title or its row menu and stored in Atlas's settings. The alias is shown instead of the folder name in the list, detail, row menu and activity view, is searched along with the folder name and orders the Name sort; clearing it shows the folder name again. | S5 |
 | R21 | P1 | Categories can be hidden and shown from an eye menu at the right end of the category bar. A hidden category's projects, tab and counts are left out of the project list and the activity view. Experiments is hidden by default; the choice persists between runs. | S1 |
 | R22 | P1 | An Apps page shows every app of the visible categories (Apps, Games, Services, Standalone) as an icon with its name: one per main build, or the project's Run command when it has no build. A click opens the app or brings its window to the front. While an app that has a notification area icon is open, a button by its quit mark sends it there, as its own close button does. Each icon says whether the app is open, running in the background, or running in Atlas's terminal, whoever started it, and a running app can be quit from its icon without force. A build that does not exist is shown as not built. Apps can be hidden from the page and shown again. Two sliders on the page set the icon size and the padding, kept between runs; names wrap when space is tight. | S6 |
-| R23 | P1 | Commands run in a terminal inside Atlas that takes input, keeps several programs in tabs, stays available on every page, and shows for each whether it is running or how it ended. A program can be stopped (Ctrl+C, with a batch file's question answered so it ends by itself; ended with everything it started after 5 s) and run again, and a local web address it prints can be opened. Programs end with Atlas, which asks first while any run. | S3, S6 |
+| R23 | P1 | Commands run in a terminal inside Atlas that takes input, keeps several programs in tabs, stays available on every page, and shows for each whether it is running or how it ended. Each tab is a normal PowerShell in the project's folder: it stays open at its prompt when the program has ended, and a command typed there counts as running too. Ctrl+click opens a web address in the output, and a right click copies the selection or pastes. A program can be stopped (Ctrl+C, with a batch file's question answered so it ends by itself; ended with everything it started after 5 s) and run again in a fresh shell, and a local web address it prints has its own button. Shells and programs end with their tab and with Atlas, which asks first while any program runs. | S3, S6 |
 
 ## Non-functional requirements
 | Id | Requirement | Measure |
@@ -145,8 +145,9 @@ Tick `[x]` only after the check has been run.
   window (with its own title when the folder holds two apps), in the background when only its process
   runs, else off; entries come from the main build or the Run command. Check:
   `cargo test --lib apps`, `pnpm test`.
-- [x] AC17 (R23): In a real pseudo console, output and the exit code arrive, and Stop ends a program
-  that keeps running. Check: `cargo test --lib sessions`.
+- [x] AC17 (R23): In a real pseudo console, output and the exit code arrive, the prompt stays and takes
+  commands whose start and exit code arrive too, and Stop ends a program that keeps running, even one
+  that ignores Ctrl+C, and leaves the prompt. Check: `cargo test --lib sessions`.
 - [x] AC18 (R22, R23): In the release build, Engram, Envoy, Endroll and Franziska open, show their state
   and quit from their icons; Spotify Memoir runs in the terminal, its page answers, and Stop leaves no
   process. Check: by hand or driven through the web view.
