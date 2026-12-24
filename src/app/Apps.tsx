@@ -207,6 +207,47 @@ function GridSlider({ of, label, icon }: { of: keyof AppGrid; label: string; ico
   );
 }
 
+interface TipProps {
+  e: AppEntry;
+  /** What a click does. */
+  does: string;
+  /** Show the commands a click runs instead. */
+  commands: boolean;
+  /** What quitting it also stops. */
+  note?: string | null;
+}
+
+/** An app's hover box: what a click runs, what the app is, then the action and its age. */
+function AppTip({ e, does, commands, note }: TipProps) {
+  return (
+    <>
+      {commands && (
+        <div className="tip-code">
+          {e.steps!.map((step, i) => {
+            const [program, ...args] = step.split(" ");
+            return (
+              <div key={i}>
+                <b>{program}</b> {args.join(" ")}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {e.about && <p className="tip-about">{e.about}</p>}
+      {note && <p className="tip-note">{note}</p>}
+      <div className="tip-foot">
+        <span className={e.missing ? "tip-warn" : "tip-action"}>{commands ? "Run" : does}</span>
+        {e.changed && (
+          <span className={e.stale ? "tip-warn" : "tip-age"}>
+            {e.kind === "terminal" ? "Changed" : "Built"} {relative(e.changed)}
+            {e.stale && ", outdated"}
+          </span>
+        )}
+      </div>
+    </>
+  );
+}
+
 interface TileProps {
   e: AppEntry;
   look?: AppLook;
@@ -264,7 +305,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
   const quit = () => (terminal ? stop(e.key) : onAsk("quit"));
   const verb = terminal ? "Stop" : "Quit";
   const does = e.missing
-    ? "Build it from its project page first."
+    ? "Build it from its project page first"
     : terminal
       ? running
         ? session?.url
@@ -276,18 +317,6 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
         : running
           ? "Open its window"
           : "Open";
-  const age = e.changed ? `${terminal ? "Last changed" : "Built"} ${relative(e.changed)}` : "";
-  const tip = [
-    does,
-    e.about,
-    running
-      ? status?.quitNote && `Quitting: ${status.quitNote.charAt(0).toLowerCase()}${status.quitNote.slice(1)}`
-      : "",
-    age && `${age}${e.stale ? ", older than the code" : ""}`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>
@@ -298,7 +327,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
           <button
             type="button"
             className="app-main"
-            data-tip={tip}
+            data-tip=""
             aria-label={`${e.name}${label ? `, ${label}` : ""}. ${does}`}
             aria-busy={!!busy}
             disabled={e.missing && !running}
@@ -322,6 +351,14 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
               {label}
             </span>
           </button>
+          <div className="tip-source" hidden>
+            <AppTip
+              e={e}
+              does={does}
+              commands={terminal && !running}
+              note={running ? status?.quitNote : null}
+            />
+          </div>
           {quits && !busy && (
             <button type="button" className="app-quit" aria-label={`${verb} ${e.name}`} onClick={quit}>
               {terminal ? <Square size={9} fill="currentColor" /> : <X size={12} />}

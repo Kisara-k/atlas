@@ -43,8 +43,10 @@ pane on the right.
   its app starts. Below the name one line says the state: a filled dot for open or running, a ring for
   in the background, plus the word. A running app's tile is lightly filled and has a quit cross (or a
   stop square for a terminal program) in its corner: a small muted mark without background
-  or hover box. The tile's hover box says what a click does (for a terminal program its commands, one per
-  line), then in muted lines what the app is, what quitting it stops, and the age of its build or code.
+  or hover box. The tile's hover box is laid out: for a terminal program its
+  commands, one per line, in a dark well with the program in the accent color; what the app is; what
+  quitting it stops; then a footer with the click's action in the accent color on the left and the age of
+  its build or code on the right, in the warning color when the build is older than the code.
   Two thin sliders (2 px line, 8 px dot) at the bottom
   right set the icon size (56 px by default) and the padding beside it (36 px); a tile is never narrower
   than 84 px, and names wrap to as many lines as they need.

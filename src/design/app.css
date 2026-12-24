@@ -235,7 +235,7 @@ ul {
   position: fixed;
   inset: auto;
   margin: 0;
-  max-width: 320px;
+  max-width: 280px;
   padding: 5px 9px;
   border: 1px solid #ffffff1f;
   border-radius: 9px;
@@ -252,9 +252,70 @@ ul {
   pointer-events: none;
   white-space: pre-line;
 }
-.tip > div + div {
-  margin-top: 3px;
-  color: #a9b4ae;
+/* Laid-out hover box: an app on the Apps page. */
+.tip.rich {
+  width: max-content;
+  max-width: 330px;
+  padding: 11px 12px 9px;
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-radius: 12px;
+  white-space: normal;
+  background: color-mix(in srgb, var(--shell) 94%, transparent);
+}
+.tip-code {
+  margin-bottom: 9px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font:
+    11.5px/1.65 "Cascadia Mono",
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  color: var(--text);
+  background: var(--well);
+}
+.tip-code > div {
+  padding-left: 2ch;
+  text-indent: -2ch;
+  overflow-wrap: anywhere;
+}
+.tip-code b {
+  font-weight: 600;
+  color: var(--accent);
+}
+.tip-about {
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.tip-note {
+  margin-top: 5px;
+  color: var(--muted);
+}
+.tip-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.tip-action {
+  min-width: 0;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.tip-age,
+.tip-foot .tip-warn:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.tip-age {
+  color: var(--muted);
+}
+.tip-warn {
+  color: var(--warn);
 }
 .tip:popover-open {
   animation: tip-in 120ms ease-out;
@@ -310,7 +371,7 @@ ul {
 }
 
 /* ---------------------------------------------------------------- Atlas */
-.workspace {
+:root {
   --ok: #8fe0b8;
   --warn: #f0c46c;
   --bad: #ff9fb2;
