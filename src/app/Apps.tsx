@@ -1,6 +1,6 @@
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import {
-  ArrowDownToLine,
+  ArrowDownRight,
   AppWindow,
   ArrowUpRight,
   ChevronRight,
@@ -367,16 +367,16 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
             <button
               type="button"
               className="app-quit app-tray"
-              aria-label={`Send ${e.name} to the tray`}
-              data-tip="Send to tray"
+              aria-label={`Minimize ${e.name} to tray`}
+              data-tip="Minimize to tray"
               onClick={() => onAsk("close")}
             >
-              <ArrowDownToLine size={12} />
+              <ArrowDownRight size={12} />
             </button>
           )}
           {quits && !busy && (
             <button type="button" className="app-quit" aria-label={`${verb} ${e.name}`} onClick={quit}>
-              {terminal ? <Square size={9} fill="currentColor" /> : <X size={12} />}
+              <X size={12} />
             </button>
           )}
         </li>
@@ -412,7 +412,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
               </Item>
               {open && (
                 <Item icon={<AppWindow size={14} />} onSelect={() => onAsk("close")}>
-                  {toTray ? "Send to tray" : "Close window"}
+                  {toTray ? "Minimize to tray" : "Close window"}
                 </Item>
               )}
             </>

@@ -41,10 +41,10 @@ pane on the right.
   empty parts (and the gap above it) move the window; a double click maximizes.
 - Apps: icons only, in tiles grouped by category and sorted by name, so an icon never moves when
   its app starts. Below the name one line says the state: a filled dot for open or running, a ring for
-  in the background, plus the word. A running app's tile is lightly filled and has a quit cross (or a
-  stop square for a terminal program) in its corner: a small muted mark without background
+  in the background, plus the word. A running app's tile is lightly filled and has a quit cross,
+  terminal programs too, in its corner: a small muted mark without background
   or hover box. An open app that can go to the tray has a
-  second mark for that below the cross. The tile's hover box is laid out: for a terminal program its
+  second mark for that, an arrow down to the right, below the cross. The tile's hover box is laid out: for a terminal program its
   commands, one per line, in a dark well with the program in the accent color; what the app is; what
   quitting it stops; then a footer with the click's action in the accent color on the left and the age of
   its build or code on the right, in the warning color when the build is older than the code.
