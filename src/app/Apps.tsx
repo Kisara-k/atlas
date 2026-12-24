@@ -1,5 +1,6 @@
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import {
+  ArrowDownToLine,
   AppWindow,
   ArrowUpRight,
   ChevronRight,
@@ -48,7 +49,7 @@ function useLooks(ids: string[]): Record<string, AppLook> {
   return looks;
 }
 
-/** Every app of the workspace as an icon: click to open it, show it or send it to the tray, with what is running marked. */
+/** Every app of the workspace as an icon: click to open or show it, with what is running marked. */
 export function Apps() {
   const projects = useStore((s) => s.summary!.projects);
   const aliases = useStore((s) => s.settings.aliases);
@@ -270,7 +271,6 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
   const open = terminal ? running : status?.state === "open";
   const failed = terminal && session?.state === "ended" && !!session.exit;
   const quits = terminal ? running : running && !!status?.quits;
-  // A click puts such an app away, as its own close button does.
   const toTray = open && !terminal && !!status?.tray;
   const busy = wait
     ? wait.action === "show"
@@ -298,7 +298,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
 
   const main = () => {
     if (!terminal) {
-      onAsk(toTray ? "close" : "show");
+      onAsk("show");
     } else if (session && running) {
       show(session.key);
       if (session.url) void act("", () => api.openUrl(session.url!));
@@ -316,13 +316,11 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
           ? `Open ${session.url}`
           : "Show its terminal"
         : e.steps!.join("\n")
-      : toTray
-        ? "Send to tray"
-        : open
-          ? "Bring to the front"
-          : running
-            ? "Open its window"
-            : "Open";
+      : open
+        ? "Bring to the front"
+        : running
+          ? "Open its window"
+          : "Open";
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>
@@ -365,6 +363,17 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
               note={running ? status?.quitNote : null}
             />
           </div>
+          {toTray && !busy && (
+            <button
+              type="button"
+              className="app-quit app-tray"
+              aria-label={`Send ${e.name} to the tray`}
+              data-tip="Send to tray"
+              onClick={() => onAsk("close")}
+            >
+              <ArrowDownToLine size={12} />
+            </button>
+          )}
           {quits && !busy && (
             <button type="button" className="app-quit" aria-label={`${verb} ${e.name}`} onClick={quit}>
               {terminal ? <Square size={9} fill="currentColor" /> : <X size={12} />}

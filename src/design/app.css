@@ -2575,6 +2575,10 @@ kbd {
   color: var(--muted);
   background: none;
 }
+/* Below the cross, since beside it there is only the app's icon. */
+.app-tray {
+  top: 23px;
+}
 /* Keeps the mark readable where it meets the icon at a small padding. */
 .app-quit svg {
   filter: drop-shadow(0 0 2px var(--shell));
