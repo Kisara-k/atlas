@@ -31,11 +31,8 @@
     --app-heat-3: color-mix(in srgb, var(--t-accent) 70%, transparent);
     --app-heat-4: var(--t-accent);
 
-    --app-diff-add: color-mix(in srgb, var(--t-success) 35%, var(--t-text));
-    --app-diff-del: color-mix(in srgb, var(--t-danger) 35%, var(--t-text));
-
-    --app-window-close: #b3372f; /* as Windows' own, in both modes */
-    --app-window-close-text: #fff;
+    --app-diff-add: color-mix(in srgb, var(--ui-success) 35%, var(--t-text));
+    --app-diff-del: color-mix(in srgb, var(--ui-danger) 35%, var(--t-text));
 
     /* Commit types without a status color of their own */
     --app-type-core: #c9b3ff;
@@ -51,14 +48,13 @@
     --app-tone-7: #d6c36a;
     --app-tone-8: #f29a76;
 
-    /* Terminal; read by sessions.ts, which needs plain hex colors */
+    /* Terminal, read by sessions.ts. Its red means an error, so it is --ui-danger. */
     --app-term-bg: var(--t-bg);
     --app-term-text: var(--t-text);
     --app-term-selection: var(--t-accent-subtle);
     --app-term-bright-black: #8d9791;
     --app-term-blue: #7fb2f5;
     --app-term-cyan: #6fd3cf;
-    --app-term-red: #ff8fa3;
     --app-term-magenta: #d3a4f0;
   }
 
@@ -76,7 +72,6 @@
     --app-term-bright-black: #5b6660;
     --app-term-blue: #0b57b0;
     --app-term-cyan: #00696b;
-    --app-term-red: #b3261e;
     --app-term-magenta: #8a2fb0;
   }
 }

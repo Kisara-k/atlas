@@ -133,7 +133,8 @@ function cssOf(a: App): string {
   const block = (mode: "light" | "dark") => {
     const roles = Object.entries(colors[`${mode} ${level}`]).map(([role, color]) => `--t-${role}: ${color};`);
     const blur = level.endsWith("glass") ? "blur(18px) saturate(1.2)" : "none";
-    return `:root { --t-mode: ${mode}; color-scheme: ${mode}; --t-blur: ${blur}; ${roles.join(" ")} }`;
+    const status = `--t-status-mix: ${s.contrast === "more" ? 50 : 0}%;`;
+    return `:root { --t-mode: ${mode}; color-scheme: ${mode}; --t-blur: ${blur}; ${status} ${roles.join(" ")} }`;
   };
   const motion = s.animations === "system" ? "" : `--t-motion: ${s.animations === "on" ? 1 : 0};`;
   return [

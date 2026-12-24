@@ -34,7 +34,7 @@ need a person at the real window.
   and Remote actions, reload on focus.
 
 ## Done since last handoff
-- theme-kit 4.0.0, Settings page and Appearance page (R24, R25, AC19-AC21; records
+- theme-kit 5.0.0, Settings page and Appearance page (R24, R25, AC19-AC21; records
   2026-12-24-appearance-page and 2026-12-24-one-store-per-app). [verified] in a debug window with trial folders:
   a change in Atlas reached the running YouTube Memoir page, and a change to its file showed in both, without a
   restart; the terminal's colors follow the mode; a wrong workspace folder is refused with the reason.

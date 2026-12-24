@@ -18,8 +18,8 @@ tabbed detail pane on the right.
 - `--app-tone-1` to `-8`: projects in the activity view and app letters, by position (`tones.ts`).
 - `--app-type-*`: commit types without a status color. The rest use theme-kit's: feat success, fix danger,
   docs info, test, build and ci warning.
-- `--app-term-*`: the terminal. It draws outside of CSS, so `sessions.ts` reads them again after every change
-  of the look, and keeps a program's own colors at 4.5:1 against the background.
+- `--app-term-*`: the terminal, except its red, which is `--ui-danger`. It draws outside of CSS, so `sessions.ts`
+  reads them again after every change of the look, and keeps a program's own colors at 4.5:1 against the background.
 - `--app-heat-*`, `--app-diff-*`: calendar levels and changed lines, mixed from the accent and status colors.
 
 ## Layout
@@ -78,8 +78,8 @@ tabbed detail pane on the right.
 - Small labels are theme-kit badges, tinted by meaning in one block of `app.css`. Status labels are lowercase.
 - Commands: a role label in a 92 px column, then each command as code with copy and, when it can run
   as written, run. The run label is accent-coloured.
-- Diffs: a well with monospace 12 px lines, added lines on a green tint, removed lines on a red tint,
-  hunk headers in info blue.
+- Diffs: a well with monospace 12 px lines, added lines on the success tint, removed lines on the danger tint,
+  hunk headers in the info color.
 - Hover boxes: theme-kit's tooltip (`data-tooltip`). Only the Apps page's laid-out box is Atlas's own
   (`design/tips.ts`, `data-tip`), since the kit's shows text only.
 - Menus: Radix context and dropdown menus on theme-kit's menu classes, for what the kit does not have:

@@ -8,6 +8,8 @@ import { create } from "zustand";
 import { api, errorText } from "../core/api";
 import { localUrl, sessionKey } from "../core/apps";
 import { displayName } from "../core/filter";
+import { readColor } from "../theme-kit/appearance";
+import { appearance } from "./appearance";
 import { useStore } from "./store";
 
 export interface Session {
@@ -64,8 +66,9 @@ function openLink(e: MouseEvent, url: string) {
 
 /** The terminal's colors from the page's tokens, since it draws outside of CSS. */
 function terminalColors() {
-  const css = getComputedStyle(document.documentElement);
-  const color = (name: string) => css.getPropertyValue(`--app-term-${name}`).trim();
+  const color = (name: string) => readColor(`--app-term-${name}`);
+  // Programs write errors in either red.
+  const danger = readColor("--ui-danger");
   return {
     background: color("bg"),
     foreground: color("text"),
@@ -74,19 +77,22 @@ function terminalColors() {
     brightBlack: color("bright-black"),
     blue: color("blue"),
     cyan: color("cyan"),
-    red: color("red"),
+    red: danger,
+    brightRed: danger,
     magenta: color("magenta"),
   };
 }
 
 /** Open terminals follow the look: a new stylesheet, or another mode under the same one. */
 export function followLook() {
-  const seen = new MutationObserver(() => {
+  let last = appearance.snapshot();
+  appearance.subscribe(() => {
+    const now = appearance.snapshot();
+    if (now.applied === last.applied && now.mode === last.mode) return;
+    last = now;
     const theme = terminalColors();
     for (const { term } of terms.values()) term.options.theme = theme;
   });
-  seen.observe(document.head, { childList: true });
-  seen.observe(document.documentElement, { attributeFilter: ["data-theme"], childList: true });
 }
 
 function createTerm(key: string): Term {

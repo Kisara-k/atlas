@@ -46,13 +46,13 @@
     font-size: var(--ui-text-sm);
   }
   .ok-text {
-    color: var(--t-success);
+    color: var(--ui-success);
   }
   .warn-text {
-    color: var(--t-warning);
+    color: var(--ui-warning);
   }
   .bad-text {
-    color: var(--t-danger);
+    color: var(--ui-danger);
   }
   .spin {
     animation: spin var(--app-duration-spin) linear infinite;
@@ -115,20 +115,20 @@
     white-space: nowrap;
   }
   .badge:is(.good, .t-feat, .k-shortcut, .k-release, .st-verified) {
-    color: var(--t-success);
-    background: var(--t-success-subtle);
+    color: var(--ui-success);
+    background: var(--ui-success-subtle);
   }
   .badge:is(.warn, .t-test, .t-build, .t-ci, .st-unverified, .kd-finding) {
-    color: var(--t-warning);
-    background: var(--t-warning-subtle);
+    color: var(--ui-warning);
+    background: var(--ui-warning-subtle);
   }
   .badge:is(.danger, .t-fix, .kd-incident) {
-    color: var(--t-danger);
-    background: var(--t-danger-subtle);
+    color: var(--ui-danger);
+    background: var(--ui-danger-subtle);
   }
   .badge:is(.info, .t-docs, .st-reported, .st-proposed, .kd-decision) {
-    color: var(--t-info);
-    background: var(--t-info-subtle);
+    color: var(--ui-info);
+    background: var(--ui-info-subtle);
   }
   .badge:is(.t-refactor, .t-perf) {
     color: var(--app-type-core);
@@ -224,7 +224,7 @@
     color: var(--t-text-3);
   }
   .tip-warn {
-    color: var(--t-warning);
+    color: var(--ui-warning);
   }
 
   /* The browser's own dialog element keeps the focus inside; the kit's class draws it. */
@@ -339,7 +339,7 @@
     white-space: nowrap;
   }
   .scan-info.bad {
-    color: var(--t-danger);
+    color: var(--ui-danger);
   }
   .window-controls {
     display: flex;
@@ -364,8 +364,8 @@
     background: var(--ui-button-bg-hover);
   }
   .window-controls .close:hover {
-    color: var(--app-window-close-text);
-    background: var(--app-window-close);
+    color: var(--ui-on-danger-fill);
+    background: var(--ui-danger-fill);
   }
   .window-controls .restore {
     transform: scaleX(-1);
@@ -500,10 +500,10 @@
     flex: none;
   }
   .dot.warn {
-    background: var(--t-warning);
+    background: var(--ui-warning);
   }
   .dot.bad {
-    background: var(--t-danger);
+    background: var(--ui-danger);
   }
   .line2 {
     font-size: var(--ui-text-sm);
@@ -540,7 +540,7 @@
     align-items: center;
     font-size: var(--ui-text-xs);
     font-variant-numeric: tabular-nums;
-    color: var(--t-info);
+    color: var(--ui-info);
   }
   .spark {
     display: flex;
@@ -995,8 +995,8 @@
   .error-box {
     padding: var(--ui-space-md) var(--ui-space-lg);
     border-radius: var(--app-group-radius);
-    color: var(--t-danger);
-    background: var(--t-danger-subtle);
+    color: var(--ui-danger);
+    background: var(--ui-danger-subtle);
   }
   .stats {
     display: grid;
@@ -1536,18 +1536,18 @@
     color: var(--t-text-2);
   }
   .fs-M {
-    color: var(--t-warning);
+    color: var(--ui-warning);
   }
   .fs-A {
-    color: var(--t-success);
+    color: var(--ui-success);
   }
   .fs-D,
   .fs-U {
-    color: var(--t-danger);
+    color: var(--ui-danger);
   }
   .fs-R,
   .fs-\? {
-    color: var(--t-info);
+    color: var(--ui-info);
   }
   .file-path {
     flex: 1;
@@ -1564,10 +1564,10 @@
     font: var(--ui-text-xs) var(--app-mono);
   }
   .add {
-    color: var(--t-success);
+    color: var(--ui-success);
   }
   .del {
-    color: var(--t-danger);
+    color: var(--ui-danger);
   }
   .change {
     display: flex;
@@ -1576,7 +1576,7 @@
   }
   .staged {
     font-size: var(--ui-text-2xs);
-    color: var(--t-success);
+    color: var(--ui-success);
   }
   .diff {
     border-radius: var(--app-group-radius);
@@ -1595,16 +1595,16 @@
     white-space: pre;
   }
   .d-add {
-    background: var(--t-success-subtle);
+    background: var(--ui-success-subtle);
     color: var(--app-diff-add);
   }
   .d-del {
-    background: var(--t-danger-subtle);
+    background: var(--ui-danger-subtle);
     color: var(--app-diff-del);
   }
   .d-hunk {
-    color: var(--t-info);
-    background: var(--t-info-subtle);
+    color: var(--ui-info);
+    background: var(--ui-info-subtle);
   }
   .d-meta {
     color: var(--t-text-2);
@@ -1615,7 +1615,7 @@
   }
   .diff-cut {
     padding: var(--ui-space-sm) var(--ui-space-lg);
-    color: var(--t-warning);
+    color: var(--ui-warning);
     font-size: var(--ui-text-sm);
   }
 
@@ -1872,7 +1872,7 @@
   }
   .theme-problem {
     font-size: var(--ui-text-sm);
-    color: var(--t-danger);
+    color: var(--ui-danger);
   }
   .theme-row .combobox {
     width: 150px;
@@ -2010,7 +2010,7 @@
     text-align: left;
   }
   .app-state.bad-text {
-    color: var(--t-danger);
+    color: var(--ui-danger);
   }
   /* Filled while running, a ring in the background, so the state does not rest on color. */
   .run-dot {
@@ -2021,17 +2021,17 @@
     background: var(--t-text-3);
   }
   .run-dot.running {
-    background: var(--t-success);
+    background: var(--ui-success);
   }
   .run-dot.background {
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--t-success);
+    box-shadow: inset 0 0 0 1.5px var(--ui-success);
   }
   .run-dot.stopping {
-    background: var(--t-warning);
+    background: var(--ui-warning);
   }
   .run-dot.failed {
-    background: var(--t-danger);
+    background: var(--ui-danger);
   }
   .app-quit {
     position: absolute;
