@@ -1,9 +1,10 @@
 import { FolderSearch, Play, Rocket } from "lucide-react";
 import { useState } from "react";
 import { api } from "../core/api";
-import { runnable, runSteps, stepsText } from "../core/filter";
+import { runnable, runSteps } from "../core/filter";
 import { bytes, plural, relative, stamp } from "../core/format";
 import type { Build, CommandGroup, ProjectDetail } from "../core/types";
+import { runInAtlas } from "./sessions";
 import { useStore } from "./store";
 import { CopyButton, FlagChip, Markdown, Progress, TypeChip } from "./ui";
 
@@ -18,7 +19,6 @@ function Stat({ label, value, sub, tip }: { label: string; value: string; sub?: 
 }
 
 function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; primary?: boolean }) {
-  const act = useStore((s) => s.act);
   const accent = primary && group.role === "run" ? "accent" : "";
   // A sequence ("build, then serve") gets one Run for all its steps; each step can still run alone.
   const steps = group.sequence ? runSteps(group) : [];
@@ -31,8 +31,8 @@ function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; p
             type="button"
             className={`btn small cmd-run-all ${accent ? "primary" : "quiet"}`}
             aria-label="Run all steps in a terminal"
-            data-tip="Run every step in order in a new terminal, stopping if one fails"
-            onClick={() => void act(`Started ${stepsText(steps)}`, () => api.runCommand(id, steps))}
+            data-tip="Run every step in order in the terminal below, stopping if one fails"
+            onClick={() => void runInAtlas(id, steps)}
           >
             <Play size={12} aria-hidden /> Run all
           </button>
@@ -50,8 +50,8 @@ function CommandRow({ id, group, primary }: { id: string; group: CommandGroup; p
                 type="button"
                 className={`icon-btn small ${steps.length > 0 ? "" : accent}`}
                 aria-label={`Run ${c} in a terminal`}
-                data-tip={steps.length > 0 ? "Run only this step in a new terminal" : "Run in a new terminal"}
-                onClick={() => void act(`Started ${c}`, () => api.runCommand(id, [c]))}
+                data-tip={steps.length > 0 ? "Run only this step" : "Run in the terminal below"}
+                onClick={() => void runInAtlas(id, [c], c)}
               >
                 <Play size={13} />
               </button>

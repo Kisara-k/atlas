@@ -35,6 +35,7 @@ import {
 } from "../core/columns";
 import { runSteps, stepsText } from "../core/filter";
 import type { ProjectSummary } from "../core/types";
+import { runInAtlas } from "./sessions";
 import { useDisplayName, useKnownTags, useStore } from "./store";
 
 const NO_TAGS: string[] = [];
@@ -49,7 +50,7 @@ async function copy(text: string, what: string) {
   }
 }
 
-function Item({
+export function Item({
   icon,
   children,
   hint,
@@ -140,11 +141,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
       </Item>
       {p.exists && (run || build) && <ContextMenu.Separator className="menu-sep" />}
       {p.exists && run && (
-        <Item
-          icon={<Play size={14} />}
-          hint={run}
-          onSelect={() => void act(`Started ${run}`, () => api.runCommand(p.id, steps))}
-        >
+        <Item icon={<Play size={14} />} hint={run} onSelect={() => void runInAtlas(p.id, steps)}>
           Run
         </Item>
       )}

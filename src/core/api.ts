@@ -1,9 +1,12 @@
 // The only module that talks to the Rust back end. Outside the desktop app (plain `pnpm dev` in a
 // browser) it answers from invented sample data so the interface can be developed and checked.
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import * as sample from "./sample";
 import type {
   ActivityCommit,
+  AppLook,
+  AppStatus,
+  AppTarget,
   CommitDiff,
   ProjectDetail,
   Settings,
@@ -53,6 +56,36 @@ export const api = {
     inApp ? invoke("run_command", { id, commands }) : delay(undefined),
   launchBuild: (id: string, path: string): Promise<void> =>
     inApp ? invoke("launch_build", { id, path }) : delay(undefined),
+  /** Runs the commands in Atlas's terminal. `on` gets the output, then the exit code. */
+  sessionStart: (
+    id: string,
+    commands: string[],
+    session: string,
+    size: [number, number],
+    on: (message: ArrayBuffer | { exit: number }) => void,
+  ): Promise<void> => {
+    if (!inApp) return sample.sampleSession(session, commands, on);
+    const out = new Channel<ArrayBuffer | { exit: number }>();
+    out.onmessage = on;
+    return invoke("session_start", { id, commands, session, size, out });
+  },
+  sessionWrite: (session: string, data: string): Promise<void> =>
+    inApp ? invoke("session_write", { session, data }) : delay(undefined),
+  sessionResize: (session: string, cols: number, rows: number): Promise<void> =>
+    inApp ? invoke("session_resize", { session, size: [cols, rows] }) : delay(undefined),
+  sessionStop: (session: string): Promise<void> =>
+    inApp ? invoke("session_stop", { session }) : sample.sampleStop(session),
+  appStatuses: (targets: AppTarget[]): Promise<AppStatus[]> =>
+    inApp ? invoke("app_statuses", { targets }) : delay(sample.sampleStatuses(targets)),
+  appLooks: (ids: string[]): Promise<AppLook[]> =>
+    inApp ? invoke("app_looks", { ids }) : delay(ids.map(() => ({ icon: null, title: null }))),
+  appAction: (
+    id: string,
+    path: string,
+    title: string | null,
+    action: "show" | "close" | "quit",
+  ): Promise<void> =>
+    inApp ? invoke("app_action", { id, path, title, action }) : delay(sample.sampleAction(id, action)),
   openRemote: (id: string): Promise<void> => (inApp ? invoke("open_remote", { id }) : delay(undefined)),
   openUrl: (url: string): Promise<void> =>
     inApp ? invoke("open_url", { url }) : delay(void window.open(url, "_blank", "noopener")),

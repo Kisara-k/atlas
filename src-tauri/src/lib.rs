@@ -2,12 +2,14 @@
 //! every command runs its work off the UI thread and returns data or an error string.
 
 mod actions;
+mod apps;
 mod builds;
 mod docs;
 mod git;
 mod markdown;
 mod model;
 mod scan;
+mod sessions;
 mod settings;
 mod stack;
 mod workspace;
@@ -15,9 +17,11 @@ mod workspace;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
+use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{Manager, State};
 
 use model::{ActivityCommit, CommitDiff, ProjectDetail, TextDiff, WorkspaceSummary};
+use sessions::Sessions;
 use settings::Settings;
 
 struct AppState {
@@ -139,19 +143,104 @@ fn open_file(state: State<'_, AppState>, id: String, path: String, reveal: bool)
     if reveal { actions::reveal(&file) } else { actions::open_path(&file) }
 }
 
-/// Runs commands listed in the project's `AGENTS.md` or package scripts, in order, in one new
-/// terminal: one command, or the steps of a sequence such as "build, then serve".
-#[tauri::command]
-fn run_command(state: State<'_, AppState>, id: String, commands: Vec<String>) -> Result<(), String> {
-    let dir = workspace::project_dir(&state.root()?, &id)?;
-    let Some(last) = commands.last() else { return Err("No command to run.".into()) };
+/// The project's folder, if every command is listed in its `AGENTS.md` or package scripts.
+fn allowed_dir(state: &AppState, id: &str, commands: &[String]) -> Result<PathBuf, String> {
+    let dir = workspace::project_dir(&state.root()?, id)?;
+    if commands.is_empty() {
+        return Err("No command to run.".into());
+    }
     let allowed = scan::allowed_commands(&dir);
     if let Some(c) = commands.iter().find(|c| !allowed.contains(c)) {
         return Err(format!("{c} is not listed in the project's AGENTS.md or package scripts."));
     }
+    Ok(dir)
+}
+
+/// Runs commands listed in the project's `AGENTS.md` or package scripts, in order, in one new
+/// terminal: one command, or the steps of a sequence such as "build, then serve".
+#[tauri::command]
+fn run_command(state: State<'_, AppState>, id: String, commands: Vec<String>) -> Result<(), String> {
+    let dir = allowed_dir(&state, &id, &commands)?;
     // The last step is the one that keeps running (the app), so it names the window.
-    let title = format!("{} | {}", dir.file_name().unwrap_or_default().to_string_lossy(), last);
+    let title = format!(
+        "{} | {}",
+        dir.file_name().unwrap_or_default().to_string_lossy(),
+        commands.last().map_or("", |c| c)
+    );
     actions::run_in_terminal(&dir, &commands, &title)
+}
+
+/// Runs commands as `run_command` does, but in Atlas's own terminal panel. `session` is the name the
+/// panel uses for it from then on.
+#[tauri::command]
+fn session_start(
+    state: State<'_, AppState>,
+    sessions: State<'_, Sessions>,
+    id: String,
+    commands: Vec<String>,
+    session: String,
+    size: (u16, u16),
+    out: Channel<InvokeResponseBody>,
+) -> Result<(), String> {
+    let dir = allowed_dir(&state, &id, &commands)?;
+    sessions.start(&session, &dir, &actions::session_script(&commands), size, out)
+}
+
+#[tauri::command]
+fn session_write(sessions: State<'_, Sessions>, session: String, data: String) -> Result<(), String> {
+    sessions.write(&session, &data)
+}
+
+#[tauri::command]
+fn session_resize(sessions: State<'_, Sessions>, session: String, size: (u16, u16)) {
+    sessions.resize(&session, size.0, size.1);
+}
+
+#[tauri::command]
+fn session_stop(sessions: State<'_, Sessions>, session: String) -> Result<(), String> {
+    sessions.stop(&session)
+}
+
+#[tauri::command]
+async fn app_statuses(targets: Vec<apps::Target>) -> Result<Vec<apps::Status>, String> {
+    blocking(move || Ok(apps::statuses(&targets))).await
+}
+
+/// The icons and names of these projects, in order.
+#[tauri::command]
+async fn app_looks(state: State<'_, AppState>, ids: Vec<String>) -> Result<Vec<apps::Look>, String> {
+    let root = state.root()?;
+    blocking(move || ids.iter().map(|id| Ok(apps::look(&workspace::project_dir(&root, id)?))).collect()).await
+}
+
+/// Shows, closes the window of, or quits one of the project's main builds. Showing one that has no
+/// window starts it, which also brings back an app that waits in the notification area.
+#[tauri::command]
+async fn app_action(
+    state: State<'_, AppState>,
+    id: String,
+    path: String,
+    title: Option<String>,
+    action: String,
+) -> Result<(), String> {
+    let root = state.root()?;
+    blocking(move || {
+        let dir = workspace::project_dir(&root, &id)?;
+        let build = builds::discover(&dir).into_iter().find(|b| b.path == path).ok_or("unknown build")?;
+        let exe = PathBuf::from(build.target.as_deref().unwrap_or(&build.path));
+        let target = apps::Target { exe, title };
+        match action.as_str() {
+            "show" if apps::focus(&target) => Ok(()),
+            "show" => start_build(&build),
+            "close" => {
+                apps::close_windows(&target);
+                Ok(())
+            }
+            "quit" => apps::quit(&target),
+            _ => Err(format!("unknown action {action}")),
+        }
+    })
+    .await
 }
 
 /// Starts one of the project's discovered builds.
@@ -159,6 +248,10 @@ fn run_command(state: State<'_, AppState>, id: String, commands: Vec<String>) ->
 fn launch_build(state: State<'_, AppState>, id: String, path: String) -> Result<(), String> {
     let dir = workspace::project_dir(&state.root()?, &id)?;
     let build = builds::discover(&dir).into_iter().find(|b| b.path == path).ok_or("unknown build")?;
+    start_build(&build)
+}
+
+fn start_build(build: &model::Build) -> Result<(), String> {
     if build.kind == "shortcut" && !build.exists {
         return Err("The shortcut's target does not exist; build the project first.".into());
     }
@@ -199,6 +292,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
+        .manage(Sessions::default())
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
             let settings_path = dir.join("settings.json");
@@ -220,6 +314,13 @@ pub fn run() {
             open_file,
             run_command,
             launch_build,
+            session_start,
+            session_write,
+            session_resize,
+            session_stop,
+            app_statuses,
+            app_looks,
+            app_action,
             open_remote,
             open_url,
         ])

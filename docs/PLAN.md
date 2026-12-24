@@ -15,6 +15,7 @@ go in [plans/](plans/README.md); finished ones move to `plans/archive/`. Complet
 |---|---|---|---|---|
 | M1 | Dashboard built end to end: scan, project views, activity, actions | R1-R16, N1-N4, AC1-AC10 | active | none (tasks below) |
 | M2 | Project list: row menu, tags column, configurable columns, tag filter | R17-R19, AC11-AC13 | active | none (tasks below) |
+| M3 | Apps page and built-in terminal | R22, R23, AC16-AC18 | done | none |
 
 Status: `planned`, `active`, `done`. Each milestone leaves the repository working and demonstrable.
 
@@ -37,8 +38,8 @@ Sequential (one list component, tightly coupled).
 
 ## Ideas not planned
 Owner's call before any of these is planned: a Fetch button per project (writes refs, so it breaks
-the read-only rule unless the owner accepts that), a file watcher instead of reload on focus, an
-embedded terminal, per-project notes kept in Atlas.
+the read-only rule unless the owner accepts that), a file watcher instead of reload on focus,
+per-project notes kept in Atlas.
 
 ## Parallel work and ownership
 Sequential, unless stated here: which tasks run in parallel, who executes each, owned and off-limits

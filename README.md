@@ -37,8 +37,11 @@ also set `AGENTIC_WORKSPACE`, or choose the folder in Settings (gear icon).
 - **Activity**: commits across all projects over the last year, as a calendar and a feed. Clicking a
   commit opens it in its project.
 - **Pins and tags** are stored only in Atlas's settings (`%APPDATA%\dev.local.atlas`).
-- **Run** opens a new terminal in the project folder and runs a command listed in its `AGENTS.md` or
-  package scripts. Commands with placeholders such as `<file>` can only be copied.
+- **Apps**: every app as an icon. Click to open it or bring it to the front; the cross quits it.
+  Right-click for more, such as closing only the window or hiding the icon. Projects without a build,
+  such as local web apps, run in the terminal inside Atlas, and Open page opens their address.
+- **Run** runs a command listed in the project's `AGENTS.md` or package scripts in that terminal.
+  Closing Atlas stops what runs there; it asks first. Commands with placeholders such as `<file>` can only be copied.
 
 ## Documentation
 

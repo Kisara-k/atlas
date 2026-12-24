@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-15
+updated: 2026-12-24
 branch: main
 history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli]
 plan: docs/PLAN.md
@@ -34,6 +34,12 @@ need a person at the real window.
   and Remote actions, reload on focus, the settings dialog.
 
 ## Done since last handoff
+- Apps page and terminal (R22, R23, AC16-AC18; record 2026-12-24-apps-page-and-terminal). [verified] in
+  the release window, driven through its web view: Engram, Envoy, Endroll and Franziska opened, went to
+  the background and quit from their icons; Spotify Memoir ran, answered on its address and stopped;
+  closing Atlas asked first and left no server; both sliders at small and large sizes. [unverified] typing,
+  copy and paste in the terminal with a real keyboard, and dragging its height. A server already running
+  outside Atlas is not recognised: starting it again shows the program's own message in the terminal.
 - Tags are added (plus) and removed (hover cross) in the list row itself; New tag... in the row menu
   opens that field instead of the detail panel. A new tag is typed inside a tag pill, the same in the
   detail panel (`src/app/Tags.tsx`). [verified] in the browser on sample data;

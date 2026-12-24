@@ -19,7 +19,7 @@ pane on the right.
 - Commit types: feat ok, fix bad, docs info, refactor and perf lilac, style pink, test, build and ci warn.
 
 ## Layout
-- Top bar: brand, Projects or Activity switch, search (`/`), scan time, Reload, Settings.
+- Top bar: brand, Apps, Projects or Activity switch, search (`/`), scan time, Reload, Settings.
 - Projects: list panel (47%) and detail panel (53%). List rows are two lines: name, status and an
   attention dot above; category, stack and description below (personal tags too, when the Tags column
   is not shown). Optional columns follow, by default Git (128 px), Tags (120 px),
@@ -37,6 +37,15 @@ pane on the right.
 - History, Docs, Commits and Changes use a split: a list (38%) and a reader.
 - Activity: a full-width year calendar (53 week columns, 4 levels of the accent), then a project
   filter column and a feed grouped by day under sticky headings.
+- Apps: icons only, in tiles grouped by category and sorted by name, so an icon never moves when
+  its app starts. Below the name one line says the state: a filled dot for open or running, a ring for
+  in the background, plus the word. A running app's tile is lightly filled and has a quit cross (or a
+  stop square for a terminal program) in its corner, always visible. Two quiet sliders at the bottom
+  right set the icon size (56 px by default) and the padding beside it (36 px); a tile is never narrower
+  than 84 px, and names wrap to as many lines as they need.
+- Terminal: a panel below whichever page is open, with a tab per program. Its height is dragged or set
+  with the arrow keys; a small window keeps a row of the page above it. The top bar's Terminal button,
+  shown once something has run, hides and shows it and counts what is running.
 
 ## Components
 - Rows and list items: transparent, `--hover` on hover, `--accent-fill` with `--selected-line` when

@@ -1,0 +1,101 @@
+// What the Apps page shows: which projects can be opened, and how.
+import { categoryOf, displayName, runSteps, visibleProjects } from "./filter";
+import type { AppLook, AppTarget, ProjectSummary } from "./types";
+
+/** Categories that hold things to use. The others hold tools that are run with arguments. */
+const CATEGORIES = ["Apps", "Games", "Services", "Standalone"];
+
+/** The Apps page's icon size and the space on each side of an icon, in pixels. */
+export interface AppGrid {
+  size: number;
+  padding: number;
+}
+export const GRID_LIMITS = { size: [32, 112], padding: [8, 56] } as const;
+export const DEFAULT_GRID: AppGrid = { size: 56, padding: 36 };
+
+export function normalizeGrid(raw: unknown): AppGrid {
+  const g = (raw && typeof raw === "object" ? raw : {}) as Partial<AppGrid>;
+  const pick = (key: keyof AppGrid) => {
+    const [min, max] = GRID_LIMITS[key];
+    const v = g[key];
+    return typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : DEFAULT_GRID[key];
+  };
+  return { size: pick("size"), padding: pick("padding") };
+}
+
+export interface AppEntry {
+  key: string;
+  projectId: string;
+  name: string;
+  /** A window of its own, or a program that runs in Atlas's terminal. */
+  kind: "window" | "terminal";
+  /** For a window: the build to start and what to recognise it by. */
+  path?: string;
+  target?: AppTarget;
+  /** The build the shortcut points to does not exist. */
+  missing?: boolean;
+  /** For a terminal program: its commands, in order. */
+  steps?: string[];
+}
+
+function words(folder: string): string {
+  return folder
+    .split(/[-_]/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+export function sessionKey(projectId: string, steps: string[]): string {
+  return `${projectId}:${steps.join(" && ")}`;
+}
+
+/** Atlas itself is left out. Each shortcut is an app; a project without a build runs its Run command. */
+export function appEntries(
+  projects: ProjectSummary[],
+  aliases: Record<string, string>,
+  looks: Record<string, AppLook>,
+  hiddenCategories: string[],
+): AppEntry[] {
+  const out: AppEntry[] = [];
+  for (const p of visibleProjects(projects, hiddenCategories)) {
+    if (!p.exists || p.id === "Apps/atlas" || !CATEGORIES.includes(categoryOf(p.id))) continue;
+    const alias = displayName(p, aliases);
+    const own = alias === p.name ? null : alias;
+    const builds = p.builds.filter(
+      (b) => b.primary && (b.launchable || (b.kind === "shortcut" && !b.exists)),
+    );
+    for (const b of builds) {
+      const name = b.kind === "shortcut" ? b.name : b.name.replace(/\.exe$/i, "");
+      out.push({
+        key: `${p.id}:${b.path}`,
+        projectId: p.id,
+        name: builds.length === 1 && own ? own : b.kind === "shortcut" ? name : words(name),
+        kind: "window",
+        path: b.path,
+        target: { exe: b.target ?? b.path, title: builds.length > 1 ? name : null },
+        missing: !b.launchable,
+      });
+    }
+    const steps = runSteps(p.primaryCommands.find((g) => g.role === "run"));
+    if (builds.length === 0 && steps.length > 0) {
+      out.push({
+        key: sessionKey(p.id, steps),
+        projectId: p.id,
+        name: own ?? looks[p.id]?.title ?? words(p.name),
+        kind: "terminal",
+        steps,
+      });
+    }
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The local web address a program printed, if any. */
+export function localUrl(output: string): string | null {
+  // eslint-disable-next-line no-control-regex
+  const plain = output.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "");
+  const found = plain.match(
+    /https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?[^\s"'()<>]*(?=\s)/,
+  );
+  return found ? found[0].replace("0.0.0.0", "127.0.0.1").replace(/[.,;]$/, "") : null;
+}

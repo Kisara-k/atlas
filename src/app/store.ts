@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { api, errorText } from "../core/api";
+import { DEFAULT_GRID, normalizeGrid, type AppGrid } from "../core/apps";
 import { DEFAULT_LAYOUT, normalizeLayout, type ColumnLayout } from "../core/columns";
 import {
   categoryOf,
@@ -12,7 +13,7 @@ import {
 } from "../core/filter";
 import type { ActivityCommit, ProjectDetail, Settings, WorkspaceSummary } from "../core/types";
 
-export type View = "projects" | "activity";
+export type View = "apps" | "projects" | "activity";
 export type Tab = "overview" | "plan" | "handoff" | "history" | "commits" | "changes" | "docs";
 
 interface Ui {
@@ -22,6 +23,8 @@ interface Ui {
   tab: Tab;
   columns: ColumnLayout;
   hiddenCategories: string[];
+  hiddenApps: string[];
+  appGrid: AppGrid;
 }
 
 interface DetailState {
@@ -42,6 +45,9 @@ interface Store {
   columns: ColumnLayout;
   /** Categories left out of the project list and the activity view. */
   hiddenCategories: string[];
+  /** Apps left out of the Apps page, by entry key. */
+  hiddenApps: string[];
+  appGrid: AppGrid;
   /** The project whose list row shows its tag field. */
   tagEdit: string | null;
   /** A project whose title should open for setting its alias, until the title takes it. */
@@ -63,6 +69,8 @@ interface Store {
   setFilters: (patch: Partial<Filters>) => void;
   setColumns: (columns: ColumnLayout) => void;
   toggleCategory: (category: string) => void;
+  toggleApp: (key: string) => void;
+  setAppGrid: (patch: Partial<AppGrid>) => void;
   /** Opens the tag field in a project's list row, or closes it with null. */
   editTags: (id: string | null) => void;
   /** Selects a project and opens its title for renaming. */
@@ -111,8 +119,9 @@ export const useStore = create<Store>((set, get) => {
   const persist = () => {
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
-      const { filters, view, selected, tab, columns, hiddenCategories, settings } = get();
-      const ui: Ui = { filters, view, selected, tab, columns, hiddenCategories };
+      const { filters, view, selected, tab, columns, hiddenCategories, hiddenApps, appGrid, settings } =
+        get();
+      const ui: Ui = { filters, view, selected, tab, columns, hiddenCategories, hiddenApps, appGrid };
       const next = { ...settings, ui };
       set({ settings: next });
       api.saveSettings(next).catch(() => {});
@@ -130,6 +139,8 @@ export const useStore = create<Store>((set, get) => {
     tab: "overview",
     columns: DEFAULT_LAYOUT,
     hiddenCategories: DEFAULT_HIDDEN,
+    hiddenApps: [],
+    appGrid: DEFAULT_GRID,
     tagEdit: null,
     aliasEdit: null,
     focusCommit: null,
@@ -152,6 +163,8 @@ export const useStore = create<Store>((set, get) => {
           view: ui.view ?? "projects",
           tab: ui.tab ?? "overview",
           columns: ui.columns ?? DEFAULT_LAYOUT,
+          hiddenApps: Array.isArray(ui.hiddenApps) ? ui.hiddenApps : [],
+          appGrid: normalizeGrid(ui.appGrid),
         });
       } catch {
         // Defaults are fine.
@@ -231,6 +244,18 @@ export const useStore = create<Store>((set, get) => {
         const next = hidden.includes(category) ? hidden.filter((c) => c !== category) : [...hidden, category];
         return withoutHidden({ ...s, hiddenCategories: next });
       });
+      persist();
+    },
+    toggleApp: (key) => {
+      set((s) => ({
+        hiddenApps: s.hiddenApps.includes(key)
+          ? s.hiddenApps.filter((k) => k !== key)
+          : [...s.hiddenApps, key],
+      }));
+      persist();
+    },
+    setAppGrid: (patch) => {
+      set((s) => ({ appGrid: { ...s.appGrid, ...patch } }));
       persist();
     },
     editTags: (id) => set({ tagEdit: id }),

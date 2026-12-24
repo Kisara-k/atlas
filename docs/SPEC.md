@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-12-13
+updated: 2026-12-24
 ---
 
 # Specification: atlas
@@ -42,6 +42,10 @@ See a single feed of recent commits across all projects and a calendar of activi
 ### S5 (P2): Organize
 Pin projects, give them personal tags and an alias (a display name) that only Atlas stores.
 
+### S6 (P1): Open and close apps
+See all own apps as icons, what is running, and open, show or quit any of them from one page,
+including the ones that run as a server in a terminal.
+
 ## Functional requirements
 | Id | Priority | Requirement | Scenario |
 |---|---|---|---|
@@ -57,7 +61,7 @@ Pin projects, give them personal tags and an alias (a display name) that only At
 | R10 | P1 | The changes view lists uncommitted files with their status and shows each file's diff. | S2 |
 | R11 | P2 | The documents view lists the project's Markdown documents (root and `docs/`) and renders the selected one. | S2 |
 | R12 | P1 | Builds: the root `.lnk` shortcuts and their target with its modification time and whether it exists, plus executables found in the release and debug output folders and APKs in the Android output folders. Shortcuts and APKs are the main builds, or windowed release executables when there is no shortcut; debug builds, command-line executables and executables no shortcut points to are listed as other builds. Launch is offered only for windowed executables and their shortcuts. A main release build older than the last commit is marked stale. | S3 |
-| R13 | P1 | Actions: open the project folder, open it in VS Code, open a terminal there, run a listed command in a new terminal window in the project folder (for a sequence such as "`a`, then `b`", all its steps in order, stopping at the first that fails), copy a command, launch a build, open the remote URL. Each action is started only by the user. | S3 |
+| R13 | P1 | Actions: open the project folder, open it in VS Code, open a terminal there, run a listed command in Atlas's terminal (R23; Atlas's own commands get a new terminal window) in the project folder (for a sequence such as "`a`, then `b`", all its steps in order, stopping at the first that fails), copy a command, launch a build, open the remote URL. Each action is started only by the user. | S3 |
 | R14 | P2 | A workspace activity view shows the most recent commits across all projects, newest first, and commit counts per day for the last year. | S4 |
 | R15 | P2 | Pins and personal tags are stored by Atlas in its own settings, never in a project. Pinned projects sort first. | S5 |
 | R16 | P1 | The data is reloaded on demand and when the window regains focus after a minute or more; the workspace root is found automatically and can be changed in settings. | S1 |
@@ -66,6 +70,8 @@ Pin projects, give them personal tags and an alias (a display name) that only At
 | R19 | P1 | Filtering by tags selects one or more tags (a project must have all of them) or "Untagged"; a project's row menu can filter by one of its tags. | S5 |
 | R20 | P2 | A project can be given an alias, set from its detail title or its row menu and stored in Atlas's settings. The alias is shown instead of the folder name in the list, detail, row menu and activity view, is searched along with the folder name and orders the Name sort; clearing it shows the folder name again. | S5 |
 | R21 | P1 | Categories can be hidden and shown from an eye menu at the right end of the category bar. A hidden category's projects, tab and counts are left out of the project list and the activity view. Experiments is hidden by default; the choice persists between runs. | S1 |
+| R22 | P1 | An Apps page shows every app of the visible categories (Apps, Games, Services, Standalone) as an icon with its name: one per main build, or the project's Run command when it has no build. A click opens the app or brings its window to the front. Each icon says whether the app is open, running in the background, or running in Atlas's terminal, whoever started it, and a running app can be quit from its icon without force. A build that does not exist is shown as not built. Apps can be hidden from the page and shown again. Two sliders on the page set the icon size and the padding, kept between runs; names wrap when space is tight. | S6 |
+| R23 | P1 | Commands run in a terminal inside Atlas that takes input, keeps several programs in tabs, stays available on every page, and shows for each whether it is running or how it ended. A program can be stopped (Ctrl+C, then ended with everything it started) and run again, and a local web address it prints can be opened. Programs end with Atlas, which asks first while any run. | S3, S6 |
 
 ## Non-functional requirements
 | Id | Requirement | Measure |
@@ -83,9 +89,8 @@ Pin projects, give them personal tags and an alias (a display name) that only At
 
 ## Out of scope
 - Changing projects: committing, pulling, pushing, fetching, editing documents, creating projects.
-- An embedded terminal; commands run in an external terminal window.
 - Remote hosting data (pull requests, CI, issues).
-- Running or monitoring long-lived processes started from Atlas.
+- Keeping programs running after Atlas is closed, and restarting them by itself.
 
 ## Acceptance criteria
 Tick `[x]` only after the check has been run.
@@ -136,6 +141,15 @@ Tick `[x]` only after the check has been run.
 - [x] AC15 (R21): Given no stored choice, Experiments is hidden; a stored choice, including none hidden,
   is kept. Check: `pnpm test`; toggling a category in the list and activity view checked by hand in
   the browser pane on sample data.
+- [x] AC16 (R22): Given windows and processes, an app is open when a program in its folder shows a
+  window (with its own title when the folder holds two apps), in the background when only its process
+  runs, else off; entries come from the main build or the Run command. Check:
+  `cargo test --lib apps`, `pnpm test`.
+- [x] AC17 (R23): In a real pseudo console, output and the exit code arrive, and Stop ends a program
+  that keeps running. Check: `cargo test --lib sessions`.
+- [x] AC18 (R22, R23): In the release build, Engram, Envoy, Endroll and Franziska open, show their state
+  and quit from their icons; Spotify Memoir runs in the terminal, its page answers, and Stop leaves no
+  process. Check: by hand or driven through the web view.
 
 ## Open questions
 - None.

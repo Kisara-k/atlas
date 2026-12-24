@@ -2,6 +2,8 @@
 // It never stands in for real data inside the desktop app.
 import type {
   ActivityCommit,
+  AppStatus,
+  AppTarget,
   Commit,
   CommitDiff,
   ProjectDetail,
@@ -511,4 +513,35 @@ export function sampleFileDiff(): TextDiff {
 
 export function sampleDoc(path: string): string {
   return `# ${path}\n\nSample document shown in the browser preview.\n\n## Section\n\n- A list item with \`code\`\n- [A link](https://example.com)\n\n| Column | Value |\n|---|---|\n| One | 1 |\n\n\`\`\`ts\nconst x = 1;\n\`\`\`\n`;
+}
+
+const appStates = new Map<string, AppStatus["state"]>();
+
+/** The sample's apps react a moment after they are asked, as real ones do. */
+export function sampleStatuses(targets: AppTarget[]): AppStatus[] {
+  return targets.map((t) => {
+    const id = [...appStates.keys()].find((k) => t.exe.includes(k));
+    return { state: id ? appStates.get(id)! : "off", quits: true, quitNote: null };
+  });
+}
+
+export function sampleAction(id: string, action: "show" | "close" | "quit"): void {
+  window.setTimeout(
+    () => appStates.set(id, action === "show" ? "open" : action === "close" ? "background" : "off"),
+    900,
+  );
+}
+
+type Listener = (message: ArrayBuffer | { exit: number }) => void;
+const sampleSessions = new Map<string, Listener>();
+
+export async function sampleSession(session: string, commands: string[], on: Listener): Promise<void> {
+  const say = (text: string) => on(new TextEncoder().encode(text).buffer as ArrayBuffer);
+  sampleSessions.set(session, on);
+  say(`\x1b[90m> ${commands.join(", then ")}\x1b[0m\r\n`);
+  window.setTimeout(() => say("Ready at \x1b[36mhttp://127.0.0.1:8765\x1b[0m \r\n"), 700);
+}
+
+export async function sampleStop(session: string): Promise<void> {
+  window.setTimeout(() => sampleSessions.get(session)?.({ exit: 0 }), 500);
 }

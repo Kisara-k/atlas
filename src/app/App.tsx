@@ -2,9 +2,13 @@ import { useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { inApp } from "../core/api";
 import { Activity } from "./Activity";
+import { Apps } from "./Apps";
+import { CloseGuard } from "./CloseGuard";
 import { ProjectDetailPane } from "./ProjectDetail";
 import { ProjectList } from "./ProjectList";
+import { useSessions } from "./sessions";
 import { useStore } from "./store";
+import { TerminalPanel } from "./TerminalPanel";
 import { TopBar } from "./TopBar";
 import { Empty, Spinner } from "./ui";
 
@@ -15,6 +19,7 @@ export default function App() {
   const summary = useStore((s) => s.summary);
   const error = useStore((s) => s.error);
   const toast = useStore((s) => s.toast);
+  const terminal = useSessions((s) => s.open);
 
   useEffect(() => {
     void useStore.getState().init();
@@ -48,6 +53,8 @@ export default function App() {
   // Keyboard: "/" focuses search, F5 or Ctrl+R reloads.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Keys pressed in a terminal belong to the program in it.
+      if (e.target instanceof HTMLElement && e.target.closest(".xterm")) return;
       const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea");
       if (e.key === "/" && !typing) {
         e.preventDefault();
@@ -89,7 +96,10 @@ export default function App() {
           <ProjectDetailPane />
         </main>
       )}
+      {summary && view === "apps" && <Apps />}
       {summary && view === "activity" && <Activity />}
+      {terminal && <TerminalPanel />}
+      <CloseGuard />
       {toast && (
         <div key={toast.id} className={`toast ${toast.bad ? "bad" : ""}`} role="status">
           {toast.text}

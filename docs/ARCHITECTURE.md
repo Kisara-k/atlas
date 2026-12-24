@@ -31,14 +31,16 @@ loaded per project on demand.
 | Scan | Assemble a `ProjectSummary` per project in parallel and the `ProjectDetail` for one | `src-tauri/src/scan.rs` |
 | Settings | Atlas's own settings (workspace root override, pins, personal tags, aliases, UI choices) as JSON in the app config folder | `src-tauri/src/settings.rs` |
 | Actions | Start external programs on request | `src-tauri/src/actions.rs` |
+| Apps | Whether a build runs and has a window (from Windows), showing, closing and quitting it, its icon and name | `src-tauri/src/apps.rs` |
+| Sessions | Commands in a pseudo console, one Windows job each, output streamed to the front end | `src-tauri/src/sessions.rs` |
 | Commands | Tauri command layer: thin wrappers that run work off the UI thread | `src-tauri/src/lib.rs` |
 | Front end | Views, filtering, sorting, Markdown rendering | `src/` |
 
 ## Dependencies
 - `lib.rs (commands) -> scan -> {workspace, docs, git, builds, stack}`; `docs -> markdown`.
 - `lib.rs -> settings`, `lib.rs -> actions`. No module depends on `lib.rs`.
-- The `git` executable is touched only in `git.rs`; process launching only in `actions.rs` and
-  `git.rs`; the settings file only in `settings.rs`.
+- The `git` executable is touched only in `git.rs`; process launching only in `actions.rs`,
+  `apps.rs` (quit arguments), `sessions.rs` and `git.rs`; the settings file only in `settings.rs`.
 - Front end: `features/* -> app/store -> core/api` (the only module calling `invoke`), `core/filter`
   and `core/columns` are pure and unit-tested. Menus use Radix primitives
   (`@radix-ui/react-context-menu`, `@radix-ui/react-dropdown-menu`) for focus, keyboard and
@@ -47,7 +49,7 @@ loaded per project on demand.
 ## Interfaces
 | Interface | Provider | Consumers | Contract (where defined) | Stability |
 |---|---|---|---|---|
-| Tauri commands `workspace_summary`, `project_detail`, `commit_diff`, `file_diff`, `read_doc`, `activity`, `get_settings`, `save_settings`, `open_path`, `open_in_editor`, `open_terminal`, `run_in_terminal`, `open_url` | `lib.rs` | `src/core/api.ts` | Rust types in `src-tauri/src/model.rs`, mirrored in `src/core/types.ts` | draft |
+| Tauri commands `workspace_summary`, `project_detail`, `commit_diff`, `file_diff`, `read_doc`, `activity`, `get_settings`, `save_settings`, `open_path`, `open_in_editor`, `open_terminal`, `run_in_terminal`, `open_url`, `app_statuses`, `app_looks`, `app_action`, `session_start`, `session_write`, `session_resize`, `session_stop` | `lib.rs` | `src/core/api.ts` | Rust types in `src-tauri/src/model.rs`, mirrored in `src/core/types.ts` | draft |
 | Workspace conventions read | the projects | Docs, Workspace | `Templates/` layout: `AGENTS.md` `## Commands` bullets `- Label: \`cmd\``, `docs/HANDOFF.md` and `docs/PLAN.md` front matter, `docs/history/INDEX.md` lines `- date \| kind \| [title](path) - summary [tags: ...]`, `.template-sync.json` key `last_synced` | external, parsed leniently |
 
 ## Data and state

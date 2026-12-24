@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { appEntries, DEFAULT_GRID, localUrl, normalizeGrid } from "./apps";
+import { sampleSummary } from "./sample";
+
+const projects = sampleSummary().projects;
+
+describe("appEntries", () => {
+  it("uses the build when there is one, else the Run command, and leaves out what cannot start", () => {
+    const list = appEntries(projects, {}, { "Apps/ledger": { icon: null, title: "Home Ledger" } }, []);
+    const got = Object.fromEntries(list.map((e) => [e.projectId, [e.name, e.kind]]));
+    expect(got["Apps/harbor"]).toEqual(["Harbor", "window"]);
+    expect(got["Apps/ledger"]).toEqual(["Home Ledger", "terminal"]);
+    expect(got["Apps/missing"]).toBeUndefined();
+    expect(got["Experiments/sketch"]).toBeUndefined();
+  });
+
+  it("prefers the alias, and tells two shortcuts of one project apart by window title", () => {
+    const harbor = projects.find((p) => p.id === "Apps/harbor")!;
+    expect(appEntries([harbor], { "Apps/harbor": "Mail" }, {}, [])[0].name).toBe("Mail");
+    const second = { ...harbor.builds[0], name: "Harbor Studio", path: "x.lnk" };
+    const two = appEntries([{ ...harbor, builds: [...harbor.builds, second] }], {}, {}, []);
+    expect(two.map((e) => e.target?.title)).toEqual(["Harbor", "Harbor Studio"]);
+  });
+
+  it("follows the hidden categories", () => {
+    expect(appEntries(projects, {}, {}, ["Apps"]).every((e) => !e.projectId.startsWith("Apps/"))).toBe(true);
+  });
+});
+
+it("keeps a stored icon size and padding within the limits", () => {
+  expect(normalizeGrid(undefined)).toEqual(DEFAULT_GRID);
+  expect(normalizeGrid({ size: 500, padding: "x" })).toEqual({ size: 112, padding: DEFAULT_GRID.padding });
+});
+
+describe("localUrl", () => {
+  it("finds a complete local address between colour codes and ignores others", () => {
+    expect(localUrl("Memoir: \x1b[36mhttp://127.0.0.1:8765\x1b[0m  (library)")).toBe("http://127.0.0.1:8765");
+    expect(localUrl("Local: http://localhost:1470/\r\n")).toBe("http://localhost:1470/");
+    expect(localUrl("see https://example.com/x \n")).toBeNull();
+    expect(localUrl("http://127.0.0.1:87")).toBeNull();
+  });
+});

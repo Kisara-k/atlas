@@ -49,19 +49,26 @@ pub fn run_script(dir: &Path, commands: &[String], title: &str) -> String {
         "$Host.UI.RawUI.WindowTitle = {title}; Set-Location -LiteralPath {dir}; {steps}",
         title = ps_quote(title),
         dir = ps_quote(&dir.to_string_lossy()),
-        steps = steps_script(commands),
+        steps = steps_script(commands, ""),
     )
 }
 
-fn steps_script(commands: &[String]) -> String {
+/// The same steps for a terminal inside Atlas: the script ends with the last program's exit code, or
+/// 1 when a step failed.
+pub fn session_script(commands: &[String]) -> String {
+    format!("{}; exit $LASTEXITCODE", steps_script(commands, "; exit 1"))
+}
+
+/// `on_stop` is added after the message about a failed step.
+fn steps_script(commands: &[String], on_stop: &str) -> String {
     let Some((first, rest)) = commands.split_first() else { return String::new() };
     let echo = format!("Write-Host ('> ' + {}) -ForegroundColor DarkGray; {first}", ps_quote(first));
     if rest.is_empty() {
         return echo;
     }
     format!(
-        "$global:LASTEXITCODE = 0; {echo}; if ($? -and $LASTEXITCODE -eq 0) {{ {next} }} else {{ Write-Host ({stopped}) -ForegroundColor Red }}",
-        next = steps_script(rest),
+        "$global:LASTEXITCODE = 0; {echo}; if ($? -and $LASTEXITCODE -eq 0) {{ {next} }} else {{ Write-Host ({stopped}) -ForegroundColor Red{on_stop} }}",
+        next = steps_script(rest, on_stop),
         stopped = ps_quote(&format!("Stopped: {first} failed, so the next steps did not run.")),
     )
 }
@@ -147,5 +154,8 @@ mod tests {
         assert!(a < b && b < c);
         assert_eq!(s.matches("if ($? -and $LASTEXITCODE -eq 0)").count(), 2);
         assert!(s.contains("'Stopped: a failed, so the next steps did not run.'"));
+        assert!(!s.contains("exit"));
+        let inside = session_script(&["a".into(), "b".into()]);
+        assert!(inside.contains("Red; exit 1 }") && inside.ends_with("; exit $LASTEXITCODE"));
     }
 }

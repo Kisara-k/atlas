@@ -240,6 +240,23 @@ export interface ActivityCommit {
   commit: Commit;
 }
 
+export interface AppTarget {
+  exe: string;
+  /** Set when a project has several apps: only windows with this title are this one's. */
+  title: string | null;
+}
+
+export interface AppStatus {
+  state: "off" | "background" | "open";
+  quits: boolean;
+  quitNote: string | null;
+}
+
+export interface AppLook {
+  icon: string | null;
+  title: string | null;
+}
+
 export interface Settings {
   workspaceRoot: string;
   pins: string[];

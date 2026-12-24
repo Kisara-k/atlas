@@ -1,7 +1,17 @@
-import { Activity, FolderKanban, RefreshCw, Search, Settings, X } from "lucide-react";
+import {
+  Activity,
+  FolderKanban,
+  LayoutGrid,
+  RefreshCw,
+  Search,
+  Settings,
+  SquareTerminal,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { relative } from "../core/format";
 import { SettingsDialog } from "./SettingsDialog";
+import { isRunning, useSessions } from "./sessions";
 import { useStore } from "./store";
 
 export function TopBar() {
@@ -13,6 +23,9 @@ export function TopBar() {
   const summary = useStore((s) => s.summary);
   const error = useStore((s) => s.error);
   const load = useStore((s) => s.load);
+  const sessions = useSessions((s) => s.sessions);
+  const terminal = useSessions((s) => s.open);
+  const running = sessions.filter(isRunning).length;
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -29,6 +42,15 @@ export function TopBar() {
       </div>
 
       <div className="segmented" role="tablist" aria-label="View">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "apps"}
+          className={view === "apps" ? "on" : ""}
+          onClick={() => setView("apps")}
+        >
+          <LayoutGrid size={15} aria-hidden /> Apps
+        </button>
         <button
           type="button"
           role="tab"
@@ -85,6 +107,22 @@ export function TopBar() {
           >
             {error ? "Reload failed" : `Read ${relative(summary.scannedAt)} in ${summary.elapsedMs} ms`}
           </span>
+        )}
+        {sessions.length > 0 && (
+          <button
+            type="button"
+            className="btn quiet"
+            aria-pressed={terminal}
+            data-tip={terminal ? "Hide terminal" : "Show terminal"}
+            onClick={() => useSessions.getState().setOpen(!terminal)}
+          >
+            <SquareTerminal size={15} aria-hidden /> Terminal
+            {running > 0 && (
+              <span className="run-count" aria-label={`${running} running`}>
+                {running}
+              </span>
+            )}
+          </button>
         )}
         <button
           type="button"

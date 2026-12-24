@@ -15,6 +15,7 @@ import { categoryLabel, displayName, runSteps, stepsText } from "../core/filter"
 import type { ProjectDetail, ProjectSummary } from "../core/types";
 import { ChangesTab, CommitsTab } from "./GitTabs";
 import { Overview } from "./Overview";
+import { runInAtlas } from "./sessions";
 import { useDisplayName, useStore, type Tab } from "./store";
 import { DocsTab, HandoffTab, HistoryTab, PlanTab } from "./Tabs";
 import { Tags } from "./Tags";
@@ -129,8 +130,8 @@ function Header({ p }: { p: ProjectSummary }) {
             <button
               type="button"
               className="btn primary"
-              data-tip={`Run ${run} in a new terminal`}
-              onClick={() => void act(`Started ${run}`, () => api.runCommand(p.id, steps))}
+              data-tip={`Run ${run} in the terminal below`}
+              onClick={() => void runInAtlas(p.id, steps)}
             >
               <Play size={15} aria-hidden /> Run
             </button>
