@@ -1,6 +1,7 @@
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import {
   ArrowDownRight,
+  ArrowUpLeft,
   AppWindow,
   ArrowUpRight,
   ChevronRight,
@@ -272,6 +273,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
   const failed = terminal && session?.state === "ended" && !!session.exit && !session.typed;
   const quits = terminal ? running : running && !!status?.quits;
   const toTray = open && !terminal && !!status?.tray;
+  const inTray = running && !open && !!status?.tray;
   const busy = wait
     ? wait.action === "show"
       ? "Opening"
@@ -363,15 +365,15 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
               note={running ? status?.quitNote : null}
             />
           </div>
-          {toTray && !busy && (
+          {(toTray || inTray) && !busy && (
             <button
               type="button"
               className="app-quit app-tray"
-              aria-label={`Minimize ${e.name} to tray`}
-              data-tip="Minimize to tray"
-              onClick={() => onAsk("close")}
+              aria-label={inTray ? `Restore ${e.name} from tray` : `Minimize ${e.name} to tray`}
+              data-tip={inTray ? "Restore from tray" : "Minimize to tray"}
+              onClick={() => onAsk(inTray ? "show" : "close")}
             >
-              <ArrowDownRight size={12} />
+              {inTray ? <ArrowUpLeft size={12} /> : <ArrowDownRight size={12} />}
             </button>
           )}
           {quits && !busy && (
@@ -408,7 +410,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
           ) : (
             <>
               <Item icon={<ArrowUpRight size={14} />} disabled={e.missing} onSelect={() => onAsk("show")}>
-                {open ? "Bring to the front" : "Open"}
+                {open ? "Bring to the front" : inTray ? "Restore from tray" : "Open"}
               </Item>
               {open && (
                 <Item icon={<AppWindow size={14} />} onSelect={() => onAsk("close")}>
