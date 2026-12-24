@@ -37,10 +37,15 @@ pane on the right.
 - History, Docs, Commits and Changes use a split: a list (38%) and a reader.
 - Activity: a full-width year calendar (53 week columns, 4 levels of the accent), then a project
   filter column and a feed grouped by day under sticky headings.
+- Window: no Windows title bar. Minimize, maximize and close sit at the right end of the top bar, whose
+  empty parts (and the gap above it) move the window; a double click maximizes.
 - Apps: icons only, in tiles grouped by category and sorted by name, so an icon never moves when
   its app starts. Below the name one line says the state: a filled dot for open or running, a ring for
   in the background, plus the word. A running app's tile is lightly filled and has a quit cross (or a
-  stop square for a terminal program) in its corner, always visible. Two quiet sliders at the bottom
+  stop square for a terminal program) in its corner: a small muted mark without background
+  or hover box. The tile's hover box says what a click does (for a terminal program its commands, one per
+  line), then in muted lines what the app is, what quitting it stops, and the age of its build or code.
+  Two thin sliders (2 px line, 8 px dot) at the bottom
   right set the icon size (56 px by default) and the padding beside it (36 px); a tile is never narrower
   than 84 px, and names wrap to as many lines as they need.
 - Terminal: a panel below whichever page is open, with a tab per program. Its height is dragged or set

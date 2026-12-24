@@ -23,7 +23,14 @@ export function installTips(): () => void {
   const show = (el: HTMLElement) => {
     const text = el.dataset.tip;
     if (!text || !el.isConnected) return;
-    box.textContent = text;
+    // A blank line starts a quieter block of details.
+    box.replaceChildren(
+      ...text.split("\n\n").map((block) => {
+        const part = document.createElement("div");
+        part.textContent = block;
+        return part;
+      }),
+    );
     if (!box.matches(":popover-open")) box.showPopover();
     const at = el.getBoundingClientRect();
     const size = box.getBoundingClientRect();

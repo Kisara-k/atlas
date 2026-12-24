@@ -235,7 +235,7 @@ ul {
   position: fixed;
   inset: auto;
   margin: 0;
-  max-width: 280px;
+  max-width: 320px;
   padding: 5px 9px;
   border: 1px solid #ffffff1f;
   border-radius: 9px;
@@ -251,6 +251,10 @@ ul {
     inset 0 1px #ffffff0d;
   pointer-events: none;
   white-space: pre-line;
+}
+.tip > div + div {
+  margin-top: 3px;
+  color: #a9b4ae;
 }
 .tip:popover-open {
   animation: tip-in 120ms ease-out;
@@ -478,6 +482,50 @@ kbd {
 }
 .scan-info.bad {
   color: var(--bad);
+}
+
+/* The brand mark must not swallow the drag of the bar behind it. */
+.brand-mark {
+  pointer-events: none;
+}
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+}
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: none;
+}
+.window-controls button:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.window-controls button:active {
+  background: var(--pressed);
+}
+.window-controls .close:hover {
+  color: #fff;
+  background: #b3372f;
+}
+.window-controls .restore {
+  transform: scaleX(-1);
+}
+.topbar {
+  position: relative;
+}
+.drag-strip {
+  position: absolute;
+  inset: -15px calc(-1 * var(--gutter)) auto;
+  height: 14px;
 }
 
 /* Layout */
@@ -2317,15 +2365,34 @@ kbd {
   color: var(--muted);
 }
 .grid-slider input {
-  width: 84px;
+  width: 72px;
   height: 20px;
   margin: 0;
-  opacity: 0.6;
-  transition: opacity 140ms ease;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
 }
-.grid-slider:hover input,
-.grid-slider input:focus-visible {
-  opacity: 1;
+.grid-slider input::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--text) 45%, transparent) var(--at),
+    color-mix(in srgb, var(--text) 16%, transparent) var(--at)
+  );
+}
+.grid-slider input::-webkit-slider-thumb {
+  width: 8px;
+  height: 8px;
+  margin-top: -3px;
+  appearance: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 75%, var(--shell));
+  transition: background 140ms ease;
+}
+.grid-slider:hover input::-webkit-slider-thumb,
+.grid-slider input:focus-visible::-webkit-slider-thumb {
+  background: var(--text);
 }
 .app-group + .app-group {
   margin-top: 20px;
@@ -2435,8 +2502,8 @@ kbd {
 }
 .app-quit {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 1px;
+  right: 1px;
   display: grid;
   place-items: center;
   width: 22px;
@@ -2444,12 +2511,16 @@ kbd {
   padding: 0;
   border: 0;
   border-radius: 8px;
-  color: var(--text);
-  /* Opaque, since it covers the corner of the icon when the padding is small. */
-  background: color-mix(in srgb, var(--shell) 88%, white);
+  color: var(--muted);
+  background: none;
 }
-.app-quit:hover {
-  background: color-mix(in srgb, var(--shell) 74%, white);
+/* Keeps the mark readable where it meets the icon at a small padding. */
+.app-quit svg {
+  filter: drop-shadow(0 0 2px var(--shell));
+}
+.app-quit:hover,
+.app-quit:focus-visible {
+  color: var(--text);
 }
 
 /* Terminal panel, below any page */

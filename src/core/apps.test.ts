@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appEntries, DEFAULT_GRID, localUrl, normalizeGrid } from "./apps";
+import { appEntries, DEFAULT_GRID, localUrl, normalizeGrid, shortAbout } from "./apps";
 import { sampleSummary } from "./sample";
 
 const projects = sampleSummary().projects;
@@ -25,6 +25,17 @@ describe("appEntries", () => {
   it("follows the hidden categories", () => {
     expect(appEntries(projects, {}, {}, ["Apps"]).every((e) => !e.projectId.startsWith("Apps/"))).toBe(true);
   });
+});
+
+it("shortens a description to what the app is", () => {
+  expect(shortAbout("Time tracker and timers: a Rust recorder (activity), a viewer. More.")).toBe(
+    "Time tracker and timers",
+  );
+  expect(shortAbout("Local archive (SQLite) of history. FastAPI + React.")).toBe("Local archive of history");
+  expect(shortAbout("Tauri 2 + React desktop app: correction tracker, guide. See x.", ["React"])).toBe(
+    "Correction tracker, guide",
+  );
+  expect(shortAbout(null)).toBeNull();
 });
 
 it("keeps a stored icon size and padding within the limits", () => {

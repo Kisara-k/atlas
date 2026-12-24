@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { api, errorText } from "../core/api";
 import { appEntries, GRID_LIMITS, type AppEntry, type AppGrid } from "../core/apps";
 import { categoryOf } from "../core/filter";
-import { plural } from "../core/format";
+import { plural, relative } from "../core/format";
 import type { AppLook, AppStatus } from "../core/types";
 import { toneAt } from "../design/tones";
 import { Item, menuKey } from "./ListMenus";
@@ -176,8 +176,8 @@ export function Apps() {
           </button>
         )}
         <span className="grid-sliders">
-          <GridSlider of="size" label="Icon size" icon={<ZoomIn size={14} aria-hidden />} />
-          <GridSlider of="padding" label="Padding" icon={<Expand size={14} aria-hidden />} />
+          <GridSlider of="size" label="Icon size" icon={<ZoomIn size={13} aria-hidden />} />
+          <GridSlider of="padding" label="Padding" icon={<Expand size={13} aria-hidden />} />
         </span>
       </footer>
     </main>
@@ -198,6 +198,7 @@ function GridSlider({ of, label, icon }: { of: keyof AppGrid; label: string; ico
         max={max}
         step={2}
         value={value}
+        style={{ "--at": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         aria-label={label}
         aria-valuetext={`${value} pixels`}
         onChange={(e) => setAppGrid({ [of]: Number(e.target.value) })}
@@ -269,12 +270,23 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
         ? session?.url
           ? `Open ${session.url}`
           : "Show its terminal"
-        : `Run in Atlas: ${e.steps!.join(", then ")}`
+        : e.steps!.join("\n")
       : open
         ? "Bring to the front"
         : running
           ? "Open its window"
           : "Open";
+  const age = e.changed ? `${terminal ? "Last changed" : "Built"} ${relative(e.changed)}` : "";
+  const tip = [
+    does,
+    e.about,
+    running
+      ? status?.quitNote && `Quitting: ${status.quitNote.charAt(0).toLowerCase()}${status.quitNote.slice(1)}`
+      : "",
+    age && `${age}${e.stale ? ", older than the code" : ""}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
   return (
     <ContextMenu.Root>
@@ -286,7 +298,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
           <button
             type="button"
             className="app-main"
-            data-tip={does}
+            data-tip={tip}
             aria-label={`${e.name}${label ? `, ${label}` : ""}. ${does}`}
             aria-busy={!!busy}
             disabled={e.missing && !running}
@@ -311,14 +323,8 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
             </span>
           </button>
           {quits && !busy && (
-            <button
-              type="button"
-              className="app-quit"
-              aria-label={`${verb} ${e.name}`}
-              data-tip={`${verb} ${e.name}${status?.quitNote ? `\n${status.quitNote}` : ""}`}
-              onClick={quit}
-            >
-              {terminal ? <Square size={11} fill="currentColor" /> : <X size={14} />}
+            <button type="button" className="app-quit" aria-label={`${verb} ${e.name}`} onClick={quit}>
+              {terminal ? <Square size={9} fill="currentColor" /> : <X size={12} />}
             </button>
           )}
         </li>

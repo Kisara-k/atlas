@@ -36,6 +36,26 @@ export interface AppEntry {
   missing?: boolean;
   /** For a terminal program: its commands, in order. */
   steps?: string[];
+  /** What it is, in a few words. */
+  about: string | null;
+  /** When the build was made; for a terminal program, when its code last changed. */
+  changed: number | null;
+  /** The build is older than the code. */
+  stale: boolean;
+}
+
+/** The part of a project's description that says what it is, without how it is built. */
+export function shortAbout(description: string | null, stack: string[] = []): string | null {
+  if (!description) return null;
+  const sentence = description.replace(/`/g, "").split(/\.(?:\s|$)/)[0];
+  const [head, ...rest] = sentence.split(/:\s+/);
+  // "Tauri 2 + React desktop app: correction tracker, ..." says what it is after the colon.
+  const technical = stack.some((s) => head.toLowerCase().includes(s.toLowerCase()));
+  const text = (technical && rest.length > 0 ? rest.join(": ") : head)
+    .replace(/\s*\([^)]*\)/g, "")
+    .split(/;\s/)[0]
+    .trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
 }
 
 function words(folder: string): string {
@@ -59,6 +79,7 @@ export function appEntries(
   const out: AppEntry[] = [];
   for (const p of visibleProjects(projects, hiddenCategories)) {
     if (!p.exists || p.id === "Apps/atlas" || !CATEGORIES.includes(categoryOf(p.id))) continue;
+    const about = shortAbout(p.description, p.stack);
     const alias = displayName(p, aliases);
     const own = alias === p.name ? null : alias;
     const builds = p.builds.filter(
@@ -74,6 +95,9 @@ export function appEntries(
         path: b.path,
         target: { exe: b.target ?? b.path, title: builds.length > 1 ? name : null },
         missing: !b.launchable,
+        about,
+        changed: b.modified,
+        stale: p.flags.some((f) => f.kind === "stale-build"),
       });
     }
     const steps = runSteps(p.primaryCommands.find((g) => g.role === "run"));
@@ -84,6 +108,9 @@ export function appEntries(
         name: own ?? looks[p.id]?.title ?? words(p.name),
         kind: "terminal",
         steps,
+        about,
+        changed: p.git.lastCodeCommit ?? p.git.head?.time ?? null,
+        stale: false,
       });
     }
   }

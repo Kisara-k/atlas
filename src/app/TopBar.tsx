@@ -13,6 +13,7 @@ import { relative } from "../core/format";
 import { SettingsDialog } from "./SettingsDialog";
 import { isRunning, useSessions } from "./sessions";
 import { useStore } from "./store";
+import { WindowControls } from "./WindowControls";
 
 export function TopBar() {
   const view = useStore((s) => s.view);
@@ -29,8 +30,8 @@ export function TopBar() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
-    <header className="topbar glass">
-      <div className="brand">
+    <header className="topbar glass" data-tauri-drag-region>
+      <div className="brand" data-tauri-drag-region>
         <span className="brand-mark" aria-hidden>
           <svg viewBox="0 0 24 24" width="20" height="20">
             <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -38,7 +39,7 @@ export function TopBar() {
             <circle cx="15.5" cy="8.5" r="2.2" fill="currentColor" />
           </svg>
         </span>
-        <h1>Atlas</h1>
+        <h1 data-tauri-drag-region>Atlas</h1>
       </div>
 
       <div className="segmented" role="tablist" aria-label="View">
@@ -99,9 +100,10 @@ export function TopBar() {
         </label>
       )}
 
-      <div className="topbar-end">
+      <div className="topbar-end" data-tauri-drag-region>
         {summary && (
           <span
+            data-tauri-drag-region
             className={`scan-info ${error ? "bad" : ""}`}
             data-tip={error ? error : `Read ${summary.projects.length} projects in ${summary.elapsedMs} ms`}
           >
@@ -143,6 +145,7 @@ export function TopBar() {
         >
           <Settings size={17} />
         </button>
+        <WindowControls />
       </div>
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </header>
