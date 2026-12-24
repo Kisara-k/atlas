@@ -1733,7 +1733,7 @@
   }
   .feed {
     overflow-y: auto;
-    padding: 0 var(--ui-space-lg) var(--ui-space-xl);
+    padding: var(--ui-border-width) var(--ui-space-lg) var(--ui-space-xl);
   }
   .feed-filter {
     display: flex;
@@ -1743,7 +1743,7 @@
   }
   .feed-day h3 {
     position: sticky;
-    top: 0;
+    top: var(--ui-border-width); /* below the panel's edge line */
     z-index: 1;
     padding: var(--ui-space-md) var(--ui-space-xs) var(--ui-space-xs);
     font-size: var(--ui-text-md);
