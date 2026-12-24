@@ -68,15 +68,15 @@ function Commands({ d }: { d: ProjectDetail }) {
   const id = d.summary.id;
   if (!d.commands && d.scripts.length === 0) {
     return (
-      <section className="card">
+      <section className="box">
         <h3>Commands</h3>
         <p className="muted">No Commands section in AGENTS.md and no package scripts.</p>
       </section>
     );
   }
   return (
-    <section className="card">
-      <div className="card-head">
+    <section className="box">
+      <div className="box-head">
         <h3>Commands</h3>
         <span className="muted small-text">from AGENTS.md</span>
       </div>
@@ -211,7 +211,7 @@ function Builds({
   const other = builds.filter((b) => !b.primary);
   const row = (b: Build) => <BuildRow key={b.path} id={id} root={root} b={b} codeTime={codeTime} />;
   return (
-    <section className="card">
+    <section className="box">
       <h3>Builds</h3>
       {main.length > 0 && <div className="builds">{main.map(row)}</div>}
       {other.length > 0 && (
@@ -339,26 +339,26 @@ export function Overview({ d }: { d: ProjectDetail }) {
       <div className="two-col">
         <div className="col">
           {goal && (
-            <section className="card">
+            <section className="box">
               <h3>Goal</h3>
               <Markdown text={goal.body} from="docs/HANDOFF.md" onDoc={() => setTab("docs")} />
             </section>
           )}
           {next && (
-            <section className="card">
+            <section className="box">
               <h3>Next steps</h3>
               <Markdown text={next.body} from="docs/HANDOFF.md" />
             </section>
           )}
           {blockers && blockers.body.trim() && !/^-?\s*none\.?$/i.test(blockers.body.trim()) && (
-            <section className="card">
+            <section className="box">
               <h3>Blockers and open questions</h3>
               <Markdown text={blockers.body} from="docs/HANDOFF.md" />
             </section>
           )}
           {d.commits.length > 0 && (
-            <section className="card">
-              <div className="card-head">
+            <section className="box">
+              <div className="box-head">
                 <h3>Recent commits</h3>
                 <button type="button" className="btn ghost small" onClick={() => setTab("commits")}>
                   All commits
@@ -386,7 +386,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
           <Commands d={d} />
           {p.builds.length > 0 && <Builds id={p.id} root={p.path} builds={p.builds} codeTime={codeTime} />}
           {p.index && (
-            <section className="card">
+            <section className="box">
               <h3>Index entry</h3>
               <dl className="facts">
                 <dt>Status</dt>

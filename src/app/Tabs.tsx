@@ -81,7 +81,7 @@ export function PlanTab({ d }: { d: ProjectDetail }) {
         {plan.updated && <span className="muted">updated {plan.updated}</span>}
       </div>
       {plan.milestones.length > 0 && (
-        <section className="card">
+        <section className="box">
           <h3>Milestones</h3>
           <table className="table">
             <thead>
@@ -111,8 +111,8 @@ export function PlanTab({ d }: { d: ProjectDetail }) {
           </table>
         </section>
       )}
-      <section className="card">
-        <div className="card-head">
+      <section className="box">
+        <div className="box-head">
           <h3>Tasks</h3>
           <span className="muted small-text">
             {plan.tasks.length - done} open, {done} done
@@ -160,7 +160,7 @@ export function PlanTab({ d }: { d: ProjectDetail }) {
         })}
       </section>
       {other.map((s) => (
-        <section key={s.title} className="card">
+        <section key={s.title} className="box">
           <h3>{s.title}</h3>
           <Markdown text={s.body} from="docs/PLAN.md" />
         </section>
@@ -183,7 +183,7 @@ export function HandoffTab({ d }: { d: ProjectDetail }) {
         {h.branch && <Chip>{h.branch}</Chip>}
       </div>
       {state.length > 0 && (
-        <section className="card">
+        <section className="box">
           <h3>State</h3>
           <ul className="state-items">
             {state.map((s, i) => (
@@ -198,7 +198,7 @@ export function HandoffTab({ d }: { d: ProjectDetail }) {
         </section>
       )}
       {rest.map((s) => (
-        <section key={s.title} className="card">
+        <section key={s.title} className="box">
           <h3>{s.title}</h3>
           <Markdown text={s.body} from="docs/HANDOFF.md" />
         </section>

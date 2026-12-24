@@ -6,9 +6,8 @@ value where it needs one; `src/design/app.css` holds the layout, all in the `app
 the decisions.
 
 ## Direction
-Atlas uses the owner's glass family look, shared with the sibling desktop apps: a deep canvas lit by two
-soft radial gradients (background color top left, accent bottom right) and frosted panels with a hairline
-border. Its first look, in `theme-kit.json`: dark, mint accent #5fd3a8, dark green background #1e3a30,
+Atlas uses the owner's glass family look, shared with the sibling desktop apps: a deep canvas lit by
+theme-kit's page glow and frosted panels with a hairline border. Its first look, in `theme-kit.json`: dark, mint accent #5fd3a8, dark green background #1e3a30,
 panel corners 17 px, field and button corners 10 px, panel and field borders 22%, buttons without a border.
 The layout follows dense list-and-detail working tools: a scannable table of projects on the left and a
 tabbed detail pane on the right.
@@ -66,6 +65,8 @@ tabbed detail pane on the right.
   under the pointer and open with Ctrl+click.
 
 ## Components
+- Panels have the look of theme-kit's card. A box inside one (`.box`, `.stat`) is Atlas's own part, on the raised
+  color, so that it shows on the panel; Atlas never restyles `.card` or sets a kit token for the whole app.
 - Rows and list items: transparent, theme-kit's soft hover, the accent tint when selected; one rule for all.
 - Tags (`src/app/Tags.tsx`, the list and the detail panel): 18 px pills in the list, 24 px in the
   detail panel, wrapping, without a #, then an always visible plus. The cross appears over the end of the hovered
@@ -75,7 +76,7 @@ tabbed detail pane on the right.
   when empty removes the last tag. Suggestions show tags as pills, and an unknown name as "Create".
   Pattern grounded in Ant Design's dynamic tags and Mantine's TagsInput.
 - List rows: the name is the row's button; clicks elsewhere on the row select it, except on the tags.
-- Small labels are theme-kit badges, tinted by meaning in one block of `app.css`. Status labels are lowercase.
+- Small labels are theme-kit badges: its gray fill, the text colored by meaning in one block of `app.css`. Status labels are lowercase.
 - Commands: a role label in a 92 px column, then each command as code with copy and, when it can run
   as written, run. The run label is accent-coloured.
 - Diffs: a well with monospace 12 px lines, added lines on the success tint, removed lines on the danger tint,

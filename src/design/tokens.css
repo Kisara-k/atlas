@@ -1,11 +1,5 @@
 /* Values only Atlas uses. Shared ones are theme-kit's (src/theme-kit/ui/tokens.css); decisions: docs/DESIGN.md. */
 @layer app {
-  :root {
-    --ui-page-glow:
-      radial-gradient(ellipse at 11% 2%, var(--t-glow-2), transparent 56%),
-      radial-gradient(ellipse at 98% 108%, var(--t-glow-1), transparent 44%);
-  }
-
   /* Again in the area that shows another app, from that app's colors and mode. */
   :root,
   [data-theme-scope] {

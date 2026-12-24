@@ -1,7 +1,7 @@
 ---
 updated: 2026-12-24
 branch: main
-history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli, 2026-12-24-appearance-page, 2026-12-24-one-store-per-app]
+history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli, 2026-12-24-appearance-page, 2026-12-24-one-store-per-app, 2026-12-24-library-values-unchanged]
 plan: docs/PLAN.md
 ---
 
@@ -34,6 +34,8 @@ need a person at the real window.
   and Remote actions, reload on focus.
 
 ## Done since last handoff
+- Page glow, badges and the Activity heading are the library's (record 2026-12-24-library-values-unchanged).
+  [verified] on sample data in headless Edge, dark and light, the Appearance tab with two other apps' looks included.
 - theme-kit 5.0.0, Settings page and Appearance page (R24, R25, AC19-AC21; records
   2026-12-24-appearance-page and 2026-12-24-one-store-per-app). [verified] in a debug window with trial folders:
   a change in Atlas reached the running YouTube Memoir page, and a change to its file showed in both, without a
