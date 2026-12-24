@@ -60,8 +60,9 @@ pane on the right.
   an uppercase 11 px title; `--hover` on the highlighted item; separators in `--line`. Checkbox items
   show a check in the icon slot and stay open when toggled.
 - Dropdowns: never a native `select` or `datalist`. Single choice uses `Select` (`src/app/Select.tsx`):
-  the menu with a check on the current item and counts as right hints. Triggers show keyboard
-  focus as a thin neutral ring, not the accent.
+  the menu with a check on the current item and counts as right hints.
+- Focus: one faint 1 px line, defined once at the top of `app.css` with `--focus-line`; components add
+  no focus style of their own. A tag being typed shows only its caret.
 - Row menu order: title, Open details; Run, Launch build; Open folder, VS Code, terminal, remote;
   Pin, Tags submenu (toggle known tags, New tag... opens the row's tag field), Filter by tag;
   Copy path. Items a project cannot do are left out, not disabled.

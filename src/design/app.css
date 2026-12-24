@@ -43,10 +43,14 @@ button,
 input,
 textarea {
   -webkit-tap-highlight-color: transparent;
-  outline-offset: 2px;
 }
-:focus-visible {
-  outline: 2px solid var(--accent, #a8ecd2);
+/* The only focus style; change --focus-line to restyle it everywhere. A row and the search box show it
+   for the control inside them, which then sets outline: 0. */
+:focus-visible,
+.row:has(.name:focus-visible),
+.search:focus-within {
+  outline: 1px solid var(--focus-line);
+  outline-offset: -1px;
 }
 h1,
 h2,
@@ -89,6 +93,7 @@ ul {
   --selected-line: color-mix(in srgb, var(--accent) 35%, transparent);
   --control: #ffffff0a;
   --hover: #ffffff14;
+  --focus-line: #ffffff2e;
   --pressed: #ffffff23;
   --danger: #ffb9c6;
   --shell: color-mix(in srgb, var(--surface-tint) 62%, #131614);
@@ -441,9 +446,6 @@ code,
   border: 1px solid var(--line);
   color: var(--muted);
 }
-.search:focus-within {
-  border-color: var(--accent);
-}
 .search input {
   flex: 1;
   min-width: 0;
@@ -542,10 +544,6 @@ kbd {
   background: var(--accent-fill);
   border-color: var(--selected-line);
 }
-.select:focus-visible {
-  outline: 1px solid #ffffff4d;
-  outline-offset: 0;
-}
 .select.sort {
   margin-left: auto;
 }
@@ -582,10 +580,6 @@ kbd {
   border-radius: 10px;
   cursor: pointer;
   transition: background-color 140ms ease;
-}
-.row:has(.name:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
 }
 .row:hover {
   background: var(--hover);
@@ -839,9 +833,6 @@ kbd {
 .tag-pill button:hover {
   color: var(--text);
 }
-.tag-pill button:focus-visible {
-  outline-offset: -2px;
-}
 /* A tag being typed: the same pill, lit up, with a caret. */
 .tag-pill.draft {
   anchor-name: --tag-draft;
@@ -995,7 +986,6 @@ kbd {
   padding-right: 8px;
   color: var(--muted);
   cursor: pointer;
-  outline-offset: 2px;
 }
 .menu-trigger[data-state="open"] {
   background: var(--hover);
@@ -1078,14 +1068,13 @@ kbd {
   height: 32px;
   padding: 0 8px;
   margin-left: -9px;
-  border: 1px solid var(--accent);
+  border: 1px solid transparent;
   border-radius: 8px;
   background: var(--well);
   color: var(--text);
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  outline: 0;
 }
 .title-row .path {
   font: 12px var(--mono);
@@ -1799,10 +1788,6 @@ kbd {
   border: 1px solid var(--line);
   background: var(--well);
   font-size: 12.5px;
-  outline: 0;
-}
-.input:focus {
-  border-color: var(--accent);
 }
 .records,
 .commits,
