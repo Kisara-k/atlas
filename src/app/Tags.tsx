@@ -70,7 +70,6 @@ function TagDraft({
   return (
     <>
       <label className="tag-pill draft">
-        <span aria-hidden>#</span>
         <input
           ref={input}
           className="tag-input"
@@ -118,7 +117,7 @@ function TagDraft({
             >
               {i === found.length && <span className="create">Create</span>}
               <span className="tag-pill">
-                <span className="tag-text">#{t}</span>
+                <span className="tag-text">{t}</span>
               </span>
             </div>
           ))}
@@ -160,11 +159,11 @@ export function Tags({
     >
       {tags.map((t) => (
         <span key={t} className="tag-pill">
-          <span className="tag-text">#{t}</span>
+          <span className="tag-text">{t}</span>
           <button
             type="button"
             aria-label={`Remove tag ${t}`}
-            data-tip={`Remove #${t}`}
+            data-tip={`Remove ${t}`}
             onClick={() => {
               setTags(
                 id,

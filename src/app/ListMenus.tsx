@@ -221,7 +221,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
                     <Check size={14} />
                   </ContextMenu.ItemIndicator>
                 </span>
-                <span className="menu-label">#{t}</span>
+                <span className="menu-label">{t}</span>
               </ContextMenu.CheckboxItem>
             ))}
             {known.length > 0 && <ContextMenu.Separator className="menu-sep" />}
@@ -252,7 +252,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
                     })
                   }
                 >
-                  #{t}
+                  {t}
                 </Item>
               ))}
             </ContextMenu.SubContent>
@@ -399,7 +399,7 @@ export function TagFilter({ counts }: { counts: [string, number][] }) {
     : filters.tags.length === 0
       ? "Any tag"
       : filters.tags.length <= 2
-        ? filters.tags.map((t) => `#${t}`).join(" ")
+        ? filters.tags.join(", ")
         : `${filters.tags.length} tags`;
   const toggle = (t: string, on: boolean) =>
     setFilters({ untagged: false, tags: on ? [...filters.tags, t] : filters.tags.filter((x) => x !== t) });
@@ -428,7 +428,7 @@ export function TagFilter({ counts }: { counts: [string, number][] }) {
                   <Check size={14} />
                 </DropdownMenu.ItemIndicator>
               </span>
-              <span className="menu-label">#{t}</span>
+              <span className="menu-label">{t}</span>
               <span className="menu-hint">{n}</span>
             </DropdownMenu.CheckboxItem>
           ))}

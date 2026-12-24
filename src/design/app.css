@@ -842,7 +842,7 @@ kbd {
 .tag-pill button:focus-visible {
   outline-offset: -2px;
 }
-/* A tag being typed: the same pill, lit up, with the caret after its #. */
+/* A tag being typed: the same pill, lit up, with a caret. */
 .tag-pill.draft {
   anchor-name: --tag-draft;
   padding: 0 6px;

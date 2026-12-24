@@ -42,9 +42,9 @@ pane on the right.
 - Rows and list items: transparent, `--hover` on hover, `--accent-fill` with `--selected-line` when
   selected.
 - Tags (`src/app/Tags.tsx`, the list and the detail panel): 18 px pills in the list, 24 px in the
-  detail panel, wrapping, then an always visible plus. The cross appears over the end of the hovered
+  detail panel, wrapping, without a #, then an always visible plus. The cross appears over the end of the hovered
   or focused tag, so nothing shifts. The plus turns into a tag being typed: the same pill in a
-  stronger tint with the caret after its #, growing with the text; never a box or a dark well.
+  stronger tint with a caret, growing with the text; never a box or a dark well.
   Enter or a comma adds it and starts the next, leaving keeps the text, Escape drops it, Backspace
   when empty removes the last tag. Suggestions show tags as pills, and an unknown name as "Create".
   Pattern grounded in Ant Design's dynamic tags and Mantine's TagsInput.
