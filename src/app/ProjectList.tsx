@@ -1,6 +1,13 @@
 import { ArrowDown, ArrowUp, GitBranch, Pin } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { COLUMNS, fitColumns, gridTemplate, moveColumnTo, type ColumnKey } from "../core/columns";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import {
+  COLUMNS,
+  fitColumns,
+  gridTemplate,
+  moveColumnTo,
+  type ColumnKey,
+  type RowSpace,
+} from "../core/columns";
 import {
   arrange,
   categoryLabel,
@@ -203,7 +210,17 @@ function Row({
 }
 
 /** Header cells; each optional column can be dragged onto another to reorder. */
-function ListHead({ count, columns, template }: { count: string; columns: ColumnKey[]; template: string }) {
+function ListHead({
+  ref,
+  count,
+  columns,
+  template,
+}: {
+  ref: Ref<HTMLDivElement>;
+  count: string;
+  columns: ColumnKey[];
+  template: string;
+}) {
   const layout = useStore((s) => s.columns);
   const setColumns = useStore((s) => s.setColumns);
   const [menuFor, setMenuFor] = useState<ColumnKey | null>(null);
@@ -228,6 +245,7 @@ function ListHead({ count, columns, template }: { count: string; columns: Column
   return (
     <HeaderMenu column={menuFor} fitted={columns}>
       <div
+        ref={ref}
         className={`list-head ${drag ? "reordering" : ""}`}
         style={{ gridTemplateColumns: template }}
         onContextMenu={(e) => {
@@ -279,18 +297,26 @@ function ListHead({ count, columns, template }: { count: string; columns: Column
   );
 }
 
-/** The list panel's width, measured. */
-function useWidth<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [width, setWidth] = useState(0);
+/** The room in a row, measured on the list's header, which has the rows' padding and gaps. Density and text
+ * size change the header's own size, so they are noticed as a new width is. */
+function useRowSpace() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [space, setSpace] = useState<RowSpace | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    const ro = new ResizeObserver(([e]) => {
+      const style = getComputedStyle(el);
+      setSpace({
+        width: e.contentRect.width,
+        gap: parseFloat(style.columnGap),
+        textScale: Number(style.getPropertyValue("--ui-text-scale")),
+      });
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return [ref, width] as const;
+  return [ref, space] as const;
 }
 
 export function ProjectList() {
@@ -304,8 +330,8 @@ export function ProjectList() {
   const select = useStore((s) => s.select);
   const listRef = useRef<HTMLUListElement>(null);
   const layout = useStore((s) => s.columns);
-  const [panelRef, width] = useWidth<HTMLElement>();
-  const columns = useMemo(() => (width ? fitColumns(layout, width) : []), [layout, width]);
+  const [headRef, space] = useRowSpace();
+  const columns = useMemo(() => (space ? fitColumns(layout, space) : []), [layout, space]);
   const template = gridTemplate(columns);
 
   const list = useMemo(
@@ -328,7 +354,7 @@ export function ProjectList() {
   };
 
   return (
-    <section className="panel list-panel glass" aria-label="Projects" ref={panelRef}>
+    <section className="panel list-panel glass" aria-label="Projects">
       <div className="filters">
         <div className="category-bar">
           <ToggleBar
@@ -391,6 +417,7 @@ export function ProjectList() {
         </div>
       </div>
       <ListHead
+        ref={headRef}
         count={
           list.length === projects.length
             ? plural(list.length, "project")

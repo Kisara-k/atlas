@@ -64,12 +64,18 @@ function openLink(e: MouseEvent, url: string) {
   if (e.ctrlKey) void useStore.getState().act("", () => api.openUrl(url));
 }
 
-/** The terminal's colors from the page's tokens, since it draws outside of CSS. */
-function terminalColors() {
+/** The terminal's font and colors from the page's tokens, since xterm needs their values. */
+function terminalLook() {
   const color = (name: string) => readColor(`--app-term-${name}`);
   // Programs write errors in either red.
   const danger = readColor("--ui-danger");
-  return {
+  const probe = document.createElement("span");
+  probe.style.font = "var(--ui-text-sm) var(--ui-font-mono)";
+  document.body.append(probe);
+  const { fontFamily, fontSize } = getComputedStyle(probe);
+  const font = { fontFamily, fontSize: parseFloat(fontSize) };
+  probe.remove();
+  const theme = {
     background: color("bg"),
     foreground: color("text"),
     cursor: color("text"),
@@ -81,6 +87,12 @@ function terminalColors() {
     brightRed: danger,
     magenta: color("magenta"),
   };
+  return { ...font, theme };
+}
+
+/** Fills the panel with as many rows and columns as fit; a hidden terminal waits until it is shown. */
+export function fitTerm({ fit, element }: Term) {
+  if (element.clientHeight > 0) fit.fit();
 }
 
 /** Open terminals follow the look: a new stylesheet, or another mode under the same one. */
@@ -90,15 +102,17 @@ export function followLook() {
     const now = appearance.snapshot();
     if (now.applied === last.applied && now.mode === last.mode) return;
     last = now;
-    const theme = terminalColors();
-    for (const { term } of terms.values()) term.options.theme = theme;
+    const look = terminalLook();
+    for (const t of terms.values()) {
+      t.term.options = look;
+      fitTerm(t);
+    }
   });
 }
 
 function createTerm(key: string): Term {
   const term = new Terminal({
-    fontFamily: '"Cascadia Mono", "Cascadia Code", Consolas, monospace',
-    fontSize: 12.5,
+    ...terminalLook(),
     lineHeight: 1.2,
     scrollback: 5000,
     cursorBlink: false,
@@ -106,7 +120,6 @@ function createTerm(key: string): Term {
     linkHandler: { activate: openLink },
     // A program picks its own colors; they stay readable in light and dark.
     minimumContrastRatio: 4.5,
-    theme: terminalColors(),
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
@@ -147,6 +160,8 @@ function createTerm(key: string): Term {
     true,
   );
   // Ctrl+C copies when text is selected and interrupts otherwise; Ctrl+V pastes (the browser does it).
+  // Ctrl with plus, minus and 0 zooms Atlas from here too, since a terminal has no code for them. Ctrl+_
+  // (undo in many shells) has one, so xterm keeps it.
   term.attachCustomKeyEventHandler((e) => {
     if (!e.ctrlKey || e.altKey) return true;
     const k = e.key.toLowerCase();

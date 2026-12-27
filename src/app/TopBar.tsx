@@ -54,9 +54,10 @@ export function TopBar() {
             key={key}
             type="button"
             aria-current={view === key ? "page" : undefined}
+            data-tooltip={label}
             onClick={() => setView(key)}
           >
-            <Icon size={15} aria-hidden /> {label}
+            <Icon size={15} aria-hidden /> <span className="bar-label">{label}</span>
           </button>
         ))}
       </nav>
@@ -110,7 +111,7 @@ export function TopBar() {
             data-tooltip={terminal ? "Hide terminal" : "Show terminal"}
             onClick={() => useSessions.getState().setOpen(!terminal)}
           >
-            <SquareTerminal size={15} aria-hidden /> Terminal
+            <SquareTerminal size={15} aria-hidden /> <span className="bar-label">Terminal</span>
             {running > 0 && (
               <span className="badge good" aria-label={`${running} running`}>
                 {running}
@@ -126,7 +127,7 @@ export function TopBar() {
           data-tooltip="Reload all projects (F5)"
         >
           <RefreshCw size={15} className={loading ? "spin" : ""} aria-hidden />
-          {loading ? "Reading" : "Reload"}
+          <span className="bar-label">{loading ? "Reading" : "Reload"}</span>
         </button>
         <button
           type="button"

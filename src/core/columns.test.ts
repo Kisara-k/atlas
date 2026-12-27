@@ -8,7 +8,6 @@ import {
   moveColumn,
   moveColumnTo,
   normalizeLayout,
-  ROW_PADDING,
   toggleColumn,
 } from "./columns";
 
@@ -31,11 +30,16 @@ describe("column layout (AC11)", () => {
   });
 
   it("drops the lowest-priority columns when narrow", () => {
-    expect(fitColumns(DEFAULT_LAYOUT, 2000)).toEqual(DEFAULT_ORDER);
-    expect(fitColumns(DEFAULT_LAYOUT, 620)).toEqual(["git", "tags", "time"]);
-    expect(fitColumns(DEFAULT_LAYOUT, 600)).toEqual(["git", "time"]);
-    expect(fitColumns(DEFAULT_LAYOUT, 400)).toEqual(["time"]);
-    expect(fitColumns(DEFAULT_LAYOUT, MAIN_MIN + ROW_PADDING)).toEqual([]);
-    expect(gridTemplate(["git", "time"])).toBe("minmax(0, 1fr) 128px 76px");
+    const fit = (width: number, gap = 10, textScale = 1) =>
+      fitColumns(DEFAULT_LAYOUT, { width, gap, textScale });
+    expect(fit(2000)).toEqual(DEFAULT_ORDER);
+    expect(fit(590)).toEqual(["git", "tags", "time"]);
+    expect(fit(570)).toEqual(["git", "time"]);
+    expect(fit(370)).toEqual(["time"]);
+    expect(fit(MAIN_MIN)).toEqual([]);
+    // Compact leaves room for more, larger text for less.
+    expect(fit(570, 7)).toEqual(["git", "tags", "time"]);
+    expect(fit(590, 10, 1.3)).toEqual(["git", "time"]);
+    expect(gridTemplate(["time"])).toBe("minmax(0, 1fr) calc(76px * var(--ui-text-scale))");
   });
 });

@@ -3,7 +3,7 @@ import { ChevronDown, ExternalLink, Play, RotateCw, Square, X } from "lucide-rea
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { api } from "../core/api";
 import { stepsText } from "../core/filter";
-import { isRunning, termOf, useSessions, type Session } from "./sessions";
+import { fitTerm, isRunning, termOf, useSessions, type Session } from "./sessions";
 import { useStore } from "./store";
 
 const MIN = 140;
@@ -32,7 +32,7 @@ export function TerminalPanel() {
     const t = key ? termOf(key) : undefined;
     if (!el || !t) return;
     el.replaceChildren(t.element);
-    const fit = () => el.clientHeight > 0 && t.fit.fit();
+    const fit = () => fitTerm(t);
     fit();
     t.term.focus();
     const seen = new ResizeObserver(fit);

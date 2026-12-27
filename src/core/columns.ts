@@ -5,7 +5,7 @@ export type ColumnKey = "git" | "tags" | "spark" | "plan" | "time";
 export interface ColumnDef {
   key: ColumnKey;
   label: string;
-  /** Fixed track width in px. */
+  /** Track width in px at text size 100%; it grows with the text. */
   width: number;
   /** Right-aligned content (times). */
   end?: boolean;
@@ -71,16 +71,21 @@ export function moveColumnTo(
   return { ...l, order };
 }
 
-/** Layout constants of the list row, in px (see `.row` and `.list-head` in app.css). */
+/** The project name's least width in px at text size 100%. */
 export const MAIN_MIN = 220;
-export const ROW_GAP = 10;
-export const ROW_PADDING = 32;
 
-/** The visible columns, in order, that fit beside the project name in a list `width` px wide. */
-export function fitColumns(l: ColumnLayout, width: number): ColumnKey[] {
+/** What a row offers, measured on the page: its inner width, the gap between columns and the text's scale. */
+export interface RowSpace {
+  width: number;
+  gap: number;
+  textScale: number;
+}
+
+/** The visible columns, in order, that fit beside the project name. */
+export function fitColumns(l: ColumnLayout, { width, gap, textScale }: RowSpace): ColumnKey[] {
   let shown = l.order.filter((k) => !l.hidden.includes(k));
   const need = (cols: ColumnKey[]) =>
-    MAIN_MIN + ROW_PADDING + cols.reduce((sum, k) => sum + COLUMNS[k].width + ROW_GAP, 0);
+    cols.reduce((sum, k) => sum + COLUMNS[k].width * textScale + gap, MAIN_MIN * textScale);
   for (const drop of DROP_ORDER) {
     if (need(shown) <= width) break;
     shown = shown.filter((k) => k !== drop);
@@ -89,5 +94,7 @@ export function fitColumns(l: ColumnLayout, width: number): ColumnKey[] {
 }
 
 export function gridTemplate(cols: ColumnKey[]): string {
-  return ["minmax(0, 1fr)", ...cols.map((k) => `${COLUMNS[k].width}px`)].join(" ");
+  return ["minmax(0, 1fr)", ...cols.map((k) => `calc(${COLUMNS[k].width}px * var(--ui-text-scale))`)].join(
+    " ",
+  );
 }

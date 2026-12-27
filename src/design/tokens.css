@@ -3,9 +3,13 @@
   /* Again in the area that shows another app, from that app's colors and mode. */
   :root,
   [data-theme-scope] {
-    --app-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
-    --app-gutter: clamp(12px, 1.4vw, 22px);
-    --app-gap: 14px;
+    --app-gutter: clamp(var(--ui-space-lg), 1.4vw, var(--ui-space-2xl));
+    --app-gap: var(--ui-space-lg); /* between panels, and around them */
+    --app-row-height: calc(52px - 8px * var(--ui-compact)); /* a project in the list */
+    --app-theme-row-height: calc(48px - 8px * var(--ui-compact)); /* an app on the Appearance page */
+    --app-tools-height: calc(50px - 6px * var(--ui-compact));
+    --app-tab-height: calc(36px - 6px * var(--ui-compact));
+    --app-cmd-label-width: calc(92px * var(--ui-text-scale));
     --app-group-bg: var(--t-raised); /* a box inside a panel */
     --app-group-radius: var(--t-radius-sm);
     --app-code-radius: var(--t-radius-xs);

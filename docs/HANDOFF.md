@@ -1,7 +1,7 @@
 ---
-updated: 2026-12-24
+updated: 2026-12-27
 branch: main
-history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli, 2026-12-24-appearance-page, 2026-12-24-one-store-per-app, 2026-12-24-library-values-unchanged]
+history: [2026-12-13-tauri-react-stack, 2026-12-13-read-conventions-git-cli, 2026-12-24-appearance-page, 2026-12-24-one-store-per-app, 2026-12-24-library-values-unchanged, 2026-12-27-density-text-zoom]
 plan: docs/PLAN.md
 ---
 
@@ -34,6 +34,10 @@ need a person at the real window.
   and Remote actions, reload on focus.
 
 ## Done since last handoff
+- theme-kit 5.2.0: density, font, text size and zoom (record 2026-12-27-density-text-zoom). [verified] in a release
+  window with trial folders: zoom by key and setting, kept after a restart; another app's zoom leaves Atlas alone; the
+  terminal's rows and columns match its shell's at every size. [verified] on sample data: every page at comfortable,
+  compact, text 130%, zoom 70 and 150%. [unverified] a real keyboard; moving the window between displays while zoomed.
 - Page glow, badges and the Activity heading are the library's (record 2026-12-24-library-values-unchanged).
   [verified] on sample data in headless Edge, dark and light, the Appearance tab with two other apps' looks included.
 - theme-kit 5.0.0, Settings page and Appearance page (R24, R25, AC19-AC21; records
