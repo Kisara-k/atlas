@@ -3,6 +3,7 @@
 // only; corners, borders, mode, contrast, transparency, density, text and presets work as in the app.
 // A browser zooms the page itself, so only two of the other apps offer Zoom.
 import {
+  DENSITY,
   edgeColor,
   type AppearanceSettings,
   type AppearanceState,
@@ -150,7 +151,7 @@ function cssOf(a: App): string {
       --t-radius-xs: ${e.radius * 0.5}px; --t-field-radius: ${e.field_corners}px; --t-button-radius: ${e.button_corners}px;
       --t-control-radius: var(--t-field-radius); --t-outline: ${edgeColor(e.panel_border)};
       --t-field-border-color: ${edgeColor(e.field_border)}; --t-button-border-color: ${edgeColor(e.button_border)};
-      --t-compact: ${s.density === "compact" ? 1 : 0}; --t-text-scale: ${s.text_size / 100}; ${font} ${motion} }`,
+      --t-compact: ${DENSITY[s.density]}; --t-text-scale: ${s.text_size / 100}; ${font} ${motion} }`,
     ...(s.mode === "system"
       ? (["light", "dark"] as const).map((m) => `@media (prefers-color-scheme: ${m}) { ${block(m)} }`)
       : [block(s.mode)]),
