@@ -3,8 +3,7 @@
   /* Again in the area that shows another app, from that app's colors and mode. */
   :root,
   [data-theme-scope] {
-    --app-gutter: clamp(var(--ui-space-lg), 1.4vw, var(--ui-space-2xl));
-    --app-gap: var(--ui-space-lg); /* between panels, and around them */
+    --app-gap: var(--ui-space-lg); /* between panels, and the same on every side of the window */
     --app-row-height: calc(52px - 8px * var(--ui-compact)); /* a project in the list */
     --app-theme-row-height: calc(48px - 8px * var(--ui-compact)); /* an app on the Appearance page */
     --app-tools-height: calc(50px - 6px * var(--ui-compact));

@@ -80,7 +80,7 @@
     flex-direction: column;
     gap: var(--app-gap);
     height: 100%;
-    padding: var(--app-gap) var(--app-gutter);
+    padding: var(--app-gap);
     font-size: var(--ui-text-md);
   }
   .glass {
@@ -234,7 +234,7 @@
     align-items: center;
     gap: var(--app-gap);
     flex: none;
-    padding: var(--ui-space-sm) var(--ui-space-md) var(--ui-space-sm) var(--ui-space-lg);
+    padding: var(--ui-space-sm) var(--ui-space-sm) var(--ui-space-sm) var(--ui-space-lg);
   }
   .brand {
     display: flex;
@@ -354,16 +354,12 @@
     color: var(--t-text);
     background: var(--ui-button-bg-hover);
   }
-  .window-controls .close:hover {
-    color: var(--ui-on-danger-fill);
-    background: var(--ui-danger-fill);
-  }
   .window-controls .restore {
     transform: scaleX(-1);
   }
   .drag-strip {
     position: absolute;
-    inset: calc(-1 * var(--app-gap) - 1px) calc(-1 * var(--app-gutter)) auto;
+    inset: calc(-1 * var(--app-gap) - 1px) calc(-1 * var(--app-gap)) auto;
     height: var(--app-gap);
   }
 

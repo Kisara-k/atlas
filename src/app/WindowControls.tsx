@@ -32,7 +32,7 @@ export function WindowControls() {
       >
         {maximized ? <Copy size={12} className="restore" aria-hidden /> : <Square size={11} aria-hidden />}
       </button>
-      <button type="button" className="close" aria-label="Close" onClick={() => void win.close()}>
+      <button type="button" aria-label="Close" onClick={() => void win.close()}>
         <X size={14} aria-hidden />
       </button>
     </div>

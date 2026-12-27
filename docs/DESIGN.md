@@ -13,7 +13,7 @@ The layout follows dense list-and-detail working tools: a scannable table of pro
 tabbed detail pane on the right.
 
 ## Tokens only Atlas has
-- `--app-gutter`, `--app-gap` and the heights of rows, tabs and the Appearance page's tools: from the kit's spacing
+- `--app-gap` (between panels and on every side of the window) and the heights of rows, tabs and the Appearance page's tools: from the kit's spacing
   or its `--ui-compact`, so all follow Density. An edge that must match another adds up the same steps.
 - `--app-tone-1` to `-8`: projects in the activity view and app letters, by position (`tones.ts`).
 - `--app-type-*`: commit types without a status color. The rest use theme-kit's: feat success, fix danger,
