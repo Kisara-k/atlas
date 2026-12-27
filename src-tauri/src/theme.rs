@@ -251,6 +251,8 @@ mod tests {
         );
         assert!(list[1].error.is_some() && list[2].error.is_some());
         assert_eq!(list[0].state.as_ref().unwrap()["settings"]["mode"], "light");
+        let zoomed = |i: usize| list[i].state.as_ref().unwrap()["zoom_available"] == true;
+        assert!(!zoomed(0) && zoomed(3), "Zoom is offered only where the app's manifest says so");
 
         // Shown with its defaults until something changes.
         let file = data.join("apps/alpha-app/appearance.toml");

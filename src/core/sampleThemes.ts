@@ -1,6 +1,7 @@
 // Invented apps for the Appearance page in a plain browser. Colors come from sample-themes.json, which
 // the Rust kit wrote (`write_sample_themes` in theme.rs), so a color picked here changes the setting
-// only; corners, borders, mode, contrast, transparency and presets work as in the app.
+// only; corners, borders, mode, contrast, transparency, density, text and presets work as in the app.
+// A browser zooms the page itself, so only two of the other apps offer Zoom.
 import {
   edgeColor,
   type AppearanceSettings,
@@ -27,6 +28,7 @@ interface App {
   preset: string | null;
   synced: boolean;
   palette: HexColor[];
+  zoom: boolean;
 }
 
 const settingsOf = (look: LookId) => looks[look].settings as AppearanceSettings;
@@ -38,6 +40,7 @@ const app = (project: string | null, look: LookId, preset: LookId | null, more: 
   preset,
   synced: false,
   palette: [],
+  zoom: false,
   ...more,
 });
 
@@ -61,10 +64,13 @@ let presets: Preset[] = [
 ];
 const apps = new Map<string, App>([
   ["dev.local.atlas", app(null, "atlas", null)],
-  ["beacon", app("Apps/beacon", "graphite", "graphite", { synced: true })],
+  ["beacon", app("Apps/beacon", "graphite", "graphite", { synced: true, zoom: true })],
   [
     "harbor",
-    app("Apps/harbor", "tempo", "tempo", { settings: { ...settingsOf("tempo"), radius: 2, mode: "light" } }),
+    app("Apps/harbor", "tempo", "tempo", {
+      settings: { ...settingsOf("tempo"), radius: 2, mode: "light" },
+      zoom: true,
+    }),
   ],
   ["ledger", app("Apps/ledger", "glass-green", null)],
 ]);
@@ -117,6 +123,7 @@ function stateOf(a: App): AppearanceState {
     })),
     palette: a.palette,
     transparency_available: true,
+    zoom_available: a.zoom,
     warnings: [],
     paths: { settings: "C:\\Sample\\appearance.toml", presets: "C:\\Sample\\presets" },
   };
@@ -136,12 +143,14 @@ function cssOf(a: App): string {
     const status = `--t-status-mix: ${s.contrast === "more" ? 50 : 0}%;`;
     return `:root { --t-mode: ${mode}; color-scheme: ${mode}; --t-blur: ${blur}; ${status} ${roles.join(" ")} }`;
   };
+  const font = s.font === "system" ? "" : `--t-font: "${s.font}";`;
   const motion = s.animations === "system" ? "" : `--t-motion: ${s.animations === "on" ? 1 : 0};`;
   return [
     `:root { --t-radius: ${e.radius}px; --t-radius-lg: ${e.radius * 1.5}px; --t-radius-sm: ${e.radius * 0.625}px;
       --t-radius-xs: ${e.radius * 0.5}px; --t-field-radius: ${e.field_corners}px; --t-button-radius: ${e.button_corners}px;
       --t-control-radius: var(--t-field-radius); --t-outline: ${edgeColor(e.panel_border)};
-      --t-field-border-color: ${edgeColor(e.field_border)}; --t-button-border-color: ${edgeColor(e.button_border)}; ${motion} }`,
+      --t-field-border-color: ${edgeColor(e.field_border)}; --t-button-border-color: ${edgeColor(e.button_border)};
+      --t-compact: ${s.density === "compact" ? 1 : 0}; --t-text-scale: ${s.text_size / 100}; ${font} ${motion} }`,
     ...(s.mode === "system"
       ? (["light", "dark"] as const).map((m) => `@media (prefers-color-scheme: ${m}) { ${block(m)} }`)
       : [block(s.mode)]),

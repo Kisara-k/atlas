@@ -1,5 +1,6 @@
 {
   "app": "dev.local.atlas",
+  "zoom": true,
   "defaults": {
     "mode": "dark",
     "accent": "#5fd3a8",

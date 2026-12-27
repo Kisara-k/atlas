@@ -314,8 +314,9 @@ async fn app_theme(
     blocking(move || themes.handle(&app, &op, &args)).await
 }
 
-/// The window's own background, seen while it is resized, follows Atlas's look.
-fn follow_background(app: &tauri::AppHandle) {
+/// What of Atlas's look the page cannot set itself: the window's own background, seen while it is resized,
+/// and its zoom.
+fn follow_look(app: &tauri::AppHandle) {
     let (Some(window), Some(themes)) = (app.get_webview_window("main"), app.try_state::<Arc<Themes>>())
     else {
         return;
@@ -323,6 +324,7 @@ fn follow_background(app: &tauri::AppHandle) {
     let dark = window.theme().map_or_else(|_| theme::system_dark(), |t| t == Theme::Dark);
     let (r, g, b) = theme::background(themes.own(), dark);
     let _ = window.set_background_color(Some(Color(r, g, b, 255)));
+    let _ = window.set_zoom(theme_kit::service::zoom(themes.own()));
 }
 
 /// Where Atlas keeps its settings, and the folder that stands in for every app's own appearance
@@ -355,7 +357,7 @@ pub fn run() {
             let themes = Themes::open(appearance, move |app, version| {
                 let _ = handle.emit("theme-version", serde_json::json!({ "app": app, "version": version }));
                 if handle.try_state::<Arc<Themes>>().is_some_and(|t| t.own().app() == app) {
-                    follow_background(&handle);
+                    follow_look(&handle);
                 }
             })?;
             let (r, g, b) = theme::background(themes.own(), theme::system_dark());
@@ -369,11 +371,12 @@ pub fn run() {
                 .background_color(Color(r, g, b, 255))
                 .initialization_script(first_paint)
                 .build()?;
+            follow_look(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
             if let WindowEvent::ThemeChanged(_) = event {
-                follow_background(window.app_handle());
+                follow_look(window.app_handle());
             }
         })
         .invoke_handler(tauri::generate_handler![
