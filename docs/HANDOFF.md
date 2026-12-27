@@ -34,7 +34,7 @@ need a person at the real window.
   and Remote actions, reload on focus.
 
 ## Done since last handoff
-- theme-kit 5.2.0: density, font, text size and zoom (record 2026-12-27-density-text-zoom). [verified] in a release
+- theme-kit 5.2.2: density, font, text size and zoom (record 2026-12-27-density-text-zoom). [verified] in a release
   window with trial folders: zoom by key and setting, kept after a restart; another app's zoom leaves Atlas alone; the
   terminal's rows and columns match its shell's at every size. [verified] on sample data: every page at comfortable,
   compact, text 130%, zoom 70 and 150%. [unverified] a real keyboard; moving the window between displays while zoomed.
