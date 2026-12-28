@@ -63,6 +63,8 @@ let presets: Preset[] = [
     settings: { ...settingsOf("tempo"), radius: 4 },
   },
 ];
+const originals = new Map(presets.map((p) => [p.id, { ...p }]));
+const edited = new Set<string>();
 const apps = new Map<string, App>([
   ["dev.local.atlas", app(null, "atlas", null)],
   ["beacon", app("Apps/beacon", "graphite", "graphite", { synced: true, zoom: true })],
@@ -119,6 +121,7 @@ function stateOf(a: App): AppearanceState {
       id,
       name,
       built_in,
+      edited: built_in && edited.has(id),
       accent: settings.accent,
       surface: settings.surface,
     })),
@@ -175,7 +178,10 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
     case "patch": {
       const settings = { ...a.settings, ...(args.settings as Partial<AppearanceSettings> | undefined) };
       change(a, settings);
-      if (preset && a.synced) preset.settings = settings;
+      if (preset && a.synced) {
+        preset.settings = settings;
+        edited.add(preset.id);
+      }
       const gone = (args.palette_remove as HexColor[]) ?? [];
       const all = [...a.palette, ...((args.palette_add as HexColor[]) ?? [])];
       a.palette = [...new Set(all)].filter((c) => !gone.includes(c));
@@ -201,7 +207,22 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
       break;
     }
     case "rename_preset":
-      if (named) named.name = String(args.name);
+      if (named) {
+        named.name = String(args.name);
+        edited.add(named.id);
+      }
+      break;
+    case "save_preset":
+      if (preset) {
+        Object.assign(preset, { settings: a.settings, look: a.look });
+        edited.add(preset.id);
+      }
+      break;
+    case "reset_preset":
+      if (named) {
+        Object.assign(named, originals.get(named.id));
+        edited.delete(named.id);
+      }
       break;
     case "delete_preset":
       presets = presets.filter((p) => p !== named);
