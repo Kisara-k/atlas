@@ -42,7 +42,7 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Button | `<button class="btn">`, plus `primary`, `ghost`, `danger`, `small`, `icon` | |
 | Button that stays on | `<button class="btn" aria-pressed>` | Accent text on a pale accent fill while on |
 | Text field | `<input class="input">` | `aria-invalid="true"` shows the error edge |
-| Dropdown | `<Select value onChange options={[{ value, label }]}>` | Opens on press. Up/Down, PageUp/PageDown, Home/End, Enter or Space, Escape, and typing jumps to an option. Never a `<select>` |
+| Dropdown | `<Select value onChange options={[{ value, label }]}>` | Opens on press. Up/Down, PageUp/PageDown, Home/End, Enter or Space, Escape, and typing jumps to an option. An option with `action` does something instead, below a line. Never a `<select>` |
 | Searchable dropdown | `<Combobox value onChange options={[{ value, label }]}>` | For a list too long to scroll, such as time zones. Type to filter (spaces match `_` and `/`), Up/Down, PageUp/PageDown, Enter, Escape. ARIA combobox with a listbox popover |
 | Number field | `<NumberField value onChange min max unit="days">` | `decimals` for places, `optional` for a field that can be empty (null). Up/Down, PageUp/PageDown, Home/End; hold a button to repeat. The unit sits inside the field, not in the label |
 | Slider | `<Slider value onChange onPreview min max unit="px">` | `onPreview` runs while dragging and saves nothing; `onChange` runs once on release or after typing |
@@ -50,7 +50,7 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Checkbox, radio | plain `<input type="checkbox">`, `<input type="radio">` | Styled without a class; `<label class="check">` for the text |
 | Level slider | `<LevelSlider aria-label="Density" value onChange levels={[{ value, label, marked }]}>` | Steps with names. The chosen name stands beside it; `marked` levels are also named under the track. `onChange` runs once, on release |
 | Linked sliders | `<LinkedSliders what="corner rounding" min max unit rows={[{ label, value, linked, onChange, onPreview }]}>` | Linked rows move along while one is dragged. `onChange(null)` links a row again |
-| Label and control row | `<FieldRow label id htmlFor note>` | Every control starts on one left edge, `--ui-label-width` in, and ends where a slider or the value beside it ends. Boxes sit 1px further left, because their faint border makes them look indented. Several things after the label go in one `.field-fill` |
+| Label and control row | `<FieldRow label id htmlFor note>` | Rows go in a `.field-rows` container: in a narrow panel its sliders, and what ends with them, get shorter before a row wraps. Every control starts on one left edge, `--ui-label-width` in, and ends where a slider or the value beside it ends. Boxes sit 1px further left, because their faint border makes them look indented. Several things after the label go in one `.field-fill` |
 | Toggle bar | `<ToggleBar value onChange options={[{ value, label }]}>` | The highlight glides to the chosen button and reaches the bar's edge |
 | Color circle | `<button class="swatch" aria-pressed>` in `.swatches` | The ring of the chosen one is inside the circle |
 | Row, tile or tag that is a link or label | add `.pressable` | Shrinks when pressed; buttons do without it |
@@ -60,6 +60,7 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Menu | `.menu` of `.menu-item` inside a popover | |
 | Date field | `<DateField label value onChange>` | "YYYY-MM-DD" by typing or from the calendar. `<Calendar value onPick>` alone goes inside a popover |
 | Time field | `<TimeField value onChange step>` | "HH:MM"; takes 9, 930 and 9:30. Up/Down, PageUp/PageDown |
+| Question or short form in a popover | `<div popover role="dialog" class="popover popover-form">` | A `<strong>` title, text, `.btn.choice` for choices with a second line, and `.popover-actions` last |
 | Custom color | `<SavedColorMenu label selection seed onSelect>` in `.swatches` | Colors saved here are the app's palette |
 | Panel | `.card`, `.card-head`, `.subhead`, `.row`, `.stack` | |
 | Title | `.page-title`, `.section-title`, `.card-title`, `.subhead`, or `font: var(--ui-title-<page, section, card or group>)` | By what it heads, whatever its tag |

@@ -170,7 +170,7 @@
     --ui-label-width: calc(132px * var(--ui-text-room)); /* the label in a label and control row, so controls share a left edge */
     /* Controls in such a row end at one of two places: where a slider ends, or where the value beside it does. */
     --ui-slider-width: calc(220px * var(--ui-text-room));
-    --ui-slider-value-width: calc(66px * var(--ui-text-room));
+    --ui-slider-value-width: calc(54px * var(--ui-text-room)); /* three digits and a unit */
     --ui-control-width: calc(var(--ui-slider-width) + var(--ui-space-md) + var(--ui-slider-value-width));
     --ui-control-height: calc(30px - 4px * var(--ui-compact));
     --ui-control-height-sm: calc(26px - 4px * var(--ui-compact));

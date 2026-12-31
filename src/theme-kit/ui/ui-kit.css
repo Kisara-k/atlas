@@ -202,13 +202,22 @@
      and what is as wide as a slider reaches as far past the other end. */
   .field-row > .field-label + :is(.combobox, .seg, .input, .stepper, .date-field, .swatches),
   .field-row > .field-fill > :is(.combobox, .input):first-child { margin-inline-start: calc(-1 * var(--ui-border-width)); }
-  .field-row > .field-label + :is(.combobox.select, .seg),
+  .field-row > .field-label + .combobox.select,
   .field-row > .field-fill > :is(.combobox.select, .input):first-child {
     width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); margin-inline-end: calc(-1 * var(--ui-border-width));
   }
-  .field-row > .field-label + .seg { width: auto; min-width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); } /* more or longer choices make it wider */
-  .field-row > .seg button { flex: 1 0 0; }
+  .field-row > .field-label + .seg { flex: none; min-width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); margin-inline-end: calc(-1 * var(--ui-border-width)); } /* more or longer choices make it wider */
+  .field-row > .seg button { flex: 1 0 auto; min-width: max-content; }
   .field-row > .field-label + .combobox:not(.select) { width: calc(var(--ui-control-width) + var(--ui-border-width)); }
+  .field-row > .muted:not(.field-note) { flex: 1 1 0; min-width: 88px; } /* a note stays beside its control, on more lines if it must */
+  /* Around the rows of one panel. In a narrow panel the sliders, and all that end with them, get shorter
+     together, down to 72px, and labels a little; only below that does a row wrap. The room left is for the value and a link toggle. */
+  .field-rows {
+    container-type: inline-size;
+    --ui-label-width: clamp(116px * var(--ui-text-room), 36cqi, 132px * var(--ui-text-room));
+    --ui-slider-width: clamp(72px, 100cqi - var(--ui-label-width) - 2 * var(--ui-space-lg) - var(--ui-space-md) - var(--ui-slider-value-width) - 22px, 220px * var(--ui-text-room));
+    --ui-control-width: calc(var(--ui-slider-width) + var(--ui-space-md) + var(--ui-slider-value-width));
+  }
   /* Several things after the label: they wrap in their own column, not below the label. */
   .field-fill { flex: 1; min-width: min(100%, var(--ui-slider-width)); }
   .row.field-fill { column-gap: var(--ui-space-md); }
@@ -292,14 +301,17 @@
   .slider:focus-visible::-webkit-slider-thumb { outline: var(--ui-focus-line); outline-offset: var(--ui-focus-offset); }
   .slider:focus-visible::-moz-range-thumb { outline: var(--ui-focus-line); outline-offset: var(--ui-focus-offset); }
   .slider:disabled { opacity: var(--ui-disabled-opacity); cursor: default; }
-  .slider-value.stepper { width: calc(var(--ui-slider-value-width) + var(--slider-extra, 0) * 1ch); } /* longer numbers and units get more room */
+  .slider-value.stepper { --stepper-end: 6px; flex: none; width: calc(var(--ui-slider-value-width) + var(--slider-extra, 0) * 1ch); } /* longer numbers and units get more room */
+  .slider-value.stepper .input { padding-inline: 4px calc(var(--stepper-end) + var(--stepper-unit) + 3px); }
 
   /* Level slider (LevelSlider.tsx): named steps. A mark per level on the track; a named one reaches down to its name, so the thumb never hides it.
      --at is a level's place, 0 to 1; the thumb's middle travels the track less one thumb. */
   .level-slider { position: relative; display: inline-flex; align-items: center; gap: var(--ui-space-md); }
   .field-row:has(.level-slider) { margin-bottom: calc(var(--ui-text-sm) * var(--ui-line-height) + 4px); } /* the names hang below, so the label lines up with the track */
   .level-slider .slider { --slider-fill: calc(var(--ui-slider-thumb-size) / 2 + var(--at) * (100% - var(--ui-slider-thumb-size))); }
-  .level-track { position: relative; display: grid; }
+  .level-track { position: relative; display: grid; width: var(--ui-slider-width); container-type: inline-size; }
+  .level-track .slider { width: 100%; }
+  @container (max-width: 13em) { .level-names { display: none; } } /* no room; the chosen name is beside the track */
   .level-dot {
     position: absolute; top: calc(50% - 4px); left: calc(var(--ui-slider-thumb-size) / 2 + var(--at) * (100% - var(--ui-slider-thumb-size)));
     margin-left: -1px; height: 8px; pointer-events: none;
@@ -402,8 +414,19 @@
   }
   .menu-item:active { background: var(--t-accent-subtle); }
   .menu-item:is(:hover, :focus-visible) { background: var(--ui-menu-item-bg-hover); color: var(--t-text); outline: none; }
+  .menu-item.menu-action { position: relative; margin-top: calc(2 * var(--ui-space-2xs)); }
+  .menu-item.menu-action::before { content: ""; position: absolute; inset: calc(-1 * var(--ui-space-2xs)) 0 auto; border-top: var(--ui-border-width) solid var(--t-line); }
   .menu-item.danger { color: var(--ui-danger); }
   .menu-item svg { width: var(--ui-icon-md); height: var(--ui-icon-md); flex: none; }
+
+  /* A short question or form in a popover: a title, text, and its buttons at the end. */
+  .popover-form { width: calc(300px * var(--ui-text-room)); padding: var(--ui-space-lg); }
+  .popover-form:popover-open, .popover-form form { display: grid; gap: var(--ui-space-md); }
+  .popover-form p { margin: 0; color: var(--t-text-2); font-size: var(--ui-text-sm); }
+  .popover-form .input { width: 100%; }
+  .popover-actions { display: flex; justify-content: flex-end; gap: var(--ui-space-sm); }
+  .btn.choice { display: grid; justify-content: start; justify-items: start; gap: 0; height: auto; padding-block: var(--ui-space-xs); text-align: start; white-space: normal; }
+  .btn.choice span { color: var(--t-text-2); font-size: var(--ui-text-sm); font-weight: var(--ui-weight-normal); }
 
   /* Calendar (Calendar.tsx) ---------------------------------------------------------------------- */
   .calendar { display: grid; gap: var(--ui-space-xs); width: max-content; }

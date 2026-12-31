@@ -41,7 +41,7 @@
     "settings": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Settings that have a value. A setting left out is \"none\": a preset leaves the app's own value alone, and an app falls back to the default.",
+      "description": "Settings that have a value. A setting left out has its default value.",
       "properties": {
         "mode": {
           "enum": [

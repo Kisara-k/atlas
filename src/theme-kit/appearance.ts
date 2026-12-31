@@ -273,7 +273,7 @@ export function createAppearance(backend: Backend, options: { scope?: string } =
     /** Save every setting as a new preset and select it. */
     createPreset: (name: string) => send('create_preset', { name }),
     renamePreset: (preset: string, name: string) => send('rename_preset', { preset, name }),
-    /** Write the app's look to its preset, for every setting the preset has. */
+    /** Write the app's settings to its preset. */
     savePreset: () => send('save_preset'),
     /** A built-in preset as it came with the kit. */
     resetPreset: (preset: string) => send('reset_preset', { preset }),

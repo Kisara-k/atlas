@@ -563,7 +563,7 @@ impl Store {
 
     /// Apply `{settings?: {name: value | null}, palette_add?, palette_remove?}` to the app. Null
     /// removes the app's own value of a setting, so its default applies. While the app keeps a preset
-    /// in sync, a setting the preset has a value for is written to the preset as well.
+    /// in sync, a change is written to the preset as well.
     pub fn patch(&self, body: &Value) -> Result<(), Error> {
         let Some(body) = body.as_object() else { return invalid("expected an object") };
         let mut unknown: Vec<_> = body.keys().map(String::as_str).collect();
@@ -584,7 +584,7 @@ impl Store {
         let st = self.state();
         if let Some(preset) = st.preset.as_ref().filter(|_| st.synced) {
             let mut shared = settings.clone();
-            shared.retain(|k, v| !v.is_null() && preset.settings.values.contains_key(k));
+            shared.retain(|_, v| !v.is_null());
             if !shared.is_empty() {
                 self.patch_preset(preset, |doc| doc.set_values(&shared))?;
             }
@@ -607,8 +607,7 @@ impl Store {
         })
     }
 
-    /// Copy a preset's settings into the app's own, once. Settings the preset leaves out keep the
-    /// app's value. With `sync`, also keep the two in step from now on. None unlinks the app from its
+    /// Copy a preset's settings into the app's own, once. With `sync`, also keep the two in step from now on. None unlinks the app from its
     /// preset and changes no setting.
     pub fn apply(&self, preset_id: Option<&str>, sync: bool) -> Result<(), Error> {
         let _lock = self.lock();
@@ -703,7 +702,8 @@ impl Store {
 
     // Presets
 
-    /// Write a new preset and return its id. Without `values` it takes every setting the app has now.
+    /// Write a new preset and return its id. Without `values` it takes the settings the app has now;
+    /// one that `values` leaves out has its default.
     /// With `select` the app is linked to it, not synced.
     pub fn create_preset(&self, name: &str, values: Option<&Values>, select: bool) -> Result<String, Error> {
         let _lock = self.lock();
@@ -741,7 +741,7 @@ impl Store {
         })
     }
 
-    /// Write the app's look to the preset it has, for every setting the preset has a value for.
+    /// Write the app's settings to the preset it has.
     pub fn save_preset(&self) -> Result<(), Error> {
         let _lock = self.lock();
         self.ensure_dirs()?;
@@ -750,9 +750,7 @@ impl Store {
         if !st.modified {
             return Ok(());
         }
-        let mut values = st.values.clone();
-        values.retain(|key, _| preset.settings.values.contains_key(key));
-        let look = Settings { values, modes: st.look.modes.clone() };
+        let look = Settings { values: st.values.clone(), modes: st.look.modes.clone() };
         self.patch_preset(preset, |doc| doc.set_look(&look))
     }
 
@@ -793,7 +791,7 @@ impl Store {
         Ok(())
     }
 
-    /// Set a preset's settings; null makes a setting "none" (apps keep their own value). Apps that
+    /// Set a preset's settings; null puts one back to its default. Apps that
     /// sync with the preset pick the change up when they next read it.
     pub fn update_preset(&self, preset_id: &str, values: &Values) -> Result<(), Error> {
         let changes = checked(values, true)?;

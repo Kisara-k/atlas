@@ -318,7 +318,7 @@ fn bad_preset_files_are_skipped_or_warned() {
     dirs.write("presets/Bad Name.toml", "schema = 2\n");
     dirs.write("presets/newer.toml", "schema = 9\n");
     let st = dirs.store().state();
-    assert!(st.find("broken").unwrap().settings.values.is_empty() && st.find("newer").is_none());
+    assert!(st.find("broken").unwrap().settings.values == defaults() && st.find("newer").is_none());
     assert!(["Bad Name", "broken", "newer"].iter().all(|n| st.warnings.iter().any(|w| w.contains(n))));
 }
 
@@ -343,14 +343,15 @@ fn schema_2_files_are_upgraded_on_the_first_change() {
     assert!(!text.contains("material") && !text.contains("outline"), "{text}");
     assert_eq!(s.state().values["panel_border"], 0);
     s.update_preset("old", &values(json!({"radius": 1}))).unwrap();
-    let expected = values(json!({"transparency": "off", "radius": 1, "panel_border": 40}));
+    let mut expected = defaults();
+    expected.extend(values(json!({"transparency": "off", "radius": 1, "panel_border": 40})));
     assert_eq!(preset_values(&s, "old"), expected);
 }
 
 // Presets and sync
 
 #[test]
-fn applying_copies_once_and_settings_a_preset_leaves_out_stay() {
+fn applying_copies_every_setting_once() {
     let dirs = Dirs::new();
     let s = dirs.store();
     set(&s, json!({"panel_border": 40, "mode": "light"}));
@@ -359,7 +360,7 @@ fn applying_copies_once_and_settings_a_preset_leaves_out_stay() {
     s.apply(Some("red"), false).unwrap();
     let st = s.state();
     assert!(!st.synced && !st.modified && st.preset.unwrap().id == "red");
-    assert_eq!((&st.values["accent"], &st.values["panel_border"]), (&json!("#ff0000"), &json!(40)));
+    assert_eq!((&st.values["accent"], &st.values["panel_border"]), (&json!("#ff0000"), &json!(22)));
     assert_eq!(light_accent(&s), "#ff0000"); // the old preset's light-mode accent is replaced
     s.update_preset("red", &values(json!({"accent": "#0000ff"}))).unwrap();
     assert!(s.state().values["accent"] == "#ff0000" && s.state().modified);
@@ -376,9 +377,9 @@ fn sync_goes_both_ways_and_stopping_it_or_losing_the_preset_keeps_the_look() {
     let id = a.create_preset("Shared look", Some(&values(json!({"accent": "#ff0000", "radius": 2}))), true).unwrap();
     a.set_sync(true).unwrap();
     b.apply(Some(&id), true).unwrap();
-    set(&a, json!({"accent": "#00ff00", "panel_border": 0})); // the border is not in the preset
-    assert_eq!((&b.state().values["accent"], &b.state().values["panel_border"]), (&json!("#00ff00"), &json!(22)));
-    assert!(!preset_values(&a, &id).contains_key("panel_border"));
+    set(&a, json!({"accent": "#00ff00", "panel_border": 0}));
+    assert_eq!((&b.state().values["accent"], &b.state().values["panel_border"]), (&json!("#00ff00"), &json!(0)));
+    assert_eq!(preset_values(&a, &id), a.state().values);
     a.update_preset(&id, &values(json!({"radius": 5}))).unwrap();
     b.set_sync(false).unwrap(); // b keeps radius 5, then goes its own way
     set(&a, json!({"radius": 11}));

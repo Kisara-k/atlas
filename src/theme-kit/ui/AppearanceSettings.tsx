@@ -1,5 +1,5 @@
 import { MoreHorizontal } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type RefObject } from 'react'
 import { DENSITY, TEXT_SIZE, ZOOM, type AppearanceSettings as Settings, type Density, type Mode, type NumberSetting, type PresetSummary, type SystemSwitch } from '../appearance'
 import { ColorSwatch, SavedColorMenu } from './ColorPicker'
 import { Combobox, Select } from './Combobox'
@@ -56,7 +56,7 @@ export function AppearanceSettings() {
     </FieldRow>
   )
   return (
-    <div className="stack">
+    <div className="stack field-rows">
       <FieldRow label="Preview"><Preview /></FieldRow>
       <PresetRows />
       <FieldRow label="Mode" id={`${id}-mode`}>
@@ -128,20 +128,25 @@ function Sliders({ what, max, unit, keys, fixed }: {
   }))} />
 }
 
-const SYNC_HELP = 'On: your changes are saved to the preset, and every app synced with it gets them. '
-  + 'Off: your changes stay in this app. Turning this on replaces your current settings with the preset.'
+const NEW_PRESET = '+' // no preset id: those are letters, digits and dashes
 
 function PresetRows() {
   const { state, applyPreset, savePreset, reset, setSync } = useAppearance()
   const id = useId()
+  const newPreset = useRef<HTMLDivElement>(null)
+  const syncChoice = useRef<HTMLDivElement>(null)
+  const pressedOpen = useRef(false) // the press itself closes the popover, before the switch reports the click
   if (!state) return null
   const preset = state.presets.find((p) => p.id === state.preset) ?? null
+  const anchor = (name: string) => `--${name}-${id.replace(/[^a-zA-Z0-9]/g, '')}`
   return (
     <>
       <FieldRow label="Preset" htmlFor={`${id}-preset`}>
-        <div className="row field-fill">
-          <Select id={`${id}-preset`} value={preset?.id ?? ''} onChange={(next) => void applyPreset(next || null, state.synced)}
-            options={[{ value: '', label: 'No preset' }, ...state.presets.map((p) => ({ value: p.id, label: p.name }))]} />
+        <div className="row field-fill" style={{ anchorName: anchor('preset') }}>
+          <Select id={`${id}-preset`} value={preset?.id ?? ''}
+            onChange={(next) => { if (next === NEW_PRESET) newPreset.current?.showPopover(); else void applyPreset(next || null, state.synced) }}
+            options={[{ value: '', label: 'No preset' }, ...state.presets.map((p) => ({ value: p.id, label: p.name })),
+              { value: NEW_PRESET, label: 'Save as new preset…', action: true }]} />
           <PresetMenu preset={preset} />
           {preset && state.modified && <span className="muted">Modified</span>}
           {preset && state.modified && <button className="btn" type="button" data-tooltip={`Save your changes to ${preset.name}`}
@@ -149,18 +154,87 @@ function PresetRows() {
           {state.modified && <button className="btn ghost" type="button" onClick={() => void reset()}
             data-tooltip={preset ? `Go back to the settings saved in ${preset.name}` : undefined}>{preset ? 'Discard changes' : 'Reset to defaults'}</button>}
         </div>
+        <NewPreset ref={newPreset} anchor={anchor('preset')} />
       </FieldRow>
-      <NewPresetRow />
       <FieldRow label="Sync with preset" htmlFor={`${id}-sync`}>
         <input id={`${id}-sync`} type="checkbox" role="switch" className="switch" checked={state.synced} disabled={!preset}
-          aria-describedby={`${id}-note`} data-tooltip={SYNC_HELP} onChange={(e) => void setSync(e.target.checked)} />
+          aria-describedby={`${id}-note`} style={{ anchorName: anchor('sync') }}
+          onPointerDown={() => { pressedOpen.current = !!syncChoice.current?.matches(':popover-open') }}
+          onChange={(e) => {
+            if (state.synced) void setSync(false)
+            else if (pressedOpen.current || syncChoice.current?.matches(':popover-open')) syncChoice.current?.hidePopover()
+            else syncChoice.current?.showPopover({ source: e.currentTarget })
+            pressedOpen.current = false
+          }} />
         <span className="muted" id={`${id}-note`}>
           {!preset ? 'Select a preset first'
             : state.synced ? `Your changes are saved to ${preset.name} automatically`
               : `Your changes aren't saved to ${preset.name} automatically`}
         </span>
+        {preset && <SyncChoice ref={syncChoice} anchor={anchor('sync')} preset={preset} modified={state.modified} />}
       </FieldRow>
     </>
+  )
+}
+
+/** What sync does and, when the settings differ, which ones to keep. Nothing changes until a choice is made. */
+function SyncChoice({ ref, anchor, preset, modified }: {
+  ref: RefObject<HTMLDivElement | null>; anchor: string; preset: PresetSummary; modified: boolean
+}) {
+  const { savePreset, setSync } = useAppearance()
+  const id = useId()
+  const close = () => ref.current?.hidePopover()
+  const start = async (keepMine: boolean) => {
+    close()
+    if (!keepMine || await savePreset()) await setSync(true)
+  }
+  return (
+    <div ref={ref} popover="auto" role="dialog" aria-labelledby={id} className="popover popover-form" style={{ positionAnchor: anchor }}>
+      <strong id={id}>{`Sync with ${preset.name}?`}</strong>
+      <p>{`Changes you make here will be saved to ${preset.name} and used by every app synced with it. Changes made to ${preset.name} in other apps will appear here.`}</p>
+      {modified && <>
+        <p>{`Your settings are different from ${preset.name}. Which ones do you want to keep?`}</p>
+        <button type="button" className="btn choice" onClick={() => void start(false)}>
+          {`Keep ${preset.name}'s settings`}<span>Your changes here will be lost</span>
+        </button>
+        <button type="button" className="btn choice" onClick={() => void start(true)}>
+          Keep my settings<span>{`${preset.name} and every app synced with it will change`}</span>
+        </button>
+      </>}
+      <div className="popover-actions">
+        <button type="button" className="btn ghost" onClick={close}>Cancel</button>
+        {!modified && <button type="button" className="btn primary" onClick={() => void start(false)}>Turn on sync</button>}
+      </div>
+    </div>
+  )
+}
+
+/** Names and saves the current settings as a new preset. */
+function NewPreset({ ref, anchor }: { ref: RefObject<HTMLDivElement | null>; anchor: string }) {
+  const { createPreset } = useAppearance()
+  const id = useId()
+  const [name, setName] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  const close = () => ref.current?.hidePopover()
+  return (
+    <div ref={ref} popover="auto" role="dialog" aria-labelledby={id} className="popover popover-form" style={{ positionAnchor: anchor }}
+      onToggle={(e) => { if (e.newState === 'open') input.current?.focus(); else setName('') }}>
+      <strong id={id}>Save as new preset</strong>
+      <form onSubmit={(e) => {
+        e.preventDefault()
+        const saved = name.trim()
+        if (!saved) return
+        close()
+        void createPreset(saved).then((ok) => { if (ok) toast(`Preset "${saved}" saved`) })
+      }}>
+        <input ref={input} className="input" value={name} maxLength={60} placeholder="Preset name" aria-label="Preset name" autoComplete="off"
+          onChange={(e) => setName(e.target.value)} />
+        <div className="popover-actions">
+          <button type="button" className="btn ghost" onClick={close}>Cancel</button>
+          <button type="submit" className="btn primary" disabled={!name.trim()}>Save</button>
+        </div>
+      </form>
+    </div>
   )
 }
 
@@ -218,23 +292,5 @@ function Preview() {
       <Select aria-label="Sample dropdown" value={option} onChange={setOption} options={SAMPLE_OPTIONS} />
       <label className="check"><input type="checkbox" defaultChecked />Checkbox</label>
     </div>
-  )
-}
-
-function NewPresetRow() {
-  const { createPreset } = useAppearance()
-  const id = useId()
-  const [name, setName] = useState('')
-  return (
-    <FieldRow label="New preset" htmlFor={id}>
-      <form className="row field-fill" onSubmit={(e) => {
-        e.preventDefault()
-        const saved = name.trim()
-        if (saved) { void createPreset(saved).then((ok) => { if (ok) toast(`Preset "${saved}" saved`) }); setName('') }
-      }}>
-        <input id={id} className="input" value={name} maxLength={60} placeholder="Preset name" onChange={(e) => setName(e.target.value)} />
-        <button className="btn" type="submit" disabled={!name.trim()}>Save as new preset</button>
-      </form>
-    </FieldRow>
   )
 }

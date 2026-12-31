@@ -39,7 +39,7 @@ pub const SETTING_KEYS: [&str; 18] = [
     "scrollbar_highlight",
 ];
 
-/// A partial set of settings by name, in file order: an absent key means "none". A value is a string
+/// Settings by name, in file order; an app's own may be partial. A value is a string
 /// or a whole number.
 pub type Values = Map<String, Value>;
 pub type Warnings = Vec<String>;
@@ -239,6 +239,7 @@ pub enum Source {
 pub struct Preset {
     pub id: String,
     pub name: String,
+    /// Every setting: one the file leaves out has its default.
     pub settings: Settings,
     pub description: String,
     pub source: Source,
@@ -474,7 +475,9 @@ pub fn parse_preset(data: &Values, id: &str, source: Source) -> Result<(Preset, 
     let place = format!("{id}.toml");
     check_schema(data, &place, &mut warnings)?;
     warn_unknown(data, |k| ["schema", "name", "description", "settings"].contains(&k), &place, &mut warnings);
-    let settings = parse_settings(current_settings(data).as_ref(), &format!("{place}: settings"), &mut warnings);
+    let parsed = parse_settings(current_settings(data).as_ref(), &format!("{place}: settings"), &mut warnings);
+    let mut settings = Settings { values: defaults(), modes: parsed.modes };
+    merge(&mut settings.values, &parsed.values);
     let name = data.get("name").and_then(Value::as_str).map(str::trim).filter(|n| !n.is_empty()).unwrap_or(id);
     let description = data.get("description").and_then(Value::as_str).unwrap_or_default();
     let preset = Preset { id: id.into(), name: name.into(), settings, description: description.into(), source };
