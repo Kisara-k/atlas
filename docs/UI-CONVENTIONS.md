@@ -21,6 +21,11 @@ belongs in its `DESIGN.md`, not here. A project without a user interface may del
 - A style reference the owner supplies, such as one of their own apps, is followed as given,
   including its subtle borders and accent edges.
 
+## Undo
+- A notification about something the user did has an Undo button for as long as it is shown. Undo puts
+  back everything the action changed. Leave it out only when nothing can be put back, such as for
+  copied text or a started program. With theme-kit: `toast(text, 'success', { undo })`.
+
 ## Settings
 - Entry point: a gear icon labelled Settings (not sliders or another symbol).
 - Colours are picked from swatches, not named options. A continuous quantity usually gets a slider
