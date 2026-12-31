@@ -1,4 +1,4 @@
-import { FolderSearch, Play, Rocket } from "lucide-react";
+import { CircleAlert, FolderSearch, Play, Rocket } from "lucide-react";
 import { useState } from "react";
 import { api } from "../core/api";
 import { runnable, runSteps } from "../core/filter";
@@ -254,10 +254,13 @@ export function Overview({ d }: { d: ProjectDetail }) {
         </div>
       )}
       {p.errors.length > 0 && (
-        <div className="error-box">
-          {p.errors.map((e) => (
-            <p key={e}>{e}</p>
-          ))}
+        <div className="notice danger" role="alert">
+          <CircleAlert aria-hidden />
+          <div>
+            {p.errors.map((e) => (
+              <p key={e}>{e}</p>
+            ))}
+          </div>
         </div>
       )}
 

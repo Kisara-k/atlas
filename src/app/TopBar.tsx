@@ -47,7 +47,7 @@ export function TopBar() {
         <h1 data-tauri-drag-region>Atlas</h1>
       </div>
 
-      <nav className="views glide" aria-label="View">
+      <nav className="nav-tabs glide" aria-label="View">
         {VIEWS.map(({ key, label, Icon }) => (
           <button
             key={key}

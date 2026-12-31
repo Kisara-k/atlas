@@ -124,6 +124,42 @@
   /* How far something is: <span class="progress-bar" role="img" aria-label="3 of 8"><span style="width: 38%"> */
   .progress-bar { display: block; height: 4px; border-radius: 2px; background: var(--ui-line-color); overflow: hidden; }
   .progress-bar > * { display: block; height: 100%; background: var(--t-accent); transition: width var(--ui-duration-lg) var(--ui-ease); }
+  /* A message that stays in the page: an icon, text, then what can be done. For news of an action there are toasts. On a shared
+     baseline, so that the first line, the buttons' text and the icon are level however long the text is. */
+  .notice {
+    --notice-color: var(--ui-info); display: flex; flex: none; flex-wrap: wrap; align-items: baseline; gap: var(--ui-space-xs) var(--ui-space-sm);
+    padding: var(--ui-space-sm) var(--ui-space-lg); border-radius: var(--ui-box-radius); background: color-mix(in srgb, var(--notice-color) var(--ui-status-fill), transparent);
+    color: var(--t-text); overflow-wrap: anywhere;
+  }
+  .notice.good { --notice-color: var(--ui-success); }
+  .notice.warn { --notice-color: var(--ui-warning); }
+  .notice.danger { --notice-color: var(--ui-danger); }
+  .notice > svg { flex: none; width: var(--ui-icon-md); height: var(--ui-icon-md); translate: 0 calc((var(--ui-icon-md) - 1cap) / 2); color: var(--notice-color); }
+  .notice > :is(p, div, span):not(.notice-actions) { flex: 1 1 calc(100% - 180px); min-width: min(180px, 100% - 2 * var(--ui-icon-md)); margin: 0; }
+  .notice > .btn.icon { align-self: center; }
+  .notice-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-xs); }
+
+  /* The app's main views, side by side in the top bar: <nav class="nav-tabs glide"> with aria-current="page" on the open one. */
+  .nav-tabs { display: inline-flex; gap: var(--ui-space-3xs); --glide-radius: var(--ui-button-radius); --glide-bg: var(--t-accent-subtle); }
+  .nav-tabs > :is(button, a) {
+    display: inline-flex; flex: none; align-items: center; gap: var(--ui-space-xs); height: var(--ui-control-height); padding: 0 var(--ui-space-md); border: 0; border-radius: var(--ui-button-radius);
+    background: transparent; color: var(--t-text-2); font-size: var(--ui-control-font-size); font-weight: var(--ui-weight-semibold); text-decoration: none; white-space: nowrap; cursor: pointer;
+  }
+  .nav-tabs svg { flex: none; width: var(--ui-icon-md); height: var(--ui-icon-md); }
+  .nav-tabs > :is(button, a):hover { background: var(--ui-hover-bg-soft); color: var(--t-text); }
+  .nav-tabs > [aria-current="page"] { background: var(--t-accent-subtle); color: var(--t-text); }
+
+  /* Minimize, maximize and close (WindowControls.tsx) */
+  .window-controls { display: flex; flex: none; align-items: center; gap: var(--ui-space-3xs); }
+  .window-controls button {
+    display: grid; place-items: center; width: calc(var(--ui-control-height) + 6px); height: var(--ui-control-height); padding: 0; border: 0; border-radius: var(--ui-button-radius);
+    background: none; color: var(--t-text-2); cursor: pointer;
+  }
+  .window-controls button:hover { background: var(--ui-button-bg-hover); color: var(--t-text); }
+  .window-controls svg { width: var(--ui-icon-sm); height: var(--ui-icon-sm); }
+  .window-controls .square { width: 11px; height: 11px; }
+  .window-controls .restore { width: 12px; height: 12px; scale: -1 1; }
+
   /* An icon that turns while something loads. */
   .spin { animation: ui-spin var(--ui-duration-loop) linear infinite; }
   @keyframes ui-spin { to { rotate: 360deg; } }

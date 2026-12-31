@@ -227,33 +227,6 @@
   .brand-icon {
     pointer-events: none;
   }
-  .views {
-    display: inline-flex;
-    gap: var(--ui-space-3xs);
-    --glide-radius: var(--ui-button-radius);
-    --glide-bg: var(--app-selected-bg);
-  }
-  .views button {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ui-space-xs);
-    height: var(--ui-control-height);
-    padding: 0 var(--ui-space-md);
-    border: 0;
-    border-radius: var(--ui-button-radius);
-    background: transparent;
-    color: var(--t-text-2);
-    font-weight: var(--ui-weight-semibold);
-    cursor: pointer;
-  }
-  .views button:hover {
-    color: var(--t-text);
-    background: var(--ui-hover-bg-soft);
-  }
-  .views button[aria-current] {
-    color: var(--t-text);
-    background: var(--app-selected-bg);
-  }
   .count {
     font-size: var(--ui-text-xs);
     font-weight: var(--ui-weight-semibold);
@@ -280,29 +253,7 @@
     color: var(--ui-danger);
   }
   .window-controls {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-3xs);
     margin-left: var(--ui-space-2xs);
-  }
-  .window-controls button {
-    display: grid;
-    place-items: center;
-    width: var(--ui-control-height);
-    height: var(--ui-control-height);
-    padding: 0;
-    border: 0;
-    border-radius: var(--ui-button-radius);
-    color: var(--t-text-2);
-    background: none;
-    cursor: pointer;
-  }
-  .window-controls button:hover {
-    color: var(--t-text);
-    background: var(--ui-button-bg-hover);
-  }
-  .window-controls .restore {
-    transform: scaleX(-1);
   }
   .drag-strip {
     position: absolute;
@@ -860,12 +811,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--ui-space-xs);
-  }
-  .error-box {
-    padding: var(--ui-space-md) var(--ui-space-lg);
-    border-radius: var(--app-group-radius);
-    color: var(--ui-danger);
-    background: var(--ui-danger-subtle);
   }
   .stats {
     display: grid;
@@ -1984,7 +1929,7 @@
     .topbar .search-field {
       flex-basis: 200px;
     }
-    .views .bar-label {
+    .nav-tabs .bar-label {
       position: absolute;
       width: 1px;
       height: 1px;
