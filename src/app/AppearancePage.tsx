@@ -58,7 +58,9 @@ async function applyTo(entries: Entry[], preset: string | null, sync: boolean) {
   for (const e of entries) {
     const look = appearanceOf(e.app!);
     if (!(await look.applyPreset(preset, sync)))
-      useStore.getState().notify(`${e.name}: ${look.snapshot().error ?? "not changed"}`, true);
+      useStore
+        .getState()
+        .notify(`${e.name}: ${look.snapshot().error ?? "the appearance couldn't be changed"}`, true);
   }
 }
 
@@ -87,11 +89,7 @@ export function AppearancePage() {
   if (!apps)
     return (
       <div className="glass fill center">
-        {error ? (
-          <Empty title="The apps could not be read">{error}</Empty>
-        ) : (
-          <Spinner label="Reading the apps" />
-        )}
+        {error ? <Empty title="Can't load the apps">{error}</Empty> : <Spinner label="Loading apps" />}
       </div>
     );
 
@@ -177,7 +175,7 @@ function AppRow({
         <AppIcon look={e.look} name={e.name} />
         <span className="theme-name">{e.name}</span>
         {state.synced && <span className="badge good">Synced</span>}
-        {preset && state.modified && <span className="badge">Changed</span>}
+        {preset && state.modified && <span className="badge">Modified</span>}
       </button>
       <Select
         aria-label={`Preset for ${e.name}`}
@@ -210,14 +208,17 @@ function ApplyToSelected({ entries }: { entries: Entry[] }) {
         options={options}
         onChange={setPreset}
       />
-      <label className="check">
+      <label
+        className="check"
+        data-tooltip="Changes to the preset also change the selected apps, and the other way around."
+      >
         <input
           type="checkbox"
           checked={!!chosen && sync}
           disabled={!chosen}
           onChange={(e) => setSync(e.target.checked)}
         />
-        Sync
+        Keep in sync
       </label>
       <button type="submit" className="btn primary" disabled={busy}>
         Apply

@@ -56,7 +56,7 @@ pub enum Error {
     /// the change is not allowed (a built-in preset cannot be deleted).
     #[error("{0}")]
     Refused(String),
-    #[error("could not read or write the appearance files: {0}")]
+    #[error("Can't read or save the appearance settings: {0}")]
     Io(#[from] io::Error),
 }
 
@@ -230,7 +230,7 @@ pub(crate) fn is_built_in(id: &str) -> bool {
 }
 
 fn existing(presets: &[Preset], id: &str) -> Result<Preset, Error> {
-    find(presets, id).cloned().ok_or_else(|| Error::Invalid(format!("no preset {}", quoted(id))))
+    find(presets, id).cloned().ok_or_else(|| Error::Invalid(format!("Can't find the preset {}.", quoted(id))))
 }
 
 /// One app's appearance, and the presets it can use. Share it between threads in an `Arc`.
@@ -334,10 +334,10 @@ impl Store {
             let raw = match fs::read(path) {
                 Ok(raw) => raw,
                 Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
-                Err(e) => return Err(format!("{}: could not read ({e})", path.display())),
+                Err(e) => return Err(format!("{} can't be read ({e})", path.display())),
             };
             let parsed = decode(&raw).map_err(|e| e.to_string()).and_then(document::read);
-            parsed.map(Some).map_err(|e| format!("{}: not valid TOML ({e})", path.display()))
+            parsed.map(Some).map_err(|e| format!("{} can't be read ({e})", path.display()))
         };
         let result = attempt().or_else(|_| {
             sleep(Duration::from_millis(100));
@@ -354,7 +354,7 @@ impl Store {
                 None
             }
             Err(problem) => {
-                warnings.push(format!("{problem}; using the last good copy"));
+                warnings.push(format!("{problem}. Changes in it are ignored until this is fixed."));
                 Some(last_good.get(path).cloned().unwrap_or_default())
             }
         }
@@ -372,7 +372,7 @@ impl Store {
                     None => found.push(preset),
                 }
             }
-            Err(e) => warnings.push(format!("{e}; skipped")),
+            Err(e) => warnings.push(format!("{e}, so it wasn't loaded.")),
         };
         for (id, text) in BUNDLED_PRESETS {
             add(id, Source::Bundled, &document::read(text).unwrap_or_default(), warnings);
@@ -385,7 +385,9 @@ impl Store {
             let id = path.file_stem().unwrap_or_default().to_string_lossy().to_lowercase();
             if !is_preset_id(&id) {
                 let name = path.file_name().unwrap_or_default().to_string_lossy();
-                warnings.push(format!("{name}: file name must be lowercase letters, digits and dashes; skipped"));
+                warnings.push(format!(
+                    "{name} wasn't loaded. Preset file names can only have lowercase letters, digits and dashes."
+                ));
             } else if let Some(data) = self.read(&path, warnings) {
                 add(&id, Source::User, &data, warnings);
             }
@@ -396,13 +398,13 @@ impl Store {
     /// The app's own file; None when it does not exist yet.
     fn appearance(&self, warnings: &mut Warnings) -> Option<Appearance> {
         let data = self.read(&self.app_file(), warnings)?;
-        Some(match parse_appearance(&data, &format!("app {APPEARANCE}")) {
+        Some(match parse_appearance(&data, APPEARANCE) {
             Ok((appearance, w)) => {
                 warnings.extend(w);
                 appearance
             }
             Err(e) => {
-                warnings.push(format!("{e}; using defaults (this app will not change that file)"));
+                warnings.push(format!("{e}, so the default settings are used."));
                 Appearance::default()
             }
         })
@@ -476,7 +478,10 @@ impl Store {
     /// when the file is not laid out as expected.
     fn patch_file(&self, path: &Path, kind: FileKind, edit: impl Fn(&mut Document) -> bool) -> Result<(), Error> {
         let broken = |problem: &str| {
-            Error::Refused(format!("{} is not valid TOML ({problem}); fix or delete it first", path.display()))
+            Error::Refused(format!(
+                "{} can't be read ({problem}). Fix or delete the file, then try again.",
+                path.display()
+            ))
         };
         for _ in 0..3 {
             let raw = read_or_empty(path)?;
@@ -488,11 +493,11 @@ impl Store {
             let place = path.file_name().unwrap_or_default().to_string_lossy();
             let mut doc = Document::open(&text, &place).map_err(|e| match e {
                 OpenError::Syntax(problem) => broken(&problem),
-                OpenError::TooNew(e) => Error::Refused(e.to_string()),
+                OpenError::TooNew(e) => Error::Refused(format!("{e}, so it can't be changed.")),
             })?;
             if !edit(&mut doc) {
                 return Err(Error::Refused(format!(
-                    "{}: settings is not a table; fix or delete the file first",
+                    "The settings in {} can't be read. Fix or delete the file, then try again.",
                     path.display()
                 )));
             }
@@ -517,7 +522,7 @@ impl Store {
             }
             return Ok(());
         }
-        Err(Error::Refused(format!("{} kept changing; try again", path.display())))
+        Err(Error::Refused(format!("{} is being changed by another program. Try again.", path.display())))
     }
 
     fn patch_app(&self, edit: impl Fn(&mut Document) -> bool) -> Result<(), Error> {
@@ -544,7 +549,7 @@ impl Store {
 
     fn preset_text(&self, name: &str, description: &str, settings: &Settings) -> Result<String, Error> {
         let Ok(mut doc) = Document::open(&self.head(FileKind::Preset), "preset") else {
-            return Err(Error::Refused("could not write a preset".into()));
+            return Err(Error::Refused("Can't save the preset.".into()));
         };
         doc.set("name", name);
         if !description.is_empty() {
@@ -649,7 +654,7 @@ impl Store {
         if on {
             return match self.state().preset {
                 Some(preset) => self.apply_preset(&preset.id, true),
-                None => invalid("choose a preset before syncing with it"),
+                None => invalid("Select a preset first."),
             };
         }
         self.absorb_preset()?;
@@ -725,7 +730,7 @@ impl Store {
     pub fn rename_preset(&self, preset_id: &str, name: &str) -> Result<(), Error> {
         let name = name.trim();
         if name.is_empty() {
-            return invalid("a preset needs a name");
+            return invalid("Enter a name for the preset.");
         }
         let _lock = self.lock();
         self.ensure_dirs()?;
@@ -741,7 +746,7 @@ impl Store {
         let _lock = self.lock();
         self.ensure_dirs()?;
         let st = self.state();
-        let Some(preset) = &st.preset else { return invalid("choose a preset before saving to it") };
+        let Some(preset) = &st.preset else { return invalid("Select a preset first.") };
         if !st.modified {
             return Ok(());
         }
@@ -756,7 +761,10 @@ impl Store {
         let _lock = self.lock();
         let preset = existing(&self.presets(&mut Warnings::new()), preset_id)?;
         if !is_built_in(preset_id) {
-            return Err(Error::Refused(format!("{} is not built in, so it has no original", preset.name)));
+            return Err(Error::Refused(format!(
+                "{} isn't a built-in preset, so it has no default settings.",
+                preset.name
+            )));
         }
         self.remove_preset_file(preset_id)?;
         self.absorb_preset().map(drop)
@@ -767,7 +775,7 @@ impl Store {
         let _lock = self.lock();
         let preset = existing(&self.presets(&mut Warnings::new()), preset_id)?;
         if is_built_in(preset_id) {
-            return Err(Error::Refused(format!("{} is built in and cannot be deleted", preset.name)));
+            return Err(Error::Refused(format!("{} is a built-in preset and can't be deleted.", preset.name)));
         }
         if self.state().preset.is_some_and(|p| p.id == preset_id) {
             self.absorb_preset()?;

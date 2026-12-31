@@ -153,7 +153,7 @@
     --ui-line-color: var(--t-line); /* dividers, gridlines, empty bar tracks */
     --ui-line: var(--ui-border-width) solid var(--ui-line-color);
     --ui-scrollbar-size: 5px;
-    --ui-scrollbar-thumb: color-mix(in srgb, var(--t-accent-text) var(--t-scrollbar-opacity, 55%), transparent); /* the Scroll bars settings */
+    --ui-scrollbar-thumb: color-mix(in srgb, var(--t-accent-text) var(--t-scrollbar-opacity, 55%), transparent); /* the Scrollbars settings */
     --ui-scrollbar-thumb-hover: color-mix(in srgb, var(--t-accent-text) var(--t-scrollbar-highlight, 100%), transparent);
 
     /* Panels: cards ------------------------------------------------------------------------------------ */

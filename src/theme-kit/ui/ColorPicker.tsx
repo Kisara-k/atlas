@@ -23,7 +23,7 @@ function ColorEditor({ initial, onApply, onCancel }: { initial: HexColor; onAppl
         if (next) { setColor(next); setText(next) }
       }} />
       <div className="color-editor-field">
-        <label><span>Hex color {!hex && <span id={errorId} className="color-error">Use #336699</span>}</span>
+        <label><span>Hex color {!hex && <span id={errorId} className="color-error">Example: #336699</span>}</span>
           <input ref={input} className="input" value={text} aria-label="Hex color" autoComplete="off" spellCheck={false}
             aria-invalid={!hex} aria-describedby={!hex ? errorId : undefined}
             onChange={(event) => {
@@ -37,11 +37,11 @@ function ColorEditor({ initial, onApply, onCancel }: { initial: HexColor; onAppl
       </div>
       <div className="color-editor-actions">
         <button type="button" className="btn color-add" disabled={!hex || palette.includes(hex)}
-          onClick={() => { if (hex) { void rememberColor(hex); setAdded(hex) } }}>Add color</button>
+          onClick={() => { if (hex) { void rememberColor(hex); setAdded(hex) } }}>Save color</button>
         <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn primary" disabled={!hex}>Save</button>
+        <button type="submit" className="btn primary" disabled={!hex}>Apply</button>
       </div>
-      <span className="sr-only" role="status">{added && `${added.toUpperCase()} added to the palette`}</span>
+      <span className="sr-only" role="status">{added && `${added.toUpperCase()} added to your saved colors`}</span>
     </form>
   )
 }

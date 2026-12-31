@@ -1,6 +1,6 @@
 {
   "theme-kit": {
-    "version": "5.6.0",
+    "version": "5.6.1",
     "parts": {
       "rust": "src-tauri/crates/theme_kit",
       "web": "src/theme-kit"

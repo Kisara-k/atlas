@@ -59,8 +59,8 @@ tabbed detail pane on the right.
   than 84 px, and names wrap to as many lines as they need.
 - Settings: one centered column, the workspace folder and then theme-kit's Appearance panel. The folder is
   saved on Enter or on leaving the field.
-- Appearance: the apps on the left, each a row with a checkbox, icon, name, Synced or Changed, and its
-  preset; checked apps bring up one preset, Sync and Apply above the list. On the right the chosen app's
+- Appearance: the apps on the left, each a row with a checkbox, icon, name, Synced or Modified, and its
+  preset; checked apps bring up one preset, Keep in sync and Apply above the list. On the right the chosen app's
   settings on that app's own page background, in its own colors, font, text size and density, while the rest keeps Atlas's look.
 - Terminal: a panel below whichever page is open, with a tab per program. Its height is dragged or set
   with the arrow keys; a small window keeps a row of the page above it. The top bar's Terminal button,

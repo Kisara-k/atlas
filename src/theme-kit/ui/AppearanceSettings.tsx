@@ -13,11 +13,11 @@ import { ToggleBar } from './ToggleBar'
 import { useAppearance, useReducedMotion } from './useAppearance'
 
 const ACCENTS = [
-  { label: 'Green', value: '#5fe0a8' }, { label: 'Blue', value: '#5b9cf5' }, { label: 'Amber', value: '#f5a25b' },
-  { label: 'Rose', value: '#f06b8f' }, { label: 'Violet', value: '#a78bfa' },
+  { label: 'Green', value: '#5fe0a8' }, { label: 'Blue', value: '#5b9cf5' }, { label: 'Orange', value: '#f5a25b' },
+  { label: 'Pink', value: '#f06b8f' }, { label: 'Purple', value: '#a78bfa' },
 ]
 const BACKGROUNDS = [
-  { label: 'Green', value: '#2f6f5a' }, { label: 'Neutral', value: '#5f6368' }, { label: 'Blue', value: '#3d5a80' }, { label: 'Plum', value: '#6a4c7a' },
+  { label: 'Green', value: '#2f6f5a' }, { label: 'Gray', value: '#5f6368' }, { label: 'Blue', value: '#3d5a80' }, { label: 'Purple', value: '#6a4c7a' },
 ]
 const MODES: { label: string; value: Mode }[] = [{ label: 'System', value: 'system' }, { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]
 const SWITCH: { label: string; value: SystemSwitch }[] = [{ label: 'System', value: 'system' }, { label: 'On', value: 'on' }, { label: 'Off', value: 'off' }]
@@ -51,7 +51,7 @@ export function AppearanceSettings() {
   )
   const scrollbarRow = (key: 'scrollbar_opacity' | 'scrollbar_highlight', label: string) => (
     <FieldRow label={label}>
-      <Slider aria-label={`Scroll bar ${label.toLowerCase()}`} min={0} max={100} unit="%" value={v[key]}
+      <Slider aria-label={`Scrollbar ${label.toLowerCase()}`} min={0} max={100} unit="%" value={v[key]}
         onPreview={(value) => preview(key, value)} onChange={(value) => void patch({ [key]: value })} />
     </FieldRow>
   )
@@ -62,7 +62,7 @@ export function AppearanceSettings() {
       <FieldRow label="Mode" id={`${id}-mode`}>
         <ToggleBar aria-labelledby={`${id}-mode`} value={v.mode} onChange={(mode) => void patch({ mode })} options={MODES} />
       </FieldRow>
-      {switchRow('animations', 'Animations', reducedMotion)}
+      {switchRow('animations', 'Animation effects', reducedMotion)}
       {switchRow('transparency', 'Transparency effects', !state.transparency_available)}
       <FieldRow label="Increase contrast" htmlFor={`${id}-contrast`}>
         <input id={`${id}-contrast`} type="checkbox" role="switch" className="switch" checked={v.contrast === 'more'}
@@ -90,16 +90,16 @@ export function AppearanceSettings() {
 
       <h3 className="subhead">Corner rounding</h3>
       <Sliders what="corner rounding" max={20} unit="px" keys={['radius', 'field_corners', 'button_corners']} />
-      <h3 className="subhead">Border strength</h3>
-      <Sliders what="border strength" max={100} unit="%" keys={['panel_border', 'field_border', 'button_border']}
-        fixed={v.contrast === 'more' ? { value: 100, note: 'Set by Increase contrast' } : undefined} />
+      <h3 className="subhead">Border opacity</h3>
+      <Sliders what="border opacity" max={100} unit="%" keys={['panel_border', 'field_border', 'button_border']}
+        fixed={v.contrast === 'more' ? { value: 100, note: 'Always 100% while Increase contrast is on' } : undefined} />
 
-      <h3 className="subhead">Scroll bars</h3>
+      <h3 className="subhead">Scrollbars</h3>
       {scrollbarRow('scrollbar_opacity', 'Opacity')}
-      {scrollbarRow('scrollbar_highlight', 'Highlight')}
+      {scrollbarRow('scrollbar_highlight', 'Opacity on hover')}
 
       {error && <p className="field-problem" role="alert">{error}</p>}
-      {state.warnings.length > 0 && <ul className="theme-warnings" aria-label="Settings file problems">
+      {state.warnings.length > 0 && <ul className="theme-warnings" aria-label="Problems with the settings files">
         {state.warnings.map((w) => <li key={w}>{w}</li>)}
       </ul>}
     </div>
@@ -122,11 +122,14 @@ function Sliders({ what, max, unit, keys, fixed }: {
   const { state, patch, preview } = useAppearance()
   if (!state) return null
   return <LinkedSliders what={what} min={0} max={max} unit={unit} rows={keys.map((key, i) => ({
-    label: ['Panels', 'Fields', 'Buttons'][i], value: state.effective[key], linked: i ? state.settings[key] === 'linked' : undefined,
+    label: ['Panels', 'Input fields', 'Buttons'][i], value: state.effective[key], linked: i ? state.settings[key] === 'linked' : undefined,
     fixed: i === 1 ? fixed : undefined,
     onPreview: (value) => preview(key, value), onChange: (value) => void patch({ [key]: value ?? 'linked' } as Partial<Settings>),
   }))} />
 }
+
+const SYNC_HELP = 'On: your changes are saved to the preset, and every app synced with it gets them. '
+  + 'Off: your changes stay in this app. Turning this on replaces your current settings with the preset.'
 
 function PresetRows() {
   const { state, applyPreset, savePreset, reset, setSync } = useAppearance()
@@ -140,20 +143,21 @@ function PresetRows() {
           <Select id={`${id}-preset`} value={preset?.id ?? ''} onChange={(next) => void applyPreset(next || null, state.synced)}
             options={[{ value: '', label: 'No preset' }, ...state.presets.map((p) => ({ value: p.id, label: p.name }))]} />
           <PresetMenu preset={preset} />
-          {preset && state.modified && <span className="muted">Changed</span>}
-          {preset && state.modified && <button className="btn" type="button"
-            onClick={() => void savePreset().then((ok) => { if (ok) toast(`Preset "${preset.name}" saved`) })}>{`Save to ${preset.name}`}</button>}
-          {state.modified && <button className="btn ghost" type="button" onClick={() => void reset()}>{preset ? `Reset to ${preset.name}` : 'Reset to defaults'}</button>}
+          {preset && state.modified && <span className="muted">Modified</span>}
+          {preset && state.modified && <button className="btn" type="button" data-tooltip={`Save your changes to ${preset.name}`}
+            onClick={() => void savePreset().then((ok) => { if (ok) toast(`Preset "${preset.name}" updated`) })}>Update preset</button>}
+          {state.modified && <button className="btn ghost" type="button" onClick={() => void reset()}
+            data-tooltip={preset ? `Go back to the settings saved in ${preset.name}` : undefined}>{preset ? 'Discard changes' : 'Reset to defaults'}</button>}
         </div>
       </FieldRow>
       <NewPresetRow />
       <FieldRow label="Sync with preset" htmlFor={`${id}-sync`}>
         <input id={`${id}-sync`} type="checkbox" role="switch" className="switch" checked={state.synced} disabled={!preset}
-          aria-describedby={`${id}-note`} onChange={(e) => void setSync(e.target.checked)} />
+          aria-describedby={`${id}-note`} data-tooltip={SYNC_HELP} onChange={(e) => void setSync(e.target.checked)} />
         <span className="muted" id={`${id}-note`}>
-          {!preset ? 'Choose a preset first'
-            : state.synced ? `Changes here and in ${preset.name} stay the same`
-              : `${preset.name} was applied once`}
+          {!preset ? 'Select a preset first'
+            : state.synced ? `Your changes are saved to ${preset.name} automatically`
+              : `Your changes aren't saved to ${preset.name} automatically`}
         </span>
       </FieldRow>
     </>
@@ -190,8 +194,8 @@ function PresetMenu({ preset }: { preset: PresetSummary | null }) {
         }}>Delete preset</button>}
         {preset?.edited && <button type="button" className="menu-item" onClick={() => {
           close()
-          void resetPreset(preset.id).then((ok) => { if (ok) toast('Preset reset to its original') })
-        }}>Reset preset to original</button>}
+          void resetPreset(preset.id).then((ok) => { if (ok) toast('Default settings restored') })
+        }}>Restore default settings</button>}
         <button type="button" className="menu-item" title={state?.paths.presets} onClick={() => { close(); void revealPresets() }}>Open presets folder</button>
       </div>
     </>
@@ -210,9 +214,9 @@ function Preview() {
       <button type="button" className="btn">Secondary</button>
       <button type="button" className="chip" aria-pressed={selected} onClick={() => setSelected(!selected)}>Toggle</button>
       <span className="badge accent">12</span>
-      <input className="input" style={{ width: 96 }} defaultValue="Text" autoComplete="off" aria-label="Sample text field" />
+      <input className="input" style={{ width: 80 }} defaultValue="Text" autoComplete="off" aria-label="Sample text field" />
       <Select aria-label="Sample dropdown" value={option} onChange={setOption} options={SAMPLE_OPTIONS} />
-      <label className="check"><input type="checkbox" defaultChecked />Check</label>
+      <label className="check"><input type="checkbox" defaultChecked />Checkbox</label>
     </div>
   )
 }
@@ -228,7 +232,7 @@ function NewPresetRow() {
         const saved = name.trim()
         if (saved) { void createPreset(saved).then((ok) => { if (ok) toast(`Preset "${saved}" saved`) }); setName('') }
       }}>
-        <input id={id} className="input" value={name} maxLength={60} placeholder="Name" onChange={(e) => setName(e.target.value)} />
+        <input id={id} className="input" value={name} maxLength={60} placeholder="Preset name" onChange={(e) => setName(e.target.value)} />
         <button className="btn" type="submit" disabled={!name.trim()}>Save as new preset</button>
       </form>
     </FieldRow>

@@ -275,12 +275,12 @@ fn other_layouts_of_the_settings_table_can_be_patched() {
 #[test]
 fn bad_files_load_with_a_warning() {
     for (text, warning) in [
-        ("schema = 2\n[settings]\nmode = \"da", "not valid TOML"),
+        ("schema = 2\n[settings]\nmode = \"da", "can't be read"),
         ("schema = 2\n[settings]\nmode = 3\n", "mode"),
         ("schema = 2\n[settings]\noutline = [1]\nmaterial = 2\nradius = {}\n", "radius"),
-        ("schema = 2\nfoo = 1\n", "unknown key"),
+        ("schema = 2\nfoo = 1\n", "unknown setting"),
         ("schema = 99\n[settings]\nmode = \"dark\"\n", "newer"),
-        ("settings = 4\n", "expected a table"),
+        ("settings = 4\n", "must be a section"),
     ] {
         let dirs = Dirs::new();
         dirs.write("app/appearance.toml", text);

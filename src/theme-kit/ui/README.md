@@ -149,12 +149,12 @@ callout that means one of the four refers to it. Canvas, 3D and terminal views u
 | `--t-compact` | Density | -0.5 to 2 in halves; 0 is comfortable, 1 compact |
 | `--t-text-scale` | Text size | 0.85 to 1.3 |
 | `--t-font` | Font | A quoted family name; unset for the Windows default |
-| `--t-field-radius` | Corner rounding, Fields | 0 to 20 px; linked (the default) it is the panel radius |
+| `--t-field-radius` | Corner rounding, Input fields | 0 to 20 px; linked (the default) it is the panel radius |
 | `--t-button-radius` | Corner rounding, Buttons | 0 to 20 px; linked it is the field radius |
-| `--t-outline` | Border strength, Panels | 0 to 100% of `--t-control-border`; unset follows the outline setting |
-| `--t-field-border-color` | Border strength, Fields | 0 to 100%; linked it is the panel border |
-| `--t-button-border-color` | Border strength, Buttons | 0 to 100%; linked it is the field border |
-| `--t-scrollbar-opacity`, `--t-scrollbar-highlight` | Scroll bars | 0 to 100% of the accent text color; 55 and 100 by default |
+| `--t-outline` | Border opacity, Panels | 0 to 100% of `--t-control-border`; unset follows the outline setting |
+| `--t-field-border-color` | Border opacity, Input fields | 0 to 100%; linked it is the panel border |
+| `--t-button-border-color` | Border opacity, Buttons | 0 to 100%; linked it is the field border |
+| `--t-scrollbar-opacity`, `--t-scrollbar-highlight` | Scrollbars | 0 to 100% of the accent text color; 55 and 100 by default |
 
 The kit reads them as `--ui-field-radius` (inputs, dropdowns, number fields) and `--ui-button-radius`
 (buttons, toggle bars, and chips and badges through `--ui-pill-radius`). A linked value is written
@@ -182,8 +182,8 @@ Rules the Appearance and Preferences cards follow, each from a source below.
   a Corner Rounding slider, while Radix Themes and shadcn/ui offer four or five named radius steps,
   and KDE's outline intensity is a five-step list. Sliders were chosen because the page restyles
   live while dragging, which shows more than a step named "Medium" can.
-- **Groups of the same things have the same rows.** Corner rounding and Border strength both list
-  Panels, Fields, Buttons. Fields and Buttons each end with a link toggle after the value (`.link-toggle`, a bare
+- **Groups of the same things have the same rows.** Corner rounding and Border opacity both list
+  Panels, Input fields, Buttons. The last two each end with a link toggle after the value (`.link-toggle`, a bare
   pressed icon button with a tooltip): linked, the row follows the one above and its slider only
   shows the value; unlinked, it keeps that value and can be moved. All links start on, so one
   slider moves a whole group. Design tools use the same link icon for values that move together.

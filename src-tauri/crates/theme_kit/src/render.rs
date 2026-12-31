@@ -145,13 +145,7 @@ pub fn render(values: &Values, modes_extra: &Modes, transparency: bool) -> Rende
         "@media (forced-colors: active) {\n  :root { --t-glow-1: transparent; --t-glow-2: transparent; --t-blur: none; }\n}\n"
             .into(),
     );
-    let mut warnings: Vec<String> = variants
-        .iter()
-        .flat_map(|v| {
-            let place = format!("{}/{}/{}", v.mode.name(), v.level.name(), v.material.name());
-            v.warnings.iter().map(move |w| format!("{place}: {w}"))
-        })
-        .collect();
+    let mut warnings: Vec<String> = variants.iter().flat_map(|v| v.warnings.clone()).collect();
     warnings.sort();
     warnings.dedup();
     let accent_moved = variants.iter().map(|v| v.accent_moved).fold(0.0, f64::max);
