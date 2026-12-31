@@ -69,7 +69,7 @@ tabbed detail pane on the right.
   terminal has a code for them; Ctrl+_ goes to the shell.
 
 ## Components
-- Panels have the look of theme-kit's card. A box inside one (`.box`, `.stat`) is Atlas's own part, on the raised
+- Panels are theme-kit's card (`card flush`). A box inside one (`.box`, `.stat`) is Atlas's own part, on the raised
   color, so that it shows on the panel; Atlas never restyles `.card` or sets a kit token for the whole app.
 - Rows and list items: transparent, theme-kit's soft hover, the accent tint when selected; one rule for all.
 - Tags (`src/app/Tags.tsx`, the list and the detail panel): 18 px pills in the list, 24 px in the

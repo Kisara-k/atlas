@@ -102,7 +102,7 @@ export function AppearancePage() {
 
   if (!apps)
     return (
-      <div className="glass fill center">
+      <div className="card flush fill center">
         {error ? <Empty title="Can't load the apps">{error}</Empty> : <Spinner label="Loading apps" />}
       </div>
     );
@@ -115,7 +115,7 @@ export function AppearancePage() {
 
   return (
     <main className="themes">
-      <section className="glass panel" aria-label="Apps">
+      <section className="card flush panel" aria-label="Apps">
         <div className="themes-tools">
           <label className="check">
             <input
@@ -165,7 +165,7 @@ function AppRow({
         <span />
         <span className="theme-open">
           <AppIcon look={e.look} name={e.name} />
-          <span className="theme-name">{e.name}</span>
+          <span className="theme-name truncate">{e.name}</span>
           <span className="theme-problem">{e.error}</span>
         </span>
       </li>
@@ -187,7 +187,7 @@ function AppRow({
         onClick={() => useStore.setState({ themedApp: e.app })}
       >
         <AppIcon look={e.look} name={e.name} />
-        <span className="theme-name">{e.name}</span>
+        <span className="theme-name truncate">{e.name}</span>
         {state.synced && <span className="badge good">Synced</span>}
         {preset && state.modified && <span className="badge">Modified</span>}
       </button>
@@ -244,7 +244,7 @@ function ApplyToSelected({ entries }: { entries: Entry[] }) {
 /** The app's settings, drawn in its own look. */
 function AppPanel({ e }: { e: Entry }) {
   const panel = (
-    <section className="glass settings-panel" aria-label={`Appearance of ${e.name}`}>
+    <section className="card flush settings-panel" aria-label={`Appearance of ${e.name}`}>
       <h2>
         <AppIcon look={e.look} name={e.name} /> {e.name}
       </h2>

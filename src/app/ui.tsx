@@ -81,7 +81,7 @@ export function Sparkline({ values, label }: { values: number[]; label: string }
 export function Progress({ done, total }: { done: number; total: number }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
-    <span className="progress" role="img" aria-label={`${done} of ${total}`}>
+    <span className="progress-bar" role="img" aria-label={`${done} of ${total}`}>
       <span style={{ width: `${pct}%` }} />
     </span>
   );
@@ -100,7 +100,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   return (
     <div className="empty">
       <p className="empty-title">{title}</p>
-      {children && <div className="empty-text">{children}</div>}
+      {children}
     </div>
   );
 }

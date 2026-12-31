@@ -66,8 +66,8 @@ export function Item({
   return (
     <ContextMenu.Item className="menu-item" onSelect={onSelect} disabled={disabled}>
       <span className="menu-icon">{icon}</span>
-      <span className="menu-label">{children}</span>
-      {hint && <span className="menu-hint">{hint}</span>}
+      <span className="menu-label truncate">{children}</span>
+      {hint && <span className="menu-hint truncate">{hint}</span>}
     </ContextMenu.Item>
   );
 }
@@ -140,7 +140,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
 
   return (
     <>
-      <ContextMenu.Label className="menu-title">{name}</ContextMenu.Label>
+      <ContextMenu.Label className="menu-title truncate">{name}</ContextMenu.Label>
       <Item icon={<ChevronRight size={14} />} onSelect={() => select(p.id)}>
         Open details
       </Item>
@@ -204,8 +204,8 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
           <span className="menu-icon">
             <Tag size={14} />
           </span>
-          <span className="menu-label">Tags</span>
-          <span className="menu-hint">{tags.length > 0 ? tags.length : ""}</span>
+          <span className="menu-label truncate">Tags</span>
+          <span className="menu-hint truncate">{tags.length > 0 ? tags.length : ""}</span>
           <ChevronRight size={14} className="menu-sub-arrow" aria-hidden />
         </ContextMenu.SubTrigger>
         <ContextMenu.Portal>
@@ -223,7 +223,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
                     <Check size={14} />
                   </ContextMenu.ItemIndicator>
                 </span>
-                <span className="menu-label">{t}</span>
+                <span className="menu-label truncate">{t}</span>
               </ContextMenu.CheckboxItem>
             ))}
             {known.length > 0 && <ContextMenu.Separator className="menu-sep" />}
@@ -239,7 +239,7 @@ function RowMenuItems({ p }: { p: ProjectSummary }) {
             <span className="menu-icon">
               <Filter size={14} />
             </span>
-            <span className="menu-label">Filter by tag</span>
+            <span className="menu-label truncate">Filter by tag</span>
             <ChevronRight size={14} className="menu-sub-arrow" aria-hidden />
           </ContextMenu.SubTrigger>
           <ContextMenu.Portal>
@@ -283,7 +283,7 @@ function ColumnChecks({
 }) {
   return (
     <>
-      <M.Label className="menu-title">Columns</M.Label>
+      <M.Label className="menu-title truncate">Columns</M.Label>
       {layout.order.map((k) => {
         const shown = !layout.hidden.includes(k);
         return (
@@ -299,8 +299,8 @@ function ColumnChecks({
                 <Check size={14} />
               </M.ItemIndicator>
             </span>
-            <span className="menu-label">{COLUMNS[k].label}</span>
-            {shown && !fitted.includes(k) && <span className="menu-hint">no room</span>}
+            <span className="menu-label truncate">{COLUMNS[k].label}</span>
+            {shown && !fitted.includes(k) && <span className="menu-hint truncate">no room</span>}
           </M.CheckboxItem>
         );
       })}
@@ -313,7 +313,7 @@ function ColumnChecks({
         <span className="menu-icon">
           <RotateCcw size={14} />
         </span>
-        <span className="menu-label">Reset columns</span>
+        <span className="menu-label truncate">Reset columns</span>
       </M.Item>
     </>
   );
@@ -368,7 +368,7 @@ export function HeaderMenu({
         <ContextMenu.Content className="popover menu actions-menu" collisionPadding={8} loop>
           {column && (
             <>
-              <ContextMenu.Label className="menu-title">{COLUMNS[column].label}</ContextMenu.Label>
+              <ContextMenu.Label className="menu-title truncate">{COLUMNS[column].label}</ContextMenu.Label>
               <Item
                 icon={<ArrowLeft size={14} />}
                 disabled={i <= 0}
@@ -426,7 +426,7 @@ export function TagFilter({ counts }: { counts: [string, number][] }) {
           collisionPadding={8}
           loop
         >
-          <DropdownMenu.Label className="menu-title">Projects with all of</DropdownMenu.Label>
+          <DropdownMenu.Label className="menu-title truncate">Projects with all of</DropdownMenu.Label>
           {counts.map(([t, n]) => (
             <DropdownMenu.CheckboxItem
               key={t}
@@ -440,8 +440,8 @@ export function TagFilter({ counts }: { counts: [string, number][] }) {
                   <Check size={14} />
                 </DropdownMenu.ItemIndicator>
               </span>
-              <span className="menu-label">{t}</span>
-              <span className="menu-hint">{n}</span>
+              <span className="menu-label truncate">{t}</span>
+              <span className="menu-hint truncate">{n}</span>
             </DropdownMenu.CheckboxItem>
           ))}
           <DropdownMenu.Separator className="menu-sep" />
@@ -455,7 +455,7 @@ export function TagFilter({ counts }: { counts: [string, number][] }) {
                 <Check size={14} />
               </DropdownMenu.ItemIndicator>
             </span>
-            <span className="menu-label">Untagged</span>
+            <span className="menu-label truncate">Untagged</span>
           </DropdownMenu.CheckboxItem>
           <DropdownMenu.Item
             className="menu-item"
@@ -463,7 +463,7 @@ export function TagFilter({ counts }: { counts: [string, number][] }) {
             onSelect={() => setFilters({ untagged: false, tags: [] })}
           >
             <span className="menu-icon" />
-            <span className="menu-label">Any tag</span>
+            <span className="menu-label truncate">Any tag</span>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

@@ -95,7 +95,9 @@ export function CommitsTab({ d }: { d: ProjectDetail }) {
                     {relative(c.time)}
                   </span>
                 </span>
-                <span className="subject">{c.kind ? c.subject.replace(/^[^:]+:\s*/, "") : c.subject}</span>
+                <span className="subject truncate">
+                  {c.kind ? c.subject.replace(/^[^:]+:\s*/, "") : c.subject}
+                </span>
               </button>
             </li>
           ))}
@@ -123,7 +125,7 @@ export function CommitsTab({ d }: { d: ProjectDetail }) {
                   {diff.data.files.map((f) => (
                     <li key={f.path}>
                       <span className={`fs fs-${f.status}`}>{f.status}</span>
-                      <span className="file-path">{f.path}</span>
+                      <span className="file-path truncate">{f.path}</span>
                       <span className="numstat">
                         {f.additions != null ? (
                           <>
@@ -180,7 +182,10 @@ export function ChangesTab({ d }: { d: ProjectDetail }) {
               <span className={`fs fs-${KIND_LETTER[c.kind]}`} data-tooltip={c.kind}>
                 {KIND_LETTER[c.kind]}
               </span>
-              <span className="file-path" data-tooltip={c.origPath ? `from ${c.origPath}` : undefined}>
+              <span
+                className="file-path truncate"
+                data-tooltip={c.origPath ? `from ${c.origPath}` : undefined}
+              >
                 {c.path}
               </span>
               {c.staged !== "." && c.kind !== "untracked" && <span className="staged">staged</span>}

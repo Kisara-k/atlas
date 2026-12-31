@@ -116,13 +116,13 @@ export function Activity() {
 
   if (error)
     return (
-      <div className="glass fill center">
+      <div className="card flush fill center">
         <Empty title="Activity could not be read">{error}</Empty>
       </div>
     );
   if (!activity)
     return (
-      <div className="glass fill center">
+      <div className="card flush fill center">
         <Spinner label="Reading commit history" />
       </div>
     );
@@ -143,7 +143,7 @@ export function Activity() {
 
   return (
     <main className="activity">
-      <section className="glass panel calendar-panel">
+      <section className="card flush panel calendar-panel">
         <div className="card-head">
           <h2>Commits over the last year</h2>
           <span className="spacer" />
@@ -160,9 +160,9 @@ export function Activity() {
         <Calendar counts={counts} selected={day} onPick={setDay} />
       </section>
       <div className="activity-body">
-        <aside className="glass panel project-filter" aria-label="Projects">
+        <aside className="card flush panel project-filter" aria-label="Projects">
           <button type="button" className={`pf ${!project ? "selected" : ""}`} onClick={() => setProject("")}>
-            <span className="pf-name">All projects</span>
+            <span className="pf-name truncate">All projects</span>
             <span className="count">{activity.length}</span>
           </button>
           {projects.map(([id, info]) => (
@@ -172,13 +172,13 @@ export function Activity() {
               className={`pf ${project === id ? "selected" : ""}`}
               onClick={() => setProject(project === id ? "" : id)}
             >
-              <span className="tone-dot" style={{ background: tone(id) }} />
-              <span className="pf-name">{info.name}</span>
+              <span className="dot" style={{ background: tone(id) }} />
+              <span className="pf-name truncate">{info.name}</span>
               <span className="count">{info.n}</span>
             </button>
           ))}
         </aside>
-        <section className="glass panel feed" aria-label="Recent commits">
+        <section className="card flush panel feed" aria-label="Recent commits">
           {day && (
             <div className="feed-filter">
               Showing {dayLabel(day)}
@@ -207,7 +207,7 @@ export function Activity() {
                           minute: "2-digit",
                         })}
                       </span>
-                      <span className="proj" style={{ color: tone(a.projectId) }}>
+                      <span className="proj truncate" style={{ color: tone(a.projectId) }}>
                         {displayName({ id: a.projectId, name: a.projectName }, aliases)}
                       </span>
                       {a.commit.kind ? (
@@ -215,7 +215,7 @@ export function Activity() {
                       ) : (
                         <span />
                       )}
-                      <span className="subject">
+                      <span className="subject truncate">
                         {a.commit.kind ? a.commit.subject.replace(/^[^:]+:\s*/, "") : a.commit.subject}
                       </span>
                       <span className="author muted">{a.commit.author}</span>

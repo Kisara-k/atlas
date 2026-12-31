@@ -62,7 +62,7 @@ export function TerminalPanel() {
   };
 
   return (
-    <section className="terminal glass" style={{ height }} aria-label="Terminal">
+    <section className="terminal card flush" style={{ height }} aria-label="Terminal">
       <div
         className="terminal-grip"
         role="separator"
@@ -84,7 +84,7 @@ export function TerminalPanel() {
                 data-tooltip={stepsText(s.steps)}
                 onClick={() => show(s.key)}
               >
-                <span className={`run-dot ${s.state} ${s.exit ? "failed" : ""}`} aria-hidden />
+                <span className={`dot run-dot ${s.state} ${s.exit ? "failed" : ""}`} aria-hidden />
                 <span className="terminal-name">{s.name}</span>
                 <span className="muted small-text">{stateText(s)}</span>
               </button>

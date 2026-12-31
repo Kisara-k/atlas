@@ -70,7 +70,9 @@ function Title({ p }: { p: ProjectSummary }) {
     );
   return (
     <>
-      <h2 onDoubleClick={() => setDraft(name)}>{name}</h2>
+      <h2 className="truncate" onDoubleClick={() => setDraft(name)}>
+        {name}
+      </h2>
       <button
         type="button"
         className="btn ghost icon small title-edit"
@@ -99,7 +101,7 @@ function Header({ p }: { p: ProjectSummary }) {
       <div className="title-row">
         <Title key={p.id} p={p} />
         <span className="badge mini">{categoryLabel(p.category)}</span>
-        <span className="path" data-tooltip={p.path}>
+        <span className="path truncate" data-tooltip={p.path}>
           {p.id}
         </span>
         <span className="spacer" />
@@ -238,7 +240,7 @@ export function ProjectDetailPane() {
 
   if (!p) {
     return (
-      <section className="panel detail-panel glass center" aria-label="Project">
+      <section className="panel detail-panel card flush center" aria-label="Project">
         <Empty title="Select a project">
           Pick a project on the left to see its plan, handoff, history, commits and commands.
         </Empty>
@@ -247,7 +249,7 @@ export function ProjectDetailPane() {
   }
   const d = state?.data;
   return (
-    <section className="panel detail-panel glass" aria-label={displayName(p, aliases)}>
+    <section className="panel detail-panel card flush" aria-label={displayName(p, aliases)}>
       <Header p={d?.summary ?? p} />
       {!p.exists ? (
         <div className="tab-body">

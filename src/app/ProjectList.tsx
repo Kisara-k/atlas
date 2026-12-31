@@ -36,7 +36,7 @@ function GitState({ p }: { p: ProjectSummary }) {
     <span className="git-state">
       <span className="branch" data-tooltip={g.upstream ? `Tracks ${g.upstream}` : "No upstream branch"}>
         <GitBranch size={13} aria-hidden />
-        <span className="branch-name">{g.branch ?? "detached"}</span>
+        <span className="branch-name truncate">{g.branch ?? "detached"}</span>
       </span>
       {g.changes.total > 0 && (
         <span className="badge warn" data-tooltip={`${plural(g.changes.total, "uncommitted file")}`}>
@@ -173,7 +173,7 @@ function Row({
               {pinned && <Pin size={12} className="pin" aria-label="Pinned" />}
               <button
                 type="button"
-                className="name"
+                className="name truncate"
                 aria-current={selected ? "true" : undefined}
                 aria-haspopup="menu"
                 data-id={p.id}
@@ -184,7 +184,7 @@ function Row({
               <span className="badge mini">{categoryLabel(p.category)}</span>
               {attention.length > 0 && (
                 <span
-                  className={`dot ${attention.some((f) => f.level === "bad") ? "bad" : "warn"}`}
+                  className={`dot ${attention.some((f) => f.level === "bad") ? "danger" : "warn"}`}
                   data-tooltip={attention.map((f) => f.label).join("\n")}
                   aria-label={attention.map((f) => f.label).join(", ")}
                 />
@@ -197,7 +197,7 @@ function Row({
                 </span>
               ))}
               {inlineTags && <RowTags id={p.id} />}
-              <span className="desc">{p.description}</span>
+              <span className="desc truncate">{p.description}</span>
             </span>
           </span>
           {columns.map((k) => (
@@ -354,7 +354,7 @@ export function ProjectList() {
   };
 
   return (
-    <section className="panel list-panel glass" aria-label="Projects">
+    <section className="panel list-panel card flush" aria-label="Projects">
       <div className="filters">
         <div className="category-bar">
           <ToggleBar

@@ -117,7 +117,7 @@ function TagDraft({
             >
               {i === found.length && <span className="create">Create</span>}
               <span className="tag-pill">
-                <span className="tag-text">{t}</span>
+                <span className="tag-text truncate">{t}</span>
               </span>
             </div>
           ))}
@@ -159,7 +159,7 @@ export function Tags({
     >
       {tags.map((t) => (
         <span key={t} className="tag-pill">
-          <span className="tag-text">{t}</span>
+          <span className="tag-text truncate">{t}</span>
           <button
             type="button"
             aria-label={`Remove tag ${t}`}

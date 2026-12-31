@@ -122,7 +122,7 @@ export function Apps() {
 
   return (
     <main
-      className="apps glass fill"
+      className="apps card flush fill"
       aria-label="Apps"
       style={{ "--app-size": `${grid.size}px`, "--app-pad": `${grid.padding}px` } as CSSProperties}
     >
@@ -327,7 +327,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
             <span className={`app-state ${failed && !busy ? "bad-text" : ""}`}>
               {label && (
                 <span
-                  className={`run-dot ${busy ? "stopping" : failed ? "ended failed" : open ? "running" : running ? "background" : "ended"}`}
+                  className={`dot run-dot ${busy ? "stopping" : failed ? "ended failed" : open ? "running" : running ? "background" : "ended"}`}
                   aria-hidden
                 />
               )}
@@ -362,7 +362,7 @@ function Tile({ e, look, status, wait, session, hidden, onAsk, onHide }: TilePro
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Content className="popover menu actions-menu" collisionPadding={8} loop>
-          <ContextMenu.Label className="menu-title">{e.name}</ContextMenu.Label>
+          <ContextMenu.Label className="menu-title truncate">{e.name}</ContextMenu.Label>
           {terminal ? (
             <>
               {!running && (

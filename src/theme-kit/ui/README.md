@@ -54,6 +54,11 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Checkbox, radio | plain `<input type="checkbox">`, `<input type="radio">` | Styled without a class; `<label class="check">` for the text |
 | Icon, checkbox or dot before text | `.with-mark` on the row, the mark first; `data-mark` and `--mark-size` for one that is neither an icon nor a checkbox | Level with the first line, however many lines follow and at every text size. Never a `margin-top` in pixels. A smaller second line goes inside the text's own element |
 | Text on one line | `.truncate` | Ends in an ellipsis. Cuts only the sides (`overflow-x: clip`): `overflow: hidden` also cuts the tops and tails of letters |
+| Dot | `.dot` (`accent`, `good`, `warn`, `danger`, `info`) | Or a `background` of the app's own, for a project or kind |
+| Nothing to show | `.empty` with an icon, `.empty-title`, text and a button, all optional | |
+| Progress bar | `<span class="progress-bar" role="img" aria-label="3 of 8"><span style="width: 38%">` | |
+| Loading icon | `.spin` on an icon | |
+| Small note | `.hint`; `.muted` for the color alone | |
 | App icon and name | `.brand` with `.brand-icon` around the icon | The app sets the colors and sizes |
 | Level slider | `<LevelSlider aria-label="Density" value onChange levels={[{ value, label, marked }]}>` | Steps with names. The chosen name stands beside it; `marked` levels are also named under the track. `onChange` runs once, on release or after the wheel over it |
 | Linked sliders | `<LinkedSliders what="corner rounding" min max unit rows={[{ label, value, linked, onChange, onPreview }]}>` | Linked rows move along while one is dragged. `onChange(null)` links a row again |
@@ -69,7 +74,7 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Time field | `<TimeField value onChange step>` | "HH:MM"; takes 9, 930 and 9:30. Up/Down, PageUp/PageDown |
 | Question or short form in a popover | `<div popover role="dialog" class="popover popover-form">` | A `<strong>` title, text, `.btn.choice` for choices with a second line, and `.popover-actions` last |
 | Custom color | `<SavedColorMenu label selection seed onSelect>` in `.swatches` | Colors saved here are the app's palette |
-| Panel | `.card`, `.card-head`, `.subhead`, `.row`, `.stack` | |
+| Panel | `.card` (`flush` for one whose content or own class sets the padding), `.card-head`, `.subhead`, `.row`, `.stack` | |
 | Title | `.page-title`, `.section-title`, `.card-title`, `.subhead`, or `font: var(--ui-title-<page, section, card or group>)` | By what it heads, whatever its tag |
 | Toast | `toast(text, 'success' | 'info' | 'error', { undo })` | Errors stay until dismissed. `undo` adds an Undo button; pass it whenever the action can be taken back. With it the toast stays 8 seconds instead of 4.5, and no toast closes under the pointer or the focus |
 | Tooltip | `title="..."` or `data-tooltip="..."` on any element | |

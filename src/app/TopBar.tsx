@@ -35,7 +35,7 @@ export function TopBar() {
   const running = sessions.filter(isRunning).length;
 
   return (
-    <header className="topbar glass" data-tauri-drag-region>
+    <header className="topbar card flush" data-tauri-drag-region>
       <div className="brand" data-tauri-drag-region>
         <span className="brand-icon" aria-hidden>
           <svg viewBox="0 0 24 24" width="20" height="20">

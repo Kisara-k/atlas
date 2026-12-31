@@ -78,7 +78,7 @@ export default function App() {
       {view === "appearance" && <AppearancePage />}
       {view === "settings" && <SettingsPage />}
       {needsSummary && error && !summary && (
-        <div className="glass fill center">
+        <div className="card flush fill center">
           <Empty title="The workspace could not be read">
             <p>{error}</p>
             <button type="button" className="btn" onClick={() => useStore.getState().setView("settings")}>
@@ -88,7 +88,7 @@ export default function App() {
         </div>
       )}
       {needsSummary && !error && !summary && (
-        <div className="glass fill center">
+        <div className="card flush fill center">
           <Spinner label="Reading the workspace" />
         </div>
       )}

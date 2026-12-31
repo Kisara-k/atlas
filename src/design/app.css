@@ -54,14 +54,6 @@
   .bad-text {
     color: var(--ui-danger);
   }
-  .spin {
-    animation: spin var(--app-duration-spin) linear infinite;
-  }
-  @keyframes spin {
-    to {
-      rotate: 360deg;
-    }
-  }
   .fill {
     flex: 1;
     min-height: 0;
@@ -69,10 +61,6 @@
   .center {
     display: grid;
     place-items: center;
-  }
-  .hint {
-    font-size: var(--ui-text-sm);
-    color: var(--t-text-3);
   }
 
   .workspace {
@@ -82,11 +70,6 @@
     height: 100%;
     padding: var(--app-gap);
     font-size: var(--ui-text-md);
-  }
-  .glass {
-    background: var(--ui-panel-bg);
-    border-radius: var(--ui-panel-radius);
-    box-shadow: var(--ui-panel-edge);
   }
   .panel {
     min-height: 0;
@@ -104,11 +87,6 @@
   .btn[data-state="open"] {
     background: var(--ui-button-bg-hover);
     color: var(--t-text);
-  }
-  .badge {
-    flex: none;
-    gap: var(--ui-space-2xs);
-    white-space: nowrap;
   }
   .badge:is(.t-feat, .k-shortcut, .k-release, .st-verified) {
     color: var(--ui-success);
@@ -431,7 +409,6 @@
     min-width: 0;
   }
   .name {
-    min-width: 0;
     padding: 0;
     border: 0;
     outline: 0 !important;
@@ -439,9 +416,6 @@
     text-align: left;
     font-weight: var(--ui-weight-semibold);
     cursor: pointer;
-    white-space: nowrap;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .name:active {
     scale: none;
@@ -450,28 +424,12 @@
     color: var(--t-accent-text);
     flex: none;
   }
-  .dot {
-    width: var(--ui-dot-size);
-    height: var(--ui-dot-size);
-    border-radius: 50%;
-    flex: none;
-  }
-  .dot.warn {
-    background: var(--ui-warning);
-  }
-  .dot.bad {
-    background: var(--ui-danger);
-  }
   .line2 {
     font-size: var(--ui-text-sm);
     color: var(--t-text-2);
   }
   .desc {
-    min-width: 0;
     flex: 1 1 0; /* takes what the tags leave */
-    white-space: nowrap;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .git-state {
     display: flex;
@@ -486,12 +444,6 @@
     gap: var(--ui-space-3xs);
     min-width: 0;
     color: var(--t-text-2);
-  }
-  .branch-name {
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .ab {
     display: inline-flex;
@@ -601,11 +553,7 @@
     font-size: var(--ui-text-sm);
   }
   .tag-text {
-    min-width: 0;
     padding: 0 var(--tag-pad, var(--ui-space-xs));
-    white-space: nowrap;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   /* The cross covers the tag's end, so that hovering moves nothing. */
   .tag-pill button {
@@ -726,10 +674,6 @@
     letter-spacing: var(--ui-label-tracking);
     text-transform: var(--ui-label-transform);
     color: var(--t-text-3);
-    white-space: nowrap;
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .menu-icon {
     display: inline-grid;
@@ -739,10 +683,6 @@
   }
   .menu-label {
     flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .menu-hint {
     flex: none;
@@ -750,10 +690,6 @@
     margin-left: var(--ui-space-lg);
     font-size: var(--ui-text-sm);
     color: var(--t-text-3);
-    white-space: nowrap;
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .menu-sub-arrow {
     margin-right: -2px;
@@ -766,25 +702,6 @@
   }
 
   /* Empty and loading */
-  .empty {
-    display: grid;
-    gap: var(--ui-space-xs);
-    justify-items: center;
-    text-align: center;
-    padding: var(--ui-space-3xl) var(--ui-space-xl);
-    color: var(--t-text-2);
-    max-width: 460px;
-    margin: 0 auto;
-  }
-  .empty-title {
-    font: var(--ui-title-section);
-    color: var(--t-text);
-  }
-  .empty-text {
-    display: grid;
-    gap: var(--ui-space-sm);
-    justify-items: center;
-  }
   .spinner {
     display: inline-flex;
     align-items: center;
@@ -807,11 +724,7 @@
     min-width: 0;
   }
   .title-row h2 {
-    min-width: 0;
     font: var(--ui-title-page);
-    white-space: nowrap;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .title-row .title-edit {
     margin-left: calc(-1 * var(--ui-space-xs));
@@ -835,10 +748,6 @@
   .title-row .path {
     font: var(--ui-text-sm) var(--ui-font-mono);
     color: var(--t-text-3);
-    white-space: nowrap;
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .action-row {
     display: flex;
@@ -990,10 +899,6 @@
     font-size: var(--ui-text-lg);
     font-weight: var(--ui-weight-semibold);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .stat-sub {
     font-size: var(--ui-text-sm);
@@ -1006,18 +911,8 @@
     padding-block: 2px; /* room for the tails of letters, which the clamp cuts */
     margin-block: -2px;
   }
-  .progress {
-    display: block;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--ui-line-color);
-    overflow: hidden;
+  .progress-bar {
     margin: var(--ui-space-3xs) 0;
-  }
-  .progress span {
-    display: block;
-    height: 100%;
-    background: var(--t-accent);
   }
   .two-col {
     display: grid;
@@ -1136,10 +1031,6 @@
   .build-name {
     grid-area: name;
     font-weight: var(--ui-weight-semibold);
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .build-meta {
     grid-area: meta;
@@ -1184,10 +1075,6 @@
   }
   .subject {
     flex: 1;
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .when {
     flex: none;
@@ -1507,11 +1394,7 @@
   }
   .file-path {
     flex: 1;
-    min-width: 0;
     font: var(--ui-text-sm) var(--ui-font-mono);
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     direction: rtl;
     text-align: left;
   }
@@ -1675,16 +1558,6 @@
   }
   .pf-name {
     flex: 1;
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tone-dot {
-    width: var(--ui-dot-size);
-    height: var(--ui-dot-size);
-    border-radius: 50%;
-    flex: none;
   }
   .feed {
     overflow-y: auto;
@@ -1726,10 +1599,6 @@
   }
   .feed-item .proj {
     font-weight: var(--ui-weight-semibold);
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .author {
     font-size: var(--ui-text-xs);
@@ -1820,11 +1689,7 @@
     cursor: pointer;
   }
   .theme-name {
-    min-width: 0;
     font-weight: var(--ui-weight-semibold);
-    white-space: nowrap;
-    overflow-x: clip;
-    text-overflow: ellipsis;
   }
   .theme-problem {
     font-size: var(--ui-text-sm);
@@ -1930,7 +1795,7 @@
     object-fit: contain;
   }
   .app-main[aria-busy="true"] .app-icon {
-    animation: app-wait var(--app-duration-spin) ease-in-out infinite alternate;
+    animation: app-wait var(--ui-duration-loop) ease-in-out infinite alternate;
   }
   @keyframes app-wait {
     to {
@@ -1970,13 +1835,6 @@
     color: var(--ui-danger);
   }
   /* Filled while running, a ring in the background, so the state does not rest on color. */
-  .run-dot {
-    width: 7px;
-    height: 7px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--t-text-3);
-  }
   .run-dot.running {
     background: var(--ui-success);
   }

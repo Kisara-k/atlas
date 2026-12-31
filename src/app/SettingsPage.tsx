@@ -8,11 +8,11 @@ export function SettingsPage() {
   const root = useStore((s) => s.settings.workspaceRoot);
   return (
     <main className="settings">
-      <section className="glass settings-panel" aria-labelledby="settings-workspace">
+      <section className="card flush settings-panel" aria-labelledby="settings-workspace">
         <h2 id="settings-workspace">Workspace</h2>
         <WorkspaceFolder saved={root} />
       </section>
-      <section className="glass settings-panel" aria-labelledby="settings-appearance">
+      <section className="card flush settings-panel" aria-labelledby="settings-appearance">
         <h2 id="settings-appearance">Appearance</h2>
         <AppearanceSettings />
       </section>

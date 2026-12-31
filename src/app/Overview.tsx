@@ -12,7 +12,7 @@ function Stat({ label, value, sub, tip }: { label: string; value: string; sub?: 
   return (
     <div className="stat" data-tooltip={tip}>
       <span className="stat-label">{label}</span>
-      <span className="stat-value">{value}</span>
+      <span className="stat-value truncate">{value}</span>
       {sub && <span className="stat-sub">{sub}</span>}
     </div>
   );
@@ -151,7 +151,7 @@ function BuildRow({
       <span className={`badge mini build-kind k-${b.kind}`}>
         {b.kind === "shortcut" ? "release" : b.kind}
       </span>
-      <span className="build-name" data-tooltip={b.target ?? b.path}>
+      <span className="build-name truncate" data-tooltip={b.target ?? b.path}>
         {b.kind === "shortcut" ? `${b.name}.lnk` : b.name}
       </span>
       <span className="build-meta">
@@ -304,7 +304,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
           onKeyDown={(e) => e.key === "Enter" && setTab("plan")}
         >
           <span className="stat-label">Plan</span>
-          <span className="stat-value">
+          <span className="stat-value truncate">
             {plan && plan.milestonesTotal
               ? `${plan.milestonesDone} of ${plan.milestonesTotal} milestones`
               : plan
@@ -324,7 +324,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
           onKeyDown={(e) => e.key === "Enter" && setTab("handoff")}
         >
           <span className="stat-label">Handoff</span>
-          <span className="stat-value">{p.handoff?.updated ?? "none"}</span>
+          <span className="stat-value truncate">{p.handoff?.updated ?? "none"}</span>
           {p.handoff && (
             <span className="stat-sub">
               <span className="ok-text">{p.handoff.verified} verified</span>
@@ -369,7 +369,7 @@ export function Overview({ d }: { d: ProjectDetail }) {
                   <li key={c.hash}>
                     <button type="button" onClick={() => openCommit(p.id, c.hash)}>
                       <TypeChip kind={c.kind} breaking={c.breaking} />
-                      <span className="subject">
+                      <span className="subject truncate">
                         {c.kind ? c.subject.replace(/^[^:]+:\s*/, "") : c.subject}
                       </span>
                       <span className="when" data-tooltip={stamp(c.time)}>

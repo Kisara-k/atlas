@@ -27,7 +27,7 @@ export function CategoriesMenu({ projects }: { projects: ProjectSummary[] }) {
           collisionPadding={8}
           loop
         >
-          <DropdownMenu.Label className="menu-title">Categories</DropdownMenu.Label>
+          <DropdownMenu.Label className="menu-title truncate">Categories</DropdownMenu.Label>
           {categories.map(([c, n]) => (
             <DropdownMenu.CheckboxItem
               key={c}
@@ -41,8 +41,8 @@ export function CategoriesMenu({ projects }: { projects: ProjectSummary[] }) {
                   <Check size={14} />
                 </DropdownMenu.ItemIndicator>
               </span>
-              <span className="menu-label">{c}</span>
-              <span className="menu-hint">{n}</span>
+              <span className="menu-label truncate">{c}</span>
+              <span className="menu-hint truncate">{n}</span>
             </DropdownMenu.CheckboxItem>
           ))}
         </DropdownMenu.Content>

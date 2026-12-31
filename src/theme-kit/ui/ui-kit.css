@@ -94,7 +94,7 @@
   .page-title { font: var(--ui-title-page); margin: 0; }
   .section-title { font: var(--ui-title-section); margin: 0; }
   .card-head h2, .card-title { font: var(--ui-title-card); margin: 0; }
-  .card-head .hint { font-size: var(--ui-text-sm); color: var(--t-text-3); }
+  .hint { font-size: var(--ui-text-sm); color: var(--t-text-3); }
   .stack { display: flex; flex-direction: column; gap: var(--ui-space-lg); }
   .row { display: flex; align-items: center; gap: var(--ui-space-sm); flex-wrap: wrap; }
   .spacer { flex: 1; }
@@ -110,6 +110,23 @@
   .brand { display: flex; align-items: center; gap: var(--ui-space-sm); min-width: 0; }
   .brand > .brand-icon { display: grid; place-items: center; flex: none; } /* a grid, as an icon in a line of text sits too high */
   .brand > svg { flex: none; }
+  /* A round mark: a state by the badge's words, or any color of the app's own as its background. */
+  .dot { display: inline-block; flex: none; width: var(--ui-dot-size); height: var(--ui-dot-size); border-radius: 50%; background: var(--t-text-3); }
+  .dot.accent { background: var(--t-accent); }
+  .dot.good { background: var(--ui-success); }
+  .dot.warn { background: var(--ui-warning); }
+  .dot.danger { background: var(--ui-danger); }
+  .dot.info { background: var(--ui-info); }
+  /* Nothing to show: an icon if there is one, a title, a sentence and what can be done. */
+  .empty { display: grid; justify-items: center; gap: var(--ui-space-sm); max-width: 460px; margin: 0 auto; padding: var(--ui-space-3xl) var(--ui-space-xl); text-align: center; color: var(--t-text-2); }
+  .empty > svg { width: var(--ui-icon-xl); height: var(--ui-icon-xl); color: var(--t-text-3); }
+  .empty-title { margin: 0; font: var(--ui-title-section); color: var(--t-text); }
+  /* How far something is: <span class="progress-bar" role="img" aria-label="3 of 8"><span style="width: 38%"> */
+  .progress-bar { display: block; height: 4px; border-radius: 2px; background: var(--ui-line-color); overflow: hidden; }
+  .progress-bar > * { display: block; height: 100%; background: var(--t-accent); transition: width var(--ui-duration-lg) var(--ui-ease); }
+  /* An icon that turns while something loads. */
+  .spin { animation: ui-spin var(--ui-duration-loop) linear infinite; }
+  @keyframes ui-spin { to { rotate: 360deg; } }
   .subhead { font: var(--ui-title-group); text-transform: var(--ui-label-transform); letter-spacing: var(--ui-label-tracking-wide); color: var(--t-text-3); margin: var(--ui-space-lg) 0 0; }
 
   /* Button ----------------------------------------------------------------------------------- */
@@ -146,13 +163,13 @@
     display: inline-grid; place-items: center; min-width: var(--ui-key-size); height: var(--ui-key-size); padding: 0 var(--ui-space-2xs); border: var(--ui-line);
     border-radius: var(--ui-mark-radius); color: var(--t-text-3); font: var(--ui-text-xs)/1 var(--ui-font-mono);
   }
-  .search-field { --end-size: calc(var(--ui-control-height) - 6px); --ui-key-size: min(round(up, calc(1.5 * var(--ui-text-xs)), 1px), calc(var(--ui-control-height) - 4px)); position: relative; display: inline-flex; align-items: center; min-width: 0; color: var(--t-text-3); }
+  .search-field { --end-size: calc(var(--ui-control-height) - 6px); position: relative; display: inline-flex; align-items: center; min-width: 0; color: var(--t-text-3); }
   .search-field > svg { position: absolute; left: var(--ui-space-md); width: var(--ui-icon-md); height: var(--ui-icon-md); pointer-events: none; }
   .search-field > .input { width: 100%; padding-inline: calc(var(--ui-space-md) + var(--ui-icon-md) + var(--ui-space-sm)) var(--ui-control-height); }
   .search-field > .input::-webkit-search-cancel-button { display: none; }
-  .search-field > :is(kbd, .btn) { position: absolute; right: calc((var(--ui-control-height) - var(--key, var(--end-size))) / 2); } /* as far from the end as from the top and bottom */
-  .search-field > kbd { --key: var(--ui-key-size); pointer-events: none; }
-  .search-field > .btn { width: var(--end-size); height: var(--end-size); }
+  .search-field > :is(kbd, .btn) { position: absolute; min-width: var(--end-size); height: var(--end-size); right: calc((var(--ui-control-height) - var(--end-size)) / 2); } /* as far from the end as from the top and bottom */
+  .search-field > kbd { --end-size: min(var(--ui-key-size), calc(var(--ui-control-height) - 4px)); pointer-events: none; }
+  .search-field > .btn { width: var(--end-size); }
   textarea.input {
     height: auto; min-height: calc(3 * var(--ui-control-height)); padding-block: var(--ui-space-sm); line-height: var(--ui-line-height);
     border-radius: min(var(--ui-field-radius), var(--ui-box-radius)); resize: vertical;
@@ -401,7 +418,7 @@
   .chip:hover { background: var(--ui-button-bg-hover); color: var(--t-text); }
   .chip[aria-pressed="true"] { background: var(--ui-chip-bg-selected); color: var(--t-text); }
   .badge {
-    display: inline-flex; align-items: center; height: var(--ui-badge-height); padding: 0 var(--ui-space-xs); border-radius: var(--ui-pill-radius);
+    display: inline-flex; flex: none; align-items: center; gap: var(--ui-space-2xs); white-space: nowrap; height: var(--ui-badge-height); padding: 0 var(--ui-space-xs); border-radius: var(--ui-pill-radius);
     font-size: var(--ui-text-xs); font-weight: var(--ui-weight-semibold); background: var(--t-raised); color: var(--t-text-2); font-variant-numeric: tabular-nums;
   }
   .badge.warn { color: var(--ui-warning); }

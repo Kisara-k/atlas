@@ -15,7 +15,6 @@
     --app-selected-bg: var(--t-accent-subtle);
     --app-soft-tracking: -0.02em; /* headings */
     --app-faded: 0.45; /* a hidden app, a dragged column */
-    --app-duration-spin: calc(0.9s * var(--ui-motion-scale));
     --app-tab-fade: 28px;
     --app-tab-line: 2px;
     --app-quote-line: 3px solid var(--ui-line-color);
