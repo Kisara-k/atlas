@@ -162,8 +162,12 @@ fn service_vectors() {
         let dirs = Dirs::with_files(&case);
         let store = dirs.store();
         for (step, expected) in case["ops"].as_array().unwrap().iter().zip(case["expect"].as_array().unwrap()) {
+            let mut undo = Value::Null;
             let error = match service::handle_with(&store, step[0].as_str().unwrap(), &step[1], true) {
-                Ok(_) => None,
+                Ok(answer) => {
+                    undo = answer["undo"].clone();
+                    None
+                }
                 Err(Error::Invalid(_)) => Some("invalid"),
                 Err(Error::Refused(_)) => Some("refused"),
                 Err(e) => panic!("{e}"),
@@ -172,7 +176,7 @@ fn service_vectors() {
             for key in ["version", "paths", "warnings"] {
                 assert!(state.as_object_mut().unwrap().shift_remove(key).is_some());
             }
-            let got = json!({"error": error, "state": state});
+            let got = json!({"error": error, "undo": undo, "state": state});
             assert_eq!(got.to_string(), expected.to_string(), "{}: {step}", case["name"]);
         }
     }

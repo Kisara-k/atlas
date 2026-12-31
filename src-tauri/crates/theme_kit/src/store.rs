@@ -22,7 +22,7 @@ use crate::model::{
 };
 use crate::render::{Rendered, render};
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::ffi::OsStr;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::{self, ErrorKind, Write};
@@ -35,6 +35,8 @@ use std::{env, fs, process};
 
 const APPEARANCE: &str = "appearance.toml";
 const DEFAULT_PRESET_ID: &str = "glass-green";
+/// Changes that can still be undone; a notification offers it for seconds only.
+const UNDO_STEPS: usize = 50;
 
 pub(crate) const BUNDLED_PRESETS: [(&str, &str); 3] = [
     ("glass-green", include_str!("../assets/presets/glass-green.toml")),
@@ -105,7 +107,7 @@ fn decode(raw: &[u8]) -> Result<&str, std::str::Utf8Error> {
 
 /// Temp file in the same folder, fsync, then replace. Retries the replace for about a second when
 /// another process (antivirus, indexer, an editor) holds the target.
-pub(crate) fn write_atomic(path: &Path, text: &str) -> io::Result<()> {
+pub(crate) fn write_atomic(path: &Path, text: impl AsRef<[u8]>) -> io::Result<()> {
     static COUNTER: AtomicU32 = AtomicU32::new(0);
     let folder = path.parent().unwrap_or(Path::new("."));
     fs::create_dir_all(folder)?;
@@ -119,7 +121,7 @@ pub(crate) fn write_atomic(path: &Path, text: &str) -> io::Result<()> {
             Err(e) => return Err(e),
         }
     };
-    let result = file.write_all(text.as_bytes()).and_then(|()| file.sync_all()).and_then(|()| {
+    let result = file.write_all(text.as_ref()).and_then(|()| file.sync_all()).and_then(|()| {
         drop(file);
         replace(&tmp, path)
     });
@@ -233,6 +235,18 @@ fn existing(presets: &[Preset], id: &str) -> Result<Preset, Error> {
     find(presets, id).cloned().ok_or_else(|| Error::Invalid(format!("Can't find the preset {}.", quoted(id))))
 }
 
+type Files = BTreeMap<PathBuf, Vec<u8>>;
+
+/// A file a change touched, before and after; None where it did not exist.
+type Touched = (PathBuf, Option<Vec<u8>>, Option<Vec<u8>>);
+
+/// The last changes, each with its number.
+#[derive(Default)]
+struct Changes {
+    last: u64,
+    kept: VecDeque<(u64, Vec<Touched>)>,
+}
+
 /// One app's appearance, and the presets it can use. Share it between threads in an `Arc`.
 pub struct Store {
     app: String,
@@ -246,6 +260,7 @@ pub struct Store {
     last_good: Mutex<HashMap<PathBuf, Values>>,
     /// Held during every change, so that changes from several threads follow each other.
     writing: Mutex<()>,
+    changes: Mutex<Changes>,
 }
 
 impl Store {
@@ -281,6 +296,7 @@ impl Store {
             presets_dir,
             last_good: Mutex::default(),
             writing: Mutex::default(),
+            changes: Mutex::default(),
         }
     }
 
@@ -700,6 +716,67 @@ impl Store {
         Ok(true)
     }
 
+    // Undo
+
+    /// Every file a change can write: the app's own and the presets.
+    fn files(&self) -> Files {
+        let presets = fs::read_dir(&self.presets_dir).into_iter().flatten().flatten().map(|e| e.path());
+        let presets = presets.filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("toml")));
+        // One that cannot be read is not there, or was not changed here either.
+        presets.chain([self.app_file()]).filter_map(|p| fs::read(&p).ok().map(|raw| (p, raw))).collect()
+    }
+
+    fn changes(&self) -> MutexGuard<'_, Changes> {
+        self.changes.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Make a change and return its number for [`Store::undo`]; None if no file changed.
+    pub fn recorded(&self, change: impl FnOnce() -> Result<(), Error>) -> Result<Option<u64>, Error> {
+        let mut changes = self.changes(); // held, so that two changes are not recorded as one
+        let mut before = self.files();
+        change()?;
+        let mut touched = Vec::new();
+        for (path, now) in self.files() {
+            let old = before.remove(&path);
+            if old.as_ref() != Some(&now) {
+                touched.push((path, old, Some(now)));
+            }
+        }
+        touched.extend(before.into_iter().map(|(path, old)| (path, Some(old), None)));
+        if touched.is_empty() {
+            return Ok(None);
+        }
+        changes.last += 1;
+        let number = changes.last;
+        changes.kept.push_back((number, touched));
+        if changes.kept.len() > UNDO_STEPS {
+            changes.kept.pop_front();
+        }
+        Ok(Some(number))
+    }
+
+    /// Put the files of one recorded change back as they were, unless one has changed again since.
+    pub fn undo(&self, change: u64) -> Result<(), Error> {
+        let mut changes = self.changes();
+        let Some(at) = changes.kept.iter().position(|(number, _)| *number == change) else {
+            return Err(Error::Refused("This can't be undone anymore.".into()));
+        };
+        let _lock = self.lock();
+        let now = self.files();
+        let touched = &changes.kept[at].1;
+        if touched.iter().any(|(path, _, after)| now.get(path) != after.as_ref()) {
+            return Err(Error::Refused("The settings have changed since then, so this can't be undone.".into()));
+        }
+        for (path, before, _) in touched {
+            match before {
+                Some(raw) => write_atomic(path, raw)?,
+                None => self.remove_file(path)?,
+            }
+        }
+        changes.kept.remove(at);
+        Ok(())
+    }
+
     // Presets
 
     /// Write a new preset and return its id. Without `values` it takes the settings the app has now;
@@ -782,12 +859,15 @@ impl Store {
     }
 
     fn remove_preset_file(&self, preset_id: &str) -> Result<(), Error> {
-        let path = self.preset_file(preset_id);
-        match fs::remove_file(&path) {
+        self.remove_file(&self.preset_file(preset_id))
+    }
+
+    fn remove_file(&self, path: &Path) -> Result<(), Error> {
+        match fs::remove_file(path) {
             Err(e) if e.kind() != ErrorKind::NotFound => return Err(e.into()),
             _ => {}
         }
-        self.last_good().remove(&path);
+        self.last_good().remove(path);
         Ok(())
     }
 

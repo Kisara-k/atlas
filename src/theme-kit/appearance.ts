@@ -76,6 +76,16 @@ export interface AppearanceState {
   paths: { settings: string; presets: string }
 }
 
+/** A change that was made. `undo` puts everything it changed back, or rejects with an Error whose
+ *  message can be shown; null if there is nothing to undo. */
+export interface Change { undo: (() => Promise<void>) | null }
+
+/** Several changes as one: undone together, the last one first. */
+export function together(changes: Change[]): Change {
+  const undos = changes.flatMap((change) => change.undo ?? []).reverse()
+  return { undo: undos.length ? async () => { for (const undo of undos) await undo() } : null }
+}
+
 export type Unsubscribe = () => void
 export interface Backend {
   /** One operation; rejects with an Error whose message can be shown. */
@@ -209,14 +219,26 @@ export function createAppearance(backend: Backend, options: { scope?: string } =
     await showStylesheet()
   }
 
+  const undo = async (change: number) => {
+    const token = ++sent
+    let state
+    try {
+      state = await backend.call('undo', { change }) as AppearanceState
+    } catch (err) {
+      throw new Error(message(err), { cause: err })
+    }
+    if (token === sent) publish({ state, error: null })
+    await showStylesheet()
+  }
+
   /** Run one operation; its answer is the new state. False, with the error published, if it failed. */
-  const send = async (op: string, args?: Record<string, unknown>) => {
+  const send = async (op: string, args?: Record<string, unknown>): Promise<Change | false> => {
     const token = ++sent
     try {
-      const state = await backend.call(op, args) as AppearanceState
+      const { undo: change, ...state } = await backend.call(op, args) as AppearanceState & { undo?: number | null }
       if (token === sent) publish({ state, error: null })
       await showStylesheet()
-      return true
+      return { undo: change == null ? null : () => undo(change) }
     } catch (err) {
       clearPreview()
       if (token === sent) publish({ error: message(err) })

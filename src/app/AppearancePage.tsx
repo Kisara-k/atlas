@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../core/api";
 import { projectTitle } from "../core/apps";
 import type { AppLook, ThemedApp } from "../core/types";
-import type { AppearanceState } from "../theme-kit/appearance";
+import { together, type AppearanceState, type Change } from "../theme-kit/appearance";
 import { ThemeScope } from "../theme-kit/ui/AppearanceProvider";
 import { AppearanceSettings } from "../theme-kit/ui/AppearanceSettings";
 import { Select } from "../theme-kit/ui/Combobox";
+import { toast } from "../theme-kit/ui/toast";
 import { appearanceOf, OWN_APP } from "./appearance";
 import { useStore } from "./store";
 import { AppIcon, Empty, Spinner, useLooks } from "./ui";
@@ -53,15 +54,28 @@ function useThemedApps() {
   return { apps, error };
 }
 
-/** Applies a preset to apps, one after another, and says which ones refused. */
+/** Applies a preset to apps, one after another, and says which ones refused. Undo covers all of them. */
 async function applyTo(entries: Entry[], preset: string | null, sync: boolean) {
+  const changes: Change[] = [];
   for (const e of entries) {
     const look = appearanceOf(e.app!);
-    if (!(await look.applyPreset(preset, sync)))
+    const done = await look.applyPreset(preset, sync);
+    if (done) changes.push(done);
+    else
       useStore
         .getState()
         .notify(`${e.name}: ${look.snapshot().error ?? "the appearance couldn't be changed"}`, true);
   }
+  // One app without changes of its own loses nothing, and its list shows the new preset.
+  if (!changes.length || (entries.length === 1 && !(preset && entries[0].state?.modified))) return;
+  const name = entries[0].state?.presets.find((p) => p.id === preset)?.name;
+  const where = changes.length === 1 ? "1 app" : `${changes.length} apps`;
+  const text = name ? `Preset "${name}" applied to ${where}` : `Preset removed from ${where}`;
+  toast(
+    entries.length === 1 ? `Preset "${name}" applied to ${entries[0].name}` : text,
+    "success",
+    together(changes),
+  );
 }
 
 /** The look of every app that uses theme-kit: its preset in the list, all its settings on the right. */

@@ -162,6 +162,20 @@ function cssOf(a: App): string {
   ].join("\n");
 }
 
+// The kit puts back only the files of one change; here everything goes back to the moment before it.
+const saved = new Map<number, () => void>();
+let lastChange = 0;
+function remember(): number {
+  const [oldPresets, oldApps, oldEdited] = structuredClone([presets, apps, edited] as const);
+  saved.set(++lastChange, () => {
+    presets = oldPresets;
+    oldApps.forEach((a, id) => apps.set(id, a));
+    edited.clear();
+    oldEdited.forEach((id) => edited.add(id));
+  });
+  return lastChange;
+}
+
 function change(a: App, settings: AppearanceSettings, look = a.look) {
   a.settings = settings;
   a.look = look;
@@ -169,10 +183,11 @@ function change(a: App, settings: AppearanceSettings, look = a.look) {
 
 /** service.rs in short. */
 export function sampleTheme(id: string, op: string, args: Record<string, unknown> = {}): unknown {
-  const a = apps.get(id);
+  let a = apps.get(id);
   if (!a) throw new Error(`${id} is not an app with a theme-kit.json`);
   const preset = presetOf(a);
   const named = presets.find((p) => p.id === args.preset);
+  const undo = ["state", "css", "reveal", "undo"].includes(op) ? null : remember();
   switch (op) {
     case "css":
       return { css: cssOf(a), version: stateOf(a).version };
@@ -228,6 +243,14 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
     case "delete_preset":
       presets = presets.filter((p) => p !== named);
       break;
+    case "undo": {
+      const back = saved.get(Number(args.change));
+      if (!back) throw new Error("This can't be undone anymore.");
+      saved.delete(Number(args.change));
+      back();
+      a = apps.get(id)!;
+      break;
+    }
   }
   if (op !== "state") {
     for (const other of apps.values()) {
@@ -236,5 +259,5 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
     }
     for (const [other, look] of apps) listeners.forEach((l) => l(other, stateOf(look).version));
   }
-  return stateOf(a);
+  return { ...stateOf(a), undo };
 }

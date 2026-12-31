@@ -65,7 +65,7 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Custom color | `<SavedColorMenu label selection seed onSelect>` in `.swatches` | Colors saved here are the app's palette |
 | Panel | `.card`, `.card-head`, `.subhead`, `.row`, `.stack` | |
 | Title | `.page-title`, `.section-title`, `.card-title`, `.subhead`, or `font: var(--ui-title-<page, section, card or group>)` | By what it heads, whatever its tag |
-| Toast | `toast(text, 'success' | 'info' | 'error')` | Errors stay until dismissed |
+| Toast | `toast(text, 'success' | 'info' | 'error', { undo })` | Errors stay until dismissed. `undo` adds an Undo button; pass it whenever the action can be taken back. With it the toast stays 8 seconds instead of 4.5, and no toast closes under the pointer or the focus |
 | Tooltip | `title="..."` or `data-tooltip="..."` on any element | |
 | Dialog | `.dialog-backdrop` > `.dialog` | |
 

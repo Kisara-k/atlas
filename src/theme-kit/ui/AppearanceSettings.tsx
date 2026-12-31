@@ -1,6 +1,6 @@
 import { MoreHorizontal } from 'lucide-react'
 import { useId, useRef, useState, type RefObject } from 'react'
-import { DENSITY, TEXT_SIZE, ZOOM, type AppearanceSettings as Settings, type Density, type Mode, type NumberSetting, type PresetSummary, type SystemSwitch } from '../appearance'
+import { DENSITY, TEXT_SIZE, ZOOM, together, type AppearanceSettings as Settings, type Density, type Mode, type NumberSetting, type PresetSummary, type SystemSwitch } from '../appearance'
 import { ColorSwatch, SavedColorMenu } from './ColorPicker'
 import { Combobox, Select } from './Combobox'
 import { FieldRow } from './FieldRow'
@@ -140,20 +140,25 @@ function PresetRows() {
   const pressedOpen = useRef(false) // the press itself closes the popover, before the switch reports the click
   if (!state) return null
   const preset = state.presets.find((p) => p.id === state.preset) ?? null
+  const apply = async (next: string | null) => {
+    const lost = next !== null && state.modified // settings that are in no preset
+    const done = await applyPreset(next, state.synced)
+    if (done && lost) toast(`Preset "${state.presets.find((p) => p.id === next)?.name}" applied`, 'success', done)
+  }
   const anchor = (name: string) => `--${name}-${id.replace(/[^a-zA-Z0-9]/g, '')}`
   return (
     <>
       <FieldRow label="Preset" htmlFor={`${id}-preset`}>
         <div className="row field-fill" style={{ anchorName: anchor('preset') }}>
           <Select id={`${id}-preset`} value={preset?.id ?? ''}
-            onChange={(next) => { if (next === NEW_PRESET) newPreset.current?.showPopover(); else void applyPreset(next || null, state.synced) }}
+            onChange={(next) => { if (next === NEW_PRESET) newPreset.current?.showPopover(); else void apply(next || null) }}
             options={[{ value: '', label: 'No preset' }, ...state.presets.map((p) => ({ value: p.id, label: p.name })),
               { value: NEW_PRESET, label: 'Save as new preset…', action: true }]} />
           <PresetMenu preset={preset} />
           {preset && state.modified && <span className="muted">Modified</span>}
           {preset && state.modified && <button className="btn" type="button" data-tooltip={`Save your changes to ${preset.name}`}
-            onClick={() => void savePreset().then((ok) => { if (ok) toast(`Preset "${preset.name}" updated`) })}>Update preset</button>}
-          {state.modified && <button className="btn ghost" type="button" onClick={() => void reset()}
+            onClick={() => void savePreset().then((done) => { if (done) toast(`Preset "${preset.name}" updated`, 'success', done) })}>Update preset</button>}
+          {state.modified && <button className="btn ghost" type="button" onClick={() => void reset().then((done) => { if (done) toast(preset ? 'Changes discarded' : 'Default settings restored', 'success', done) })}
             data-tooltip={preset ? `Go back to the settings saved in ${preset.name}` : undefined}>{preset ? 'Discard changes' : 'Reset to defaults'}</button>}
         </div>
         <NewPreset ref={newPreset} anchor={anchor('preset')} />
@@ -188,7 +193,9 @@ function SyncChoice({ ref, anchor, preset, modified }: {
   const close = () => ref.current?.hidePopover()
   const start = async (keepMine: boolean) => {
     close()
-    if (!keepMine || await savePreset()) await setSync(true)
+    const saved = keepMine ? await savePreset() : { undo: null }
+    const synced = saved && await setSync(true)
+    if (synced && modified) toast(`Synced with ${preset.name}`, 'success', together([saved, synced]))
   }
   return (
     <div ref={ref} popover="auto" role="dialog" aria-labelledby={id} className="popover popover-form" style={{ positionAnchor: anchor }}>
@@ -227,7 +234,7 @@ function NewPreset({ ref, anchor }: { ref: RefObject<HTMLDivElement | null>; anc
         const saved = name.trim()
         if (!saved) return
         close()
-        void createPreset(saved).then((ok) => { if (ok) toast(`Preset "${saved}" saved`) })
+        void createPreset(saved).then((done) => { if (done) toast(`Preset "${saved}" saved`, 'success', done) })
       }}>
         <input ref={input} className="input" value={name} maxLength={60} placeholder="Preset name" aria-label="Preset name" autoComplete="off"
           onChange={(e) => setName(e.target.value)} />
@@ -258,7 +265,7 @@ function PresetMenu({ preset }: { preset: PresetSummary | null }) {
       <div ref={menu} id={id} popover="auto" className="popover menu preset-menu" style={{ positionAnchor: anchor }}>
         {preset && <form className="row" onSubmit={(e) => {
           e.preventDefault()
-          if (name.trim() && name.trim() !== preset.name) void renamePreset(preset.id, name.trim()).then((ok) => { if (ok) toast('Preset renamed') })
+          if (name.trim() && name.trim() !== preset.name) void renamePreset(preset.id, name.trim()).then((done) => { if (done) toast('Preset renamed', 'success', done) })
           close()
         }}>
           <input className="input" value={name} maxLength={60} aria-label="Preset name" onChange={(e) => setName(e.target.value)} />
@@ -266,11 +273,11 @@ function PresetMenu({ preset }: { preset: PresetSummary | null }) {
         </form>}
         {preset && !preset.built_in && <button type="button" className="menu-item danger" onClick={() => {
           close()
-          void deletePreset(preset.id).then((ok) => { if (ok) toast(`Preset "${preset.name}" deleted`) })
+          void deletePreset(preset.id).then((done) => { if (done) toast(`Preset "${preset.name}" deleted`, 'success', done) })
         }}>Delete preset</button>}
         {preset?.edited && <button type="button" className="menu-item" onClick={() => {
           close()
-          void resetPreset(preset.id).then((ok) => { if (ok) toast('Default settings restored') })
+          void resetPreset(preset.id).then((done) => { if (done) toast('Default settings restored', 'success', done) })
         }}>Restore default settings</button>}
         <button type="button" className="menu-item" title={state?.paths.presets} onClick={() => { close(); void revealPresets() }}>Open presets folder</button>
       </div>

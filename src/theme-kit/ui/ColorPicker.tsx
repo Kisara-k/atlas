@@ -3,6 +3,7 @@ import { HexColorPicker } from 'react-colorful'
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { HexColor } from '../appearance'
 import { isHexColor, normalizeHex } from './colors'
+import { toast } from './toast'
 import { useAppearance } from './useAppearance'
 import { useWheel } from './useWheel'
 
@@ -142,7 +143,7 @@ function SavedSwatch({ hex, selected, onSelect, onDelete }: {
       }}>
       <button ref={remove} type="button" className="menu-item danger" role="menuitem" onClick={() => {
         menu.current?.hidePopover()
-        void forgetColor(hex)
+        void forgetColor(hex).then((done) => { if (done) toast(`${label} deleted`, 'success', done) })
         onDelete()
       }}><Trash2 aria-hidden="true" />Delete color</button>
     </div>
