@@ -139,7 +139,7 @@ export function PlanTab({ d }: { d: ProjectDetail }) {
               </p>
               <ul className="tasks">
                 {tasks.map((t, i) => (
-                  <li key={i} className={t.done ? "done" : ""}>
+                  <li key={i} className={`with-mark ${t.done ? "done" : ""}`}>
                     {t.done ? (
                       <CheckCircle2 size={15} className="ok-text" aria-label="Done" />
                     ) : (

@@ -90,7 +90,7 @@ tabbed detail pane on the right.
 - Menus: Radix context and dropdown menus on theme-kit's menu classes, for what the kit does not have:
   right click, submenus and several checks. Items have a 16 px icon slot, a label and a muted right hint
   (a command, a count, "no room"). Checkbox items show a check in the icon slot and stay open when toggled.
-- Dropdowns, toggle bars, sliders, toasts, inputs and buttons: theme-kit's, never the browser's own.
+- Search field, dropdowns, toggle bars, sliders, toasts, inputs and buttons: theme-kit's, never the browser's own.
   Filters use `src/app/Select.tsx`, which adds the counts and marks a set filter.
 - Focus: theme-kit's ring. A tag being typed shows only its caret.
 - Row menu order: title, Open details; Run, Launch build; Open folder, VS Code, terminal, remote;

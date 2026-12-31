@@ -237,9 +237,6 @@
     padding: var(--ui-space-sm) var(--ui-space-sm) var(--ui-space-sm) var(--ui-space-lg);
   }
   .brand {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-sm);
     color: var(--t-accent-text);
   }
   .brand h1 {
@@ -249,7 +246,7 @@
     color: var(--t-text);
   }
   /* The brand mark must not swallow the drag of the bar behind it. */
-  .brand-mark {
+  .brand-icon {
     pointer-events: none;
   }
   .views {
@@ -285,37 +282,9 @@
     color: var(--t-text-3);
     font-variant-numeric: tabular-nums;
   }
-  .search {
-    position: relative;
-    display: flex;
-    align-items: center;
+  .topbar .search-field {
     flex: 0 1 320px;
     min-width: 150px;
-    color: var(--t-text-3);
-  }
-  .search > svg {
-    position: absolute;
-    left: var(--ui-space-md);
-    pointer-events: none;
-  }
-  .search .input {
-    width: 100%;
-    padding-inline: calc(var(--ui-space-md) + var(--ui-icon-md) + var(--ui-space-sm));
-  }
-  input[type="search"]::-webkit-search-cancel-button {
-    display: none;
-  }
-  .search > :is(kbd, .btn) {
-    position: absolute;
-    right: var(--ui-space-3xs);
-  }
-  .search > kbd {
-    right: var(--ui-space-sm);
-    padding: 0 var(--ui-space-xs);
-    border: var(--ui-line);
-    border-radius: var(--app-code-radius);
-    font: var(--ui-text-xs) var(--ui-font-mono);
-    pointer-events: none;
   }
   .topbar-end {
     margin-left: auto;
@@ -471,7 +440,7 @@
     font-weight: var(--ui-weight-semibold);
     cursor: pointer;
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .name:active {
@@ -501,7 +470,7 @@
     min-width: 0;
     flex: 1 1 0; /* takes what the tags leave */
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .git-state {
@@ -519,7 +488,8 @@
     color: var(--t-text-2);
   }
   .branch-name {
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -634,7 +604,7 @@
     min-width: 0;
     padding: 0 var(--tag-pad, var(--ui-space-xs));
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   /* The cross covers the tag's end, so that hovering moves nothing. */
@@ -757,7 +727,8 @@
     text-transform: var(--ui-label-transform);
     color: var(--t-text-3);
     white-space: nowrap;
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .menu-icon {
@@ -770,7 +741,7 @@
     flex: 1;
     min-width: 0;
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .menu-hint {
@@ -780,7 +751,8 @@
     font-size: var(--ui-text-sm);
     color: var(--t-text-3);
     white-space: nowrap;
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .menu-sub-arrow {
@@ -838,7 +810,7 @@
     min-width: 0;
     font: var(--ui-title-page);
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .title-row .title-edit {
@@ -864,7 +836,8 @@
     font: var(--ui-text-sm) var(--ui-font-mono);
     color: var(--t-text-3);
     white-space: nowrap;
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .action-row {
@@ -1018,7 +991,8 @@
     font-weight: var(--ui-weight-semibold);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .stat-sub {
@@ -1029,6 +1003,8 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     line-height: var(--ui-line-height-heading);
+    padding-block: 2px; /* room for the tails of letters, which the clamp cuts */
+    margin-block: -2px;
   }
   .progress {
     display: block;
@@ -1160,7 +1136,8 @@
   .build-name {
     grid-area: name;
     font-weight: var(--ui-weight-semibold);
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1208,7 +1185,7 @@
   .subject {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1293,7 +1270,7 @@
   :is(.md, .table) :is(th, td) {
     padding: var(--ui-space-2xs) var(--ui-space-sm);
     text-align: left;
-    vertical-align: top;
+    vertical-align: baseline; /* cells of different text sizes stay on one line */
     border-bottom: var(--ui-line);
   }
   :is(.md, .table) th {
@@ -1307,7 +1284,6 @@
   }
   .md input[type="checkbox"] {
     margin: 0 var(--ui-space-xs) 0 0;
-    vertical-align: -3px;
   }
   .md li:has(> input[type="checkbox"]) {
     list-style: none;
@@ -1316,6 +1292,7 @@
   .md.inline,
   .md.inline p {
     display: inline;
+    line-height: inherit;
   }
   .md-img {
     color: var(--t-text-3);
@@ -1334,15 +1311,6 @@
   .tasks {
     display: grid;
     gap: var(--ui-space-xs);
-  }
-  .tasks li {
-    display: flex;
-    gap: var(--ui-space-sm);
-    align-items: flex-start;
-  }
-  .tasks li > svg {
-    margin-top: 2px;
-    flex: none;
   }
   .tasks li > svg:not(.ok-text) {
     color: var(--t-text-2);
@@ -1541,7 +1509,7 @@
     flex: 1;
     min-width: 0;
     font: var(--ui-text-sm) var(--ui-font-mono);
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     direction: rtl;
@@ -1708,7 +1676,7 @@
   .pf-name {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1758,7 +1726,8 @@
   }
   .feed-item .proj {
     font-weight: var(--ui-weight-semibold);
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1854,7 +1823,7 @@
     min-width: 0;
     font-weight: var(--ui-weight-semibold);
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
   .theme-problem {
@@ -2154,7 +2123,7 @@
     }
   }
   @container (max-width: calc(655px + 25em)) {
-    .search {
+    .topbar .search-field {
       flex-basis: 200px;
     }
     .views .bar-label {
@@ -2174,7 +2143,7 @@
       overflow: hidden;
       clip-path: inset(50%);
     }
-    .search {
+    .topbar .search-field {
       min-width: 80px;
     }
   }

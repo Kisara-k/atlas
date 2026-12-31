@@ -25,6 +25,7 @@ here, as a token, a class or a component, and let every screen use it. Rules sel
 | `FieldRow.tsx` | Label with its control to the right, on a shared left edge |
 | `ToggleBar.tsx` | One of a few choices, all visible |
 | `Combobox.tsx` | Both dropdowns: `Select`, and `Combobox` with search for long lists |
+| `SearchField.tsx` | Search field with its shortcut key, or a button that clears it |
 | `DateField.tsx`, `Calendar.tsx` | Day field with a month grid (replaces `type="date"`) |
 | `TimeField.tsx` | Time of day (replaces `type="time"`) |
 | `fonts.ts` | Which of the fonts the panel offers are installed |
@@ -43,12 +44,17 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Button | `<button class="btn">`, plus `primary`, `ghost`, `danger`, `small`, `icon` | |
 | Button that stays on | `<button class="btn" aria-pressed>` | Accent text on a pale accent fill while on |
 | Text field | `<input class="input">` | `aria-invalid="true"` shows the error edge |
+| Search field | `<SearchField value onChange label="Search projects" shortcut="/">` | The key, or the clear button once there is text, stays inside the field at every size. Escape clears it. The app listens for the key itself |
+| Keyboard key | `<kbd>` | |
 | Dropdown | `<Select value onChange options={[{ value, label }]}>` | Opens on press. Up/Down, PageUp/PageDown, Home/End, Enter or Space, Escape, and typing jumps to an option. An option with `action` does something instead, below a line. Never a `<select>` |
 | Searchable dropdown | `<Combobox value onChange options={[{ value, label }]}>` | For a list too long to scroll, such as time zones. Type to filter (spaces match `_` and `/`), Up/Down, PageUp/PageDown, Enter, Escape. ARIA combobox with a listbox popover |
 | Number field | `<NumberField value onChange min max unit="days">` | `decimals` for places, `optional` for a field that can be empty (null). Up/Down, PageUp/PageDown, Home/End; hold a button to repeat; the wheel over it is one step a notch. The unit sits inside the field, not in the label |
 | Slider | `<Slider value onChange onPreview min max unit="px">` | `onPreview` runs while dragging and saves nothing; `onChange` runs once on release, after typing or after the wheel over it |
 | Switch | `<input type="checkbox" role="switch" class="switch">` | For a setting that takes effect at once. A checkbox is for options sent with a button |
 | Checkbox, radio | plain `<input type="checkbox">`, `<input type="radio">` | Styled without a class; `<label class="check">` for the text |
+| Icon, checkbox or dot before text | `.with-mark` on the row, the mark first; `data-mark` and `--mark-size` for one that is neither an icon nor a checkbox | Level with the first line, however many lines follow and at every text size. Never a `margin-top` in pixels. A smaller second line goes inside the text's own element |
+| Text on one line | `.truncate` | Ends in an ellipsis. Cuts only the sides (`overflow-x: clip`): `overflow: hidden` also cuts the tops and tails of letters |
+| App icon and name | `.brand` with `.brand-icon` around the icon | The app sets the colors and sizes |
 | Level slider | `<LevelSlider aria-label="Density" value onChange levels={[{ value, label, marked }]}>` | Steps with names. The chosen name stands beside it; `marked` levels are also named under the track. `onChange` runs once, on release or after the wheel over it |
 | Linked sliders | `<LinkedSliders what="corner rounding" min max unit rows={[{ label, value, linked, onChange, onPreview }]}>` | Linked rows move along while one is dragged. `onChange(null)` links a row again |
 | Label and control row | `<FieldRow label id htmlFor note>` | Rows go in a `.field-rows` container: in a narrow panel its sliders, and what ends with them, get shorter before a row wraps. Every control starts on one left edge, `--ui-label-width` in, and ends where a slider or the value beside it ends. Boxes sit 1px further left, because their faint border makes them look indented. Several things after the label go in one `.field-fill` |
@@ -124,11 +130,11 @@ callout that means one of the four refers to it. Canvas, 3D and terminal views u
 - **Compact shrinks space, not content.** `--ui-compact` is 1 for compact and 0 for comfortable. Every step becomes three quarters, rounded down to
   whole pixels (1, 3, 4, 6, 7, 9, 12, 18, 24), and controls, menu items and navigation items get 4 px lower. Text, icons, checkboxes,
   switches, borders and column widths stay. Cloudscape's compact mode does the same: less space between elements, comfortable by default.
-  A row or bar with a fixed height does it in the app's tokens: `--app-row-height: calc(36px - 6px * var(--ui-compact))`.
+  A row or bar with a fixed height does it in the app's tokens: `--app-row-height`, with the formula below.
 - **Density has levels between and beyond those two:** spacious -0.5, cozy 0.5, tight 1.5 and tightest 2 (gaps half of
   comfortable, controls 8 px lower). Sizes come from the same formula, so a level needs none of its own. Take an even number of
-  pixels off, so that half levels stay whole, and check that a row still holds its text at tightest and text size 130%;
-  where it does not, `max()` with the height of the text. The setting stores the level's name, so files keep their meaning if a number changes.
+  pixels off, so that half levels stay whole. A height that shrinks this way ends at the height of its text:
+  `max(calc(36px - 6px * var(--ui-compact)), var(--ui-control-height-min))`. Check it with `scripts/check_layout.js`. The setting stores the level's name, so files keep their meaning if a number changes.
 - **Text size and Zoom are different settings.** Text size changes `--ui-text-scale` alone. Zoom is the web
   view's own, so layouts adapt as in a browser; CSS `zoom` would leave `100vh` and media queries at the old size.
 - **Titles have four roles**, `--ui-title-page`, `-section`, `-card` and `-group`, each a whole `font` value. Text a

@@ -4,13 +4,12 @@ import {
   LayoutGrid,
   Palette,
   RefreshCw,
-  Search,
   Settings,
   SquareTerminal,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import { relative } from "../core/format";
+import { SearchField } from "../theme-kit/ui/SearchField";
 import { isRunning, useSessions } from "./sessions";
 import { useStore, type View } from "./store";
 import { WindowControls } from "./WindowControls";
@@ -38,7 +37,7 @@ export function TopBar() {
   return (
     <header className="topbar glass" data-tauri-drag-region>
       <div className="brand" data-tauri-drag-region>
-        <span className="brand-mark" aria-hidden>
+        <span className="brand-icon" aria-hidden>
           <svg viewBox="0 0 24 24" width="20" height="20">
             <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
             <path d="M12 3v18M3 12h18" stroke="currentColor" strokeWidth="1.2" opacity="0.55" />
@@ -63,32 +62,13 @@ export function TopBar() {
       </nav>
 
       {view === "projects" && (
-        <div className="search">
-          <Search size={15} aria-hidden />
-          <input
-            id="search"
-            type="search"
-            className="input"
-            placeholder="Search projects"
-            aria-label="Search projects"
-            value={query}
-            onChange={(e) => setFilters({ query: e.target.value })}
-            onKeyDown={(e) => e.key === "Escape" && setFilters({ query: "" })}
-          />
-          {query ? (
-            <button
-              type="button"
-              className="btn ghost icon small"
-              aria-label="Clear search"
-              data-tooltip="Clear search"
-              onClick={() => setFilters({ query: "" })}
-            >
-              <X size={14} />
-            </button>
-          ) : (
-            <kbd aria-hidden>/</kbd>
-          )}
-        </div>
+        <SearchField
+          id="search"
+          label="Search projects"
+          shortcut="/"
+          value={query}
+          onChange={(text) => setFilters({ query: text })}
+        />
       )}
 
       <div className="topbar-end" data-tauri-drag-region>

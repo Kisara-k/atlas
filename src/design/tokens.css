@@ -7,7 +7,7 @@
     --app-row-height: calc(52px - 8px * var(--ui-compact)); /* a project in the list */
     --app-theme-row-height: calc(48px - 8px * var(--ui-compact)); /* an app on the Appearance page */
     --app-tools-height: calc(50px - 6px * var(--ui-compact));
-    --app-tab-height: calc(36px - 6px * var(--ui-compact));
+    --app-tab-height: max(calc(36px - 6px * var(--ui-compact)), var(--ui-control-height-min));
     --app-cmd-label-width: calc(92px * var(--ui-text-scale));
     --app-group-bg: var(--t-raised); /* a box inside a panel */
     --app-group-radius: var(--t-radius-sm);
