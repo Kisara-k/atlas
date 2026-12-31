@@ -198,6 +198,20 @@
   .field-row { display: flex; align-items: center; gap: var(--ui-space-lg); flex-wrap: wrap; }
   .field-note { flex-basis: 100%; margin: calc(-1 * var(--ui-space-xs)) 0 0 calc(var(--ui-label-width) + var(--ui-space-lg)); font-size: var(--ui-text-sm); }
   .field-label { width: var(--ui-label-width); font-size: var(--ui-text-sm); font-weight: var(--ui-weight-medium); color: var(--t-text-2); }
+  /* A box's border is faint, so its dark fill seems to start one pixel late: it sits that much further out,
+     and what is as wide as a slider reaches as far past the other end. */
+  .field-row > .field-label + :is(.combobox, .seg, .input, .stepper, .date-field, .swatches),
+  .field-row > .field-fill > :is(.combobox, .input):first-child { margin-inline-start: calc(-1 * var(--ui-border-width)); }
+  .field-row > .field-label + :is(.combobox.select, .seg),
+  .field-row > .field-fill > :is(.combobox.select, .input):first-child {
+    width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); margin-inline-end: calc(-1 * var(--ui-border-width));
+  }
+  .field-row > .field-label + .seg { width: auto; min-width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); } /* more or longer choices make it wider */
+  .field-row > .seg button { flex: 1 0 0; }
+  .field-row > .field-label + .combobox:not(.select) { width: calc(var(--ui-control-width) + var(--ui-border-width)); }
+  /* Several things after the label: they wrap in their own column, not below the label. */
+  .field-fill { flex: 1; min-width: min(100%, var(--ui-slider-width)); }
+  .row.field-fill { column-gap: var(--ui-space-md); }
   /* Fields side by side share their columns, so every row lines up; one column when two do not fit. */
   .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, max-content)); max-width: 420px; gap: var(--ui-space-lg) var(--ui-space-2xl); }
   .field-grid .stepper { width: calc(130px * var(--ui-text-room)); }
@@ -257,7 +271,7 @@
   .link-toggle svg { width: var(--ui-icon-lg); height: var(--ui-icon-lg); }
   .link-toggle[aria-pressed="true"] { color: var(--t-accent-text); }
   .slider {
-    appearance: none; width: calc(220px * var(--ui-text-room)); height: var(--ui-check-size); margin: 0; background: transparent; cursor: pointer;
+    appearance: none; width: var(--ui-slider-width); height: var(--ui-check-size); margin: 0; background: transparent; cursor: pointer;
     --slider-track: linear-gradient(to right, var(--t-accent) var(--slider-fill, 0%), var(--t-raised-hover) var(--slider-fill, 0%));
   }
   .slider::-webkit-slider-runnable-track { height: var(--ui-slider-track-height); border-radius: calc(var(--ui-slider-track-height) / 2); background: var(--slider-track); }
@@ -278,7 +292,7 @@
   .slider:focus-visible::-webkit-slider-thumb { outline: var(--ui-focus-line); outline-offset: var(--ui-focus-offset); }
   .slider:focus-visible::-moz-range-thumb { outline: var(--ui-focus-line); outline-offset: var(--ui-focus-offset); }
   .slider:disabled { opacity: var(--ui-disabled-opacity); cursor: default; }
-  .slider-value.stepper { width: calc(66px * var(--ui-text-room) + var(--slider-extra, 0) * 1ch); } /* longer numbers and units get more room */
+  .slider-value.stepper { width: calc(var(--ui-slider-value-width) + var(--slider-extra, 0) * 1ch); } /* longer numbers and units get more room */
 
   /* Level slider (LevelSlider.tsx): named steps. A mark per level on the track; a named one reaches down to its name, so the thumb never hides it.
      --at is a level's place, 0 to 1; the thumb's middle travels the track less one thumb. */

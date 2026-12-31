@@ -18,7 +18,7 @@ pub const LINKED: &str = "linked";
 /// The kit's own list of Windows fonts.
 pub const SYSTEM_FONT: &str = "system";
 pub const SEED_KEYS: [&str; 2] = ["accent", "surface"];
-pub const SETTING_KEYS: [&str; 16] = [
+pub const SETTING_KEYS: [&str; 18] = [
     "mode",
     "contrast",
     "animations",
@@ -35,6 +35,8 @@ pub const SETTING_KEYS: [&str; 16] = [
     "panel_border",
     "field_border",
     "button_border",
+    "scrollbar_opacity",
+    "scrollbar_highlight",
 ];
 
 /// A partial set of settings by name, in file order: an absent key means "none". A value is a string
@@ -91,6 +93,9 @@ fn kind(key: &str) -> Option<Kind> {
         "field_corners" | "button_corners" => corner(true),
         "panel_border" => border(false),
         "field_border" | "button_border" => border(true),
+        "scrollbar_opacity" | "scrollbar_highlight" => {
+            Kind::Number { lowest: 0, highest: 100, linkable: false, unit: "percent" }
+        }
         _ => return None,
     })
 }
@@ -114,6 +119,8 @@ pub fn defaults() -> Values {
         "panel_border": 22,
         "field_border": LINKED,
         "button_border": LINKED,
+        "scrollbar_opacity": 55,
+        "scrollbar_highlight": 100,
     }) else {
         unreachable!("the literal above is an object")
     };

@@ -75,11 +75,15 @@ function terminalLook() {
   const { fontFamily, fontSize } = getComputedStyle(probe);
   const font = { fontFamily, fontSize: parseFloat(fontSize) };
   probe.remove();
+  const scrollbarHover = readColor("--ui-scrollbar-thumb-hover");
   const theme = {
     background: color("bg"),
     foreground: color("text"),
     cursor: color("text"),
     selectionBackground: color("selection"),
+    scrollbarSliderBackground: readColor("--ui-scrollbar-thumb"),
+    scrollbarSliderHoverBackground: scrollbarHover,
+    scrollbarSliderActiveBackground: scrollbarHover,
     brightBlack: color("bright-black"),
     blue: color("blue"),
     cyan: color("cyan"),

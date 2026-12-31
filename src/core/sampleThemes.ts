@@ -154,6 +154,7 @@ function cssOf(a: App): string {
       --t-radius-xs: ${e.radius * 0.5}px; --t-field-radius: ${e.field_corners}px; --t-button-radius: ${e.button_corners}px;
       --t-control-radius: var(--t-field-radius); --t-outline: ${edgeColor(e.panel_border)};
       --t-field-border-color: ${edgeColor(e.field_border)}; --t-button-border-color: ${edgeColor(e.button_border)};
+      --t-scrollbar-opacity: ${s.scrollbar_opacity}%; --t-scrollbar-highlight: ${s.scrollbar_highlight}%;
       --t-compact: ${DENSITY[s.density]}; --t-text-scale: ${s.text_size / 100}; ${font} ${motion} }`,
     ...(s.mode === "system"
       ? (["light", "dark"] as const).map((m) => `@media (prefers-color-scheme: ${m}) { ${block(m)} }`)

@@ -153,8 +153,8 @@
     --ui-line-color: var(--t-line); /* dividers, gridlines, empty bar tracks */
     --ui-line: var(--ui-border-width) solid var(--ui-line-color);
     --ui-scrollbar-size: 5px;
-    --ui-scrollbar-thumb: color-mix(in srgb, var(--t-accent-text) 55%, transparent);
-    --ui-scrollbar-thumb-hover: var(--t-accent-text);
+    --ui-scrollbar-thumb: color-mix(in srgb, var(--t-accent-text) var(--t-scrollbar-opacity, 55%), transparent); /* the Scroll bars settings */
+    --ui-scrollbar-thumb-hover: color-mix(in srgb, var(--t-accent-text) var(--t-scrollbar-highlight, 100%), transparent);
 
     /* Panels: cards ------------------------------------------------------------------------------------ */
     --ui-panel-bg: var(--t-panel);
@@ -168,6 +168,10 @@
        the Corner rounding settings). The fallbacks are the kit's small radius, so the kit also works
        on a theme-kit that does not send them yet. */
     --ui-label-width: calc(132px * var(--ui-text-room)); /* the label in a label and control row, so controls share a left edge */
+    /* Controls in such a row end at one of two places: where a slider ends, or where the value beside it does. */
+    --ui-slider-width: calc(220px * var(--ui-text-room));
+    --ui-slider-value-width: calc(66px * var(--ui-text-room));
+    --ui-control-width: calc(var(--ui-slider-width) + var(--ui-space-md) + var(--ui-slider-value-width));
     --ui-control-height: calc(30px - 4px * var(--ui-compact));
     --ui-control-height-sm: calc(26px - 4px * var(--ui-compact));
     --ui-control-font-size: var(--ui-text-md); /* one text size for every single-line control */

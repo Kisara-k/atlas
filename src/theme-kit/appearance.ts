@@ -38,8 +38,13 @@ export interface AppearanceSettings {
   panel_border: number
   field_border: Linkable
   button_border: Linkable
+  /** 0 to 100 percent, of the accent; highlight is while the pointer is on the bar. */
+  scrollbar_opacity: number
+  scrollbar_highlight: number
 }
 export type NumberSetting = 'radius' | 'field_corners' | 'button_corners' | 'panel_border' | 'field_border' | 'button_border'
+/** What `preview` can show before it is saved. */
+export type PreviewSetting = NumberSetting | 'scrollbar_opacity' | 'scrollbar_highlight'
 
 /** A preset may leave any setting out, so its colors can be missing. */
 export interface PresetSummary {
@@ -112,8 +117,8 @@ export function edgeColor(share: number) {
   return share >= 100 ? 'var(--t-control-border)' : share <= 0 ? 'transparent' : `color-mix(in srgb, var(--t-control-border) ${share}%, transparent)`
 }
 
-/** The variables one corner or border setting drives. Linked ones follow by themselves. */
-function settingVars(key: NumberSetting, value: number): Record<string, string> {
+/** The variables one corner, border or scroll bar setting drives. Linked ones follow by themselves. */
+function settingVars(key: PreviewSetting, value: number): Record<string, string> {
   switch (key) {
     case 'radius': return { '--t-radius': `${value}px`, '--t-radius-lg': `${value * 1.5}px`, '--t-radius-sm': `${value * 0.625}px`, '--t-radius-xs': `${value * 0.5}px` }
     case 'field_corners': return { '--t-field-radius': `${value}px` }
@@ -121,6 +126,8 @@ function settingVars(key: NumberSetting, value: number): Record<string, string> 
     case 'panel_border': return { '--t-outline': edgeColor(value) }
     case 'field_border': return { '--t-field-border-color': edgeColor(value) }
     case 'button_border': return { '--t-button-border-color': edgeColor(value) }
+    case 'scrollbar_opacity': return { '--t-scrollbar-opacity': `${value}%` }
+    case 'scrollbar_highlight': return { '--t-scrollbar-highlight': `${value}%` }
   }
 }
 
@@ -275,7 +282,7 @@ export function createAppearance(backend: Backend, options: { scope?: string } =
     rememberColor: (color: HexColor) => send('patch', { palette_add: [color] }),
     forgetColor: (color: HexColor) => send('patch', { palette_remove: [color] }),
     /** Show a value while its slider is dragged; the saved stylesheet replaces it. */
-    preview(key: NumberSetting, value: number) {
+    preview(key: PreviewSetting, value: number) {
       for (const [name, text] of Object.entries(settingVars(key, value))) {
         root?.style.setProperty(name, text)
         previewed.add(name)

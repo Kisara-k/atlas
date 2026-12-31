@@ -188,6 +188,20 @@
           "default": "linked",
           "description": "Button border strength in percent; linked follows fields."
         },
+        "scrollbar_opacity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 55,
+          "description": "Scroll bar opacity in percent."
+        },
+        "scrollbar_highlight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 100,
+          "description": "Scroll bar opacity in percent while the pointer is on it."
+        },
         "light": {
           "$ref": "#/$defs/mode"
         },

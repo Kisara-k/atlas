@@ -30,7 +30,7 @@ const DENSITIES: Level<Density>[] = (Object.keys(DENSITY) as Density[]).map((val
  * working preview. Put it in a panel; every change applies and is saved at once.
  */
 export function AppearanceSettings() {
-  const { state, error, patch } = useAppearance()
+  const { state, error, patch, preview } = useAppearance()
   const reducedMotion = useReducedMotion()
   const id = useId()
   if (!state) return error ? <p className="field-problem" role="alert">{error}</p> : <p className="muted">Loading</p>
@@ -49,8 +49,15 @@ export function AppearanceSettings() {
       </div>
     </FieldRow>
   )
+  const scrollbarRow = (key: 'scrollbar_opacity' | 'scrollbar_highlight', label: string) => (
+    <FieldRow label={label}>
+      <Slider aria-label={`Scroll bar ${label.toLowerCase()}`} min={0} max={100} unit="%" value={v[key]}
+        onPreview={(value) => preview(key, value)} onChange={(value) => void patch({ [key]: value })} />
+    </FieldRow>
+  )
   return (
     <div className="stack">
+      <FieldRow label="Preview"><Preview /></FieldRow>
       <PresetRows />
       <FieldRow label="Mode" id={`${id}-mode`}>
         <ToggleBar aria-labelledby={`${id}-mode`} value={v.mode} onChange={(mode) => void patch({ mode })} options={MODES} />
@@ -87,9 +94,10 @@ export function AppearanceSettings() {
       <Sliders what="border strength" max={100} unit="%" keys={['panel_border', 'field_border', 'button_border']}
         fixed={v.contrast === 'more' ? { value: 100, note: 'Set by Increase contrast' } : undefined} />
 
-      <h3 className="subhead">Preview</h3>
-      <Preview />
-      <SaveRow />
+      <h3 className="subhead">Scroll bars</h3>
+      {scrollbarRow('scrollbar_opacity', 'Opacity')}
+      {scrollbarRow('scrollbar_highlight', 'Highlight')}
+
       {error && <p className="field-problem" role="alert">{error}</p>}
       {state.warnings.length > 0 && <ul className="theme-warnings" aria-label="Settings file problems">
         {state.warnings.map((w) => <li key={w}>{w}</li>)}
@@ -121,20 +129,24 @@ function Sliders({ what, max, unit, keys, fixed }: {
 }
 
 function PresetRows() {
-  const { state, applyPreset, setSync } = useAppearance()
+  const { state, applyPreset, savePreset, reset, setSync } = useAppearance()
   const id = useId()
   if (!state) return null
   const preset = state.presets.find((p) => p.id === state.preset) ?? null
   return (
     <>
       <FieldRow label="Preset" htmlFor={`${id}-preset`}>
-        <div className="row">
+        <div className="row field-fill">
           <Select id={`${id}-preset`} value={preset?.id ?? ''} onChange={(next) => void applyPreset(next || null, state.synced)}
             options={[{ value: '', label: 'No preset' }, ...state.presets.map((p) => ({ value: p.id, label: p.name }))]} />
           <PresetMenu preset={preset} />
           {preset && state.modified && <span className="muted">Changed</span>}
+          {preset && state.modified && <button className="btn" type="button"
+            onClick={() => void savePreset().then((ok) => { if (ok) toast(`Preset "${preset.name}" saved`) })}>{`Save to ${preset.name}`}</button>}
+          {state.modified && <button className="btn ghost" type="button" onClick={() => void reset()}>{preset ? `Reset to ${preset.name}` : 'Reset to defaults'}</button>}
         </div>
       </FieldRow>
+      <NewPresetRow />
       <FieldRow label="Sync with preset" htmlFor={`${id}-sync`}>
         <input id={`${id}-sync`} type="checkbox" role="switch" className="switch" checked={state.synced} disabled={!preset}
           aria-describedby={`${id}-note`} onChange={(e) => void setSync(e.target.checked)} />
@@ -193,7 +205,7 @@ function Preview() {
   const [selected, setSelected] = useState(true)
   const [option, setOption] = useState(SAMPLE_OPTIONS[0].value)
   return (
-    <div className="row appearance-preview" role="group" aria-label="Preview">
+    <div className="row field-fill appearance-preview" role="group" aria-label="Preview">
       <button type="button" className="btn primary">Primary</button>
       <button type="button" className="btn">Secondary</button>
       <button type="button" className="chip" aria-pressed={selected} onClick={() => setSelected(!selected)}>Toggle</button>
@@ -205,21 +217,20 @@ function Preview() {
   )
 }
 
-function SaveRow() {
-  const { state, createPreset, savePreset, reset } = useAppearance()
+function NewPresetRow() {
+  const { createPreset } = useAppearance()
+  const id = useId()
   const [name, setName] = useState('')
-  const preset = state?.presets.find((p) => p.id === state.preset)
   return (
-    <form className="row" onSubmit={(e) => {
-      e.preventDefault()
-      const saved = name.trim()
-      if (saved) { void createPreset(saved).then((ok) => { if (ok) toast(`Preset "${saved}" saved`) }); setName('') }
-    }}>
-      <input className="input" value={name} maxLength={60} placeholder="New preset name" aria-label="New preset name" onChange={(e) => setName(e.target.value)} />
-      <button className="btn" type="submit" disabled={!name.trim()}>Save as new preset</button>
-      {preset && state?.modified && <button className="btn" type="button"
-        onClick={() => void savePreset().then((ok) => { if (ok) toast(`Preset "${preset.name}" saved`) })}>{`Save to ${preset.name}`}</button>}
-      {state?.modified && <button className="btn ghost" type="button" onClick={() => void reset()}>{preset ? `Reset to ${preset.name}` : 'Reset to defaults'}</button>}
-    </form>
+    <FieldRow label="New preset" htmlFor={id}>
+      <form className="row field-fill" onSubmit={(e) => {
+        e.preventDefault()
+        const saved = name.trim()
+        if (saved) { void createPreset(saved).then((ok) => { if (ok) toast(`Preset "${saved}" saved`) }); setName('') }
+      }}>
+        <input id={id} className="input" value={name} maxLength={60} placeholder="Name" onChange={(e) => setName(e.target.value)} />
+        <button className="btn" type="submit" disabled={!name.trim()}>Save as new preset</button>
+      </form>
+    </FieldRow>
   )
 }

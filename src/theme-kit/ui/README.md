@@ -50,7 +50,7 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Checkbox, radio | plain `<input type="checkbox">`, `<input type="radio">` | Styled without a class; `<label class="check">` for the text |
 | Level slider | `<LevelSlider aria-label="Density" value onChange levels={[{ value, label, marked }]}>` | Steps with names. The chosen name stands beside it; `marked` levels are also named under the track. `onChange` runs once, on release |
 | Linked sliders | `<LinkedSliders what="corner rounding" min max unit rows={[{ label, value, linked, onChange, onPreview }]}>` | Linked rows move along while one is dragged. `onChange(null)` links a row again |
-| Label and control row | `<FieldRow label id htmlFor note>` | Every control starts on one left edge, `--ui-label-width` in |
+| Label and control row | `<FieldRow label id htmlFor note>` | Every control starts on one left edge, `--ui-label-width` in, and ends where a slider or the value beside it ends. Boxes sit 1px further left, because their faint border makes them look indented. Several things after the label go in one `.field-fill` |
 | Toggle bar | `<ToggleBar value onChange options={[{ value, label }]}>` | The highlight glides to the chosen button and reaches the bar's edge |
 | Color circle | `<button class="swatch" aria-pressed>` in `.swatches` | The ring of the chosen one is inside the circle |
 | Row, tile or tag that is a link or label | add `.pressable` | Shrinks when pressed; buttons do without it |
@@ -154,6 +154,7 @@ callout that means one of the four refers to it. Canvas, 3D and terminal views u
 | `--t-outline` | Border strength, Panels | 0 to 100% of `--t-control-border`; unset follows the outline setting |
 | `--t-field-border-color` | Border strength, Fields | 0 to 100%; linked it is the panel border |
 | `--t-button-border-color` | Border strength, Buttons | 0 to 100%; linked it is the field border |
+| `--t-scrollbar-opacity`, `--t-scrollbar-highlight` | Scroll bars | 0 to 100% of the accent text color; 55 and 100 by default |
 
 The kit reads them as `--ui-field-radius` (inputs, dropdowns, number fields) and `--ui-button-radius`
 (buttons, toggle bars, and chips and badges through `--ui-pill-radius`). A linked value is written

@@ -19,7 +19,7 @@ tabbed detail pane on the right.
 - `--app-type-*`: commit types without a status color. The rest use theme-kit's: feat success, fix danger,
   docs info, test, build and ci warning.
 - `--app-term-*`: the terminal, except its red, which is `--ui-danger`. It draws outside of CSS, so `sessions.ts`
-  reads them again after every change of the look, with the font (`--ui-font-mono` at `--ui-text-sm`, as in diffs),
+  reads them again after every change of the look, with the scroll bar and the font (`--ui-font-mono` at `--ui-text-sm`, as in diffs),
   and keeps a program's own colors at 4.5:1 against the background.
 - `--app-heat-*`, `--app-diff-*`: calendar levels and changed lines, mixed from the accent and status colors.
 
