@@ -16,8 +16,10 @@ const ACCENTS = [
   { label: 'Green', value: '#5fe0a8' }, { label: 'Blue', value: '#5b9cf5' }, { label: 'Orange', value: '#f5a25b' },
   { label: 'Pink', value: '#f06b8f' }, { label: 'Purple', value: '#a78bfa' },
 ]
+// In the order of ACCENTS: each background stands under the accent it goes with.
 const BACKGROUNDS = [
-  { label: 'Green', value: '#2f6f5a' }, { label: 'Gray', value: '#5f6368' }, { label: 'Blue', value: '#3d5a80' }, { label: 'Purple', value: '#6a4c7a' },
+  { label: 'Green', value: '#2f6f5a' }, { label: 'Blue', value: '#3d5a80' }, { label: 'Brown', value: '#7a5a3d' },
+  { label: 'Gray', value: '#5f6368' }, { label: 'Purple', value: '#6a4c7a' },
 ]
 const MODES: { label: string; value: Mode }[] = [{ label: 'System', value: 'system' }, { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]
 const SWITCH: { label: string; value: SystemSwitch }[] = [{ label: 'System', value: 'system' }, { label: 'On', value: 'on' }, { label: 'Off', value: 'off' }]
