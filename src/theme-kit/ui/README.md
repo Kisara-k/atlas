@@ -18,6 +18,7 @@ here, as a token, a class or a component, and let every screen use it. Rules sel
 | `tokens.css` | Every repeatable styling value: type, spacing, borders, focus, motion, layers, icons, surfaces |
 | `ui-kit.css` | Every control class |
 | `NumberField.tsx` | Number field with step buttons and an optional unit (replaces `type="number"`) |
+| `useWheel.ts` | The wheel over a slider, number or time field, or the color picker's hue bar changes it. A page scroll that only passes over one does not |
 | `Slider.tsx` | Slider with its value in an editable field |
 | `LevelSlider.tsx` | Slider over a few named levels |
 | `LinkedSliders.tsx` | Slider rows that can follow the one above |
@@ -44,11 +45,11 @@ Needs: theme-kit's stylesheet (`--t-*`), React 19, `lucide-react` for icons, `re
 | Text field | `<input class="input">` | `aria-invalid="true"` shows the error edge |
 | Dropdown | `<Select value onChange options={[{ value, label }]}>` | Opens on press. Up/Down, PageUp/PageDown, Home/End, Enter or Space, Escape, and typing jumps to an option. An option with `action` does something instead, below a line. Never a `<select>` |
 | Searchable dropdown | `<Combobox value onChange options={[{ value, label }]}>` | For a list too long to scroll, such as time zones. Type to filter (spaces match `_` and `/`), Up/Down, PageUp/PageDown, Enter, Escape. ARIA combobox with a listbox popover |
-| Number field | `<NumberField value onChange min max unit="days">` | `decimals` for places, `optional` for a field that can be empty (null). Up/Down, PageUp/PageDown, Home/End; hold a button to repeat. The unit sits inside the field, not in the label |
-| Slider | `<Slider value onChange onPreview min max unit="px">` | `onPreview` runs while dragging and saves nothing; `onChange` runs once on release or after typing |
+| Number field | `<NumberField value onChange min max unit="days">` | `decimals` for places, `optional` for a field that can be empty (null). Up/Down, PageUp/PageDown, Home/End; hold a button to repeat; the wheel over it is one step a notch. The unit sits inside the field, not in the label |
+| Slider | `<Slider value onChange onPreview min max unit="px">` | `onPreview` runs while dragging and saves nothing; `onChange` runs once on release, after typing or after the wheel over it |
 | Switch | `<input type="checkbox" role="switch" class="switch">` | For a setting that takes effect at once. A checkbox is for options sent with a button |
 | Checkbox, radio | plain `<input type="checkbox">`, `<input type="radio">` | Styled without a class; `<label class="check">` for the text |
-| Level slider | `<LevelSlider aria-label="Density" value onChange levels={[{ value, label, marked }]}>` | Steps with names. The chosen name stands beside it; `marked` levels are also named under the track. `onChange` runs once, on release |
+| Level slider | `<LevelSlider aria-label="Density" value onChange levels={[{ value, label, marked }]}>` | Steps with names. The chosen name stands beside it; `marked` levels are also named under the track. `onChange` runs once, on release or after the wheel over it |
 | Linked sliders | `<LinkedSliders what="corner rounding" min max unit rows={[{ label, value, linked, onChange, onPreview }]}>` | Linked rows move along while one is dragged. `onChange(null)` links a row again |
 | Label and control row | `<FieldRow label id htmlFor note>` | Rows go in a `.field-rows` container: in a narrow panel its sliders, and what ends with them, get shorter before a row wraps. Every control starts on one left edge, `--ui-label-width` in, and ends where a slider or the value beside it ends. Boxes sit 1px further left, because their faint border makes them look indented. Several things after the label go in one `.field-fill` |
 | Toggle bar | `<ToggleBar value onChange options={[{ value, label }]}>` | The highlight glides to the chosen button and reaches the bar's edge |

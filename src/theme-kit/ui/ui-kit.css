@@ -206,8 +206,7 @@
   .field-row > .field-fill > :is(.combobox.select, .input):first-child {
     width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); margin-inline-end: calc(-1 * var(--ui-border-width));
   }
-  .field-row > .field-label + .seg { flex: none; min-width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); margin-inline-end: calc(-1 * var(--ui-border-width)); } /* more or longer choices make it wider */
-  .field-row > .seg button { flex: 1 0 auto; min-width: max-content; }
+  .field-row > .field-label + .seg { flex: none; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: calc(var(--ui-slider-width) + 2 * var(--ui-border-width)); margin-inline-end: calc(-1 * var(--ui-border-width)); } /* choices of equal width; more or longer ones make it wider */
   .field-row > .field-label + .combobox:not(.select) { width: calc(var(--ui-control-width) + var(--ui-border-width)); }
   .field-row > .muted:not(.field-note) { flex: 1 1 0; min-width: 88px; } /* a note stays beside its control, on more lines if it must */
   /* Around the rows of one panel. In a narrow panel the sliders, and all that end with them, get shorter

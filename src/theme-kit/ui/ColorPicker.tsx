@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } fr
 import type { HexColor } from '../appearance'
 import { isHexColor, normalizeHex } from './colors'
 import { useAppearance } from './useAppearance'
+import { useWheel } from './useWheel'
 
 function ColorEditor({ initial, onApply, onCancel }: { initial: HexColor; onApply: (color: HexColor) => void; onCancel: () => void }) {
   const { state, rememberColor } = useAppearance()
@@ -14,10 +15,17 @@ function ColorEditor({ initial, onApply, onCancel }: { initial: HexColor; onAppl
   const input = useRef<HTMLInputElement>(null)
   const errorId = useId()
   const hex = normalizeHex(text)
-  useEffect(() => { input.current?.focus({ preventScroll: true }) }, [])
+  const form = useRef<HTMLFormElement>(null)
+  const hue = useRef<HTMLElement>(null)
+  useEffect(() => {
+    input.current?.focus({ preventScroll: true })
+    hue.current = form.current?.querySelector<HTMLElement>('.react-colorful__hue .react-colorful__interactive') ?? null
+  }, [])
+  // The picker keeps its hue to itself, so a wheel step presses its arrow key.
+  useWheel(hue, (direction) => hue.current?.dispatchEvent(new KeyboardEvent('keydown', { keyCode: direction > 0 ? 39 : 37, bubbles: true })))
 
   return (
-    <form className="color-editor" onSubmit={(event) => { event.preventDefault(); if (hex) onApply(hex) }}>
+    <form ref={form} className="color-editor" onSubmit={(event) => { event.preventDefault(); if (hex) onApply(hex) }}>
       <HexColorPicker color={color} onChange={(value) => {
         const next = normalizeHex(value)
         if (next) { setColor(next); setText(next) }
