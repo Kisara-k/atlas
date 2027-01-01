@@ -1,9 +1,10 @@
-import { CircleAlert, FolderSearch, Play, Rocket } from "lucide-react";
+import { FolderSearch, Play, Rocket } from "lucide-react";
 import { useState } from "react";
 import { api } from "../core/api";
 import { runnable, runSteps } from "../core/filter";
 import { bytes, plural, relative, stamp } from "../core/format";
 import type { Build, CommandGroup, ProjectDetail } from "../core/types";
+import { Notice } from "../theme-kit/ui/Notice";
 import { runInAtlas } from "./sessions";
 import { useStore } from "./store";
 import { CopyButton, FlagChip, Markdown, Progress, TypeChip } from "./ui";
@@ -254,14 +255,11 @@ export function Overview({ d }: { d: ProjectDetail }) {
         </div>
       )}
       {p.errors.length > 0 && (
-        <div className="notice danger" role="alert">
-          <CircleAlert aria-hidden />
-          <div>
-            {p.errors.map((e) => (
-              <p key={e}>{e}</p>
-            ))}
-          </div>
-        </div>
+        <Notice kind="danger">
+          {p.errors.map((e) => (
+            <p key={e}>{e}</p>
+          ))}
+        </Notice>
       )}
 
       <div className="stats">
