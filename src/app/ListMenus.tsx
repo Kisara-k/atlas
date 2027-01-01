@@ -37,6 +37,7 @@ import { runSteps, stepsText } from "../core/filter";
 import type { ProjectSummary } from "../core/types";
 import { runInAtlas } from "./sessions";
 import { useDisplayName, useKnownTags, useStore } from "./store";
+import { toast } from "../theme-kit/ui/toast";
 
 const NO_TAGS: string[] = [];
 
@@ -308,7 +309,10 @@ function ColumnChecks({
       <M.Item
         className="menu-item"
         disabled={JSON.stringify(layout) === JSON.stringify(DEFAULT_LAYOUT)}
-        onSelect={() => onChange(DEFAULT_LAYOUT)}
+        onSelect={() => {
+          onChange(DEFAULT_LAYOUT);
+          toast("Columns reset", "success", { undo: () => onChange(layout) });
+        }}
       >
         <span className="menu-icon">
           <RotateCcw size={14} />

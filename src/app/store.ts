@@ -272,11 +272,26 @@ export const useStore = create<Store>((set, get) => {
       }
     },
     setAlias: (id, alias, folderName) => {
+      const before = get().settings.aliases[id];
       const clean = alias.trim();
-      const next = { ...get().settings.aliases };
-      if (clean && clean !== folderName) next[id] = clean;
-      else delete next[id];
-      void get().saveSettings({ aliases: next });
+      const after = clean && clean !== folderName ? clean : undefined;
+      if (after === before) return;
+      const put = (name: string | undefined) => {
+        const next = { ...get().settings.aliases };
+        if (name) next[id] = name;
+        else delete next[id];
+        return get().saveSettings({ aliases: next });
+      };
+      void put(after).then((problem) => {
+        if (problem) return toast(problem, "error");
+        return toast(after ? `Renamed to ${after}` : "Name reset", "success", {
+          undo: async () => {
+            if (get().settings.aliases[id] !== after) throw new Error("This was renamed again since.");
+            const failed = await put(before);
+            if (failed) throw new Error(failed);
+          },
+        });
+      });
     },
     togglePin: (id) => {
       const { settings } = get();
@@ -286,11 +301,32 @@ export const useStore = create<Store>((set, get) => {
       void get().saveSettings({ pins });
     },
     setTags: (id, tags) => {
+      const before = get().settings.tags[id] ?? [];
       const clean = [...new Set(tags.map((t) => t.trim()).filter(Boolean))];
-      const next = { ...get().settings.tags };
-      if (clean.length) next[id] = clean;
-      else delete next[id];
-      void get().saveSettings({ tags: next });
+      const removed = before.filter((t) => !clean.includes(t));
+      const put = (list: string[]) => {
+        const next = { ...get().settings.tags };
+        if (list.length) next[id] = list;
+        else delete next[id];
+        return get().saveSettings({ tags: next });
+      };
+      void put(clean).then((problem) => {
+        if (problem) return toast(problem, "error");
+        if (!removed.length) return;
+        return toast(
+          removed.length === 1 ? `Tag "${removed[0]}" removed` : `${removed.length} tags removed`,
+          "success",
+          {
+            // Back in their places, beside any tag added since.
+            undo: async () => {
+              const now = get().settings.tags[id] ?? [];
+              const back = before.filter((t) => removed.includes(t) || now.includes(t));
+              const failed = await put([...back, ...now.filter((t) => !back.includes(t))]);
+              if (failed) throw new Error(failed);
+            },
+          },
+        );
+      });
     },
     saveSettings: async (patch) => {
       const prev = get().settings;
