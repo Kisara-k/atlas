@@ -56,7 +56,7 @@ export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean 
     </button>
   )
   const colorRow = (key: ColorSetting, label: string, choices: typeof ACCENTS) => (
-    <FieldRow label={label} id={`${id}-${key}`}>
+    <FieldRow label={label} id={`${id}-${key}`} note={ownColors && (state.own_colors.includes(key) ? 'Excluded from preset' : 'Included in preset')}>
       <div className="swatches" role="group" aria-labelledby={`${id}-${key}`}>
         {choices.map((c) => <ColorSwatch key={c.value} label={c.label} color={c.value} selected={v[key] === c.value} onSelect={() => void patch({ [key]: c.value })} />)}
         <SavedColorMenu label={`Custom ${label.toLowerCase()}`} selection={choices.some((c) => c.value === v[key]) ? '' : v[key]}
