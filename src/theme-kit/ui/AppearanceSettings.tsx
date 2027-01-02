@@ -1,4 +1,4 @@
-import { MoreHorizontal } from 'lucide-react'
+import { Lock, LockOpen, MoreHorizontal } from 'lucide-react'
 import { useId, useRef, useState, type RefObject } from 'react'
 import { DENSITY, TEXT_SIZE, ZOOM, together, type AppearanceSettings as Settings, type ColorSetting, type Density, type Mode, type NumberSetting, type PresetSummary, type SystemSwitch } from '../appearance'
 import { ColorSwatch, SavedColorMenu } from './ColorPicker'
@@ -30,7 +30,7 @@ const DENSITIES: Level<Density>[] = (Object.keys(DENSITY) as Density[]).map((val
 /**
  * Every appearance setting of the app in the surrounding AppearanceProvider, its presets and a
  * working preview. Put it in a panel; every change applies and is saved at once. `ownColors` adds
- * a switch to each color that keeps it out of the preset; an app with an older kit would not respect that.
+ * a lock to each color that keeps it out of the preset; an app with an older kit would not respect that.
  */
 export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean }) {
   const { state, error, patch, preview, setOwnColor } = useAppearance()
@@ -43,6 +43,14 @@ export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean 
       <ToggleBar aria-labelledby={`${id}-${key}`} value={v[key]} options={SWITCH} onChange={(value) => void patch({ [key]: value })} />
     </FieldRow>
   )
+  // The link toggle's look with an icon of its own: a link means the value of the row above.
+  const lockToggle = (key: ColorSetting, name: string, locked: boolean) => (
+    <button type="button" className="link-toggle" aria-pressed={locked} aria-label={`Exclude ${name} from the preset`}
+      data-tooltip={locked ? 'Excluded from the preset. Click to include it.' : 'Included in the preset. Click to exclude it.'}
+      onClick={() => void setOwnColor(key, !locked)}>
+      {locked ? <Lock aria-hidden="true" /> : <LockOpen aria-hidden="true" />}
+    </button>
+  )
   const colorRow = (key: ColorSetting, label: string, choices: typeof ACCENTS) => (
     <FieldRow label={label} id={`${id}-${key}`}>
       <div className="swatches" role="group" aria-labelledby={`${id}-${key}`}>
@@ -50,12 +58,7 @@ export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean 
         <SavedColorMenu label={`Custom ${label.toLowerCase()}`} selection={choices.some((c) => c.value === v[key]) ? '' : v[key]}
           seed={v[key]} onSelect={(color) => void patch({ [key]: color })} />
       </div>
-      {ownColors && <>
-        <input id={`${id}-${key}-own`} type="checkbox" role="switch" className="switch" checked={state.own_colors.includes(key)}
-          aria-describedby={`${id}-${key}`} data-tooltip="Presets won't change this color, and changing it here won't change the preset"
-          onChange={(e) => void setOwnColor(key, e.target.checked)} />
-        <label className="muted" htmlFor={`${id}-${key}-own`}>Exclude from preset</label>
-      </>}
+      {ownColors && lockToggle(key, label.toLowerCase(), state.own_colors.includes(key))}
     </FieldRow>
   )
   const scrollbarRow = (key: 'scrollbar_opacity' | 'scrollbar_highlight', label: string) => (
