@@ -2,6 +2,7 @@
 //! it. State comes from Windows itself (processes and their windows), so an app counts as running
 //! whoever started it. Icons and names are read from files the projects already have.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use base64::Engine;
@@ -148,9 +149,12 @@ pub fn quit(target: &Target) -> Result<(), String> {
 }
 
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Look {
     /// A data URL.
     pub icon: Option<String>,
+    /// Data URLs for programs with an icon of their own, by file name without `.exe`.
+    pub program_icons: BTreeMap<String, String>,
     /// The page title of the app's interface.
     pub title: Option<String>,
 }
@@ -166,20 +170,29 @@ const ICONS: [&str; 7] = [
 ];
 const MAX_ICON: u64 = 512 * 1024;
 
-/// The project's own icon and name, from files it already has.
+fn data_url(p: &Path) -> Option<String> {
+    if std::fs::metadata(p).ok()?.len() > MAX_ICON {
+        return None;
+    }
+    let kind = if p.extension()? == "svg" { "svg+xml" } else { "png" };
+    let data = base64::engine::general_purpose::STANDARD.encode(std::fs::read(p).ok()?);
+    Some(format!("data:image/{kind};base64,{data}"))
+}
+
+/// Icons of single programs, for a project that builds several: each in a folder named after its
+/// program, beside the project's own.
+fn program_icons(dir: &Path) -> BTreeMap<String, String> {
+    let folders = std::fs::read_dir(dir.join("src-tauri/icons")).into_iter().flatten().flatten();
+    folders.filter_map(|f| Some((file_name(&f.path()), data_url(&f.path().join("128x128.png"))?))).collect()
+}
+
+/// The project's own icons and name, from files it already has.
 pub fn look(dir: &Path) -> Look {
-    let icon = ICONS.iter().map(|p| dir.join(p)).find_map(|p| {
-        if std::fs::metadata(&p).ok()?.len() > MAX_ICON {
-            return None;
-        }
-        let kind = if p.extension()? == "svg" { "svg+xml" } else { "png" };
-        let data = base64::engine::general_purpose::STANDARD.encode(std::fs::read(&p).ok()?);
-        Some(format!("data:image/{kind};base64,{data}"))
-    });
+    let icon = ICONS.iter().find_map(|p| data_url(&dir.join(p)));
     let title = ["frontend/index.html", "index.html"]
         .iter()
         .find_map(|p| page_title(&std::fs::read_to_string(dir.join(p)).ok()?));
-    Look { icon, title }
+    Look { icon, program_icons: program_icons(dir), title }
 }
 
 fn page_title(html: &str) -> Option<String> {
@@ -374,6 +387,22 @@ mod tests {
         let windows = [window("C:\\f\\franziska.exe", "Franziska Studio")];
         assert_eq!(state_of(&studio, &windows, &running), State::Open);
         assert_eq!(state_of(&main, &windows, &running), State::Background);
+    }
+
+    #[test]
+    fn a_program_with_a_folder_of_its_name_has_its_own_icon() {
+        let dir = tempfile::tempdir().unwrap();
+        let icons = dir.path().join("src-tauri/icons");
+        std::fs::create_dir_all(icons.join("Notes-Studio")).unwrap();
+        std::fs::create_dir_all(icons.join("empty")).unwrap();
+        std::fs::write(icons.join("128x128.png"), "a").unwrap();
+        std::fs::write(icons.join("Notes-Studio/128x128.png"), "b").unwrap();
+        let look = look(dir.path());
+        assert_eq!(look.icon.as_deref(), Some("data:image/png;base64,YQ=="));
+        assert_eq!(
+            look.program_icons.into_iter().collect::<Vec<_>>(),
+            [("notes-studio".to_string(), "data:image/png;base64,Yg==".to_string())]
+        );
     }
 
     #[test]

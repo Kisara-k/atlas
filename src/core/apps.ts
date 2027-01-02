@@ -71,6 +71,17 @@ export function projectTitle(id: string, alias?: string, builds: Build[] = [], l
   return alias ?? (shortcuts.length === 1 ? shortcuts[0].name : (look?.title ?? words(id.split("/").pop()!)));
 }
 
+/** The look of one app: its program's own icon, else its project's. */
+export function entryLook(e: AppEntry, look?: AppLook): AppLook | undefined {
+  const program = e.target?.exe
+    .split(/[\\/]/)
+    .pop()!
+    .toLowerCase()
+    .replace(/\.exe$/, "");
+  const own = program && look?.programIcons?.[program];
+  return look && own ? { ...look, icon: own } : look;
+}
+
 export function sessionKey(projectId: string, steps: string[]): string {
   return `${projectId}:${steps.join(" && ")}`;
 }

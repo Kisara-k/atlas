@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { api, errorText } from "../core/api";
-import { appEntries, GRID_LIMITS, type AppEntry, type AppGrid } from "../core/apps";
+import { appEntries, entryLook, GRID_LIMITS, type AppEntry, type AppGrid } from "../core/apps";
 import { categoryOf } from "../core/filter";
 import { plural, relative } from "../core/format";
 import type { AppLook, AppStatus } from "../core/types";
@@ -140,7 +140,7 @@ export function Apps() {
                 <Tile
                   key={e.key}
                   e={e}
-                  look={looks[e.projectId]}
+                  look={entryLook(e, looks[e.projectId])}
                   status={statuses[e.key]}
                   wait={waits[e.key]}
                   session={sessions.find((s) => s.key === e.key)}

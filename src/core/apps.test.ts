@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { appEntries, DEFAULT_GRID, localUrl, normalizeGrid, projectTitle, shortAbout } from "./apps";
+import {
+  appEntries,
+  DEFAULT_GRID,
+  entryLook,
+  localUrl,
+  normalizeGrid,
+  projectTitle,
+  shortAbout,
+} from "./apps";
 import { sampleSummary } from "./sample";
 
 const projects = sampleSummary().projects;
@@ -20,6 +28,19 @@ describe("appEntries", () => {
     const second = { ...harbor.builds[0], name: "Harbor Studio", path: "x.lnk" };
     const two = appEntries([{ ...harbor, builds: [...harbor.builds, second] }], {}, {}, []);
     expect(two.map((e) => e.target?.title)).toEqual(["Harbor", "Harbor Studio"]);
+  });
+
+  it("shows a program's own icon, else its project's", () => {
+    const harbor = projects.find((p) => p.id === "Apps/harbor")!;
+    const studio = {
+      ...harbor.builds[0],
+      name: "Harbor Studio",
+      path: "x.lnk",
+      target: "C:\\h\\Harbor-Studio.exe",
+    };
+    const two = appEntries([{ ...harbor, builds: [...harbor.builds, studio] }], {}, {}, []);
+    const look = { icon: "project", programIcons: { "harbor-studio": "own" }, title: null };
+    expect(two.map((e) => entryLook(e, look)?.icon)).toEqual(["project", "own"]);
   });
 
   it("follows the hidden categories", () => {

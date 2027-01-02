@@ -257,6 +257,8 @@ export interface AppStatus {
 
 export interface AppLook {
   icon: string | null;
+  /** Icons of programs that have their own, by lowercase file name without `.exe`. */
+  programIcons?: Record<string, string>;
   title: string | null;
 }
 
