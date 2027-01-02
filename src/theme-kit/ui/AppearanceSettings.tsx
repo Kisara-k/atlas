@@ -50,7 +50,7 @@ export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean 
   // The link toggle's look with an icon of its own: a link means the value of the row above.
   const lockToggle = (key: ColorSetting, name: string, locked: boolean) => (
     <button type="button" className="link-toggle" aria-pressed={locked} aria-label={`Exclude ${name} from the preset`}
-      data-tooltip={locked ? 'Excluded from the preset. Click to include it.' : 'Included in the preset. Click to exclude it.'}
+      data-tooltip={locked ? 'Include in preset' : 'Exclude from preset'}
       onClick={() => void setOwnColor(key, !locked)}>
       {locked ? <Lock aria-hidden="true" /> : <LockOpen aria-hidden="true" />}
     </button>
