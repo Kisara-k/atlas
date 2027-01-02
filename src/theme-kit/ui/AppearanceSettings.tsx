@@ -29,8 +29,8 @@ const DENSITIES: Level<Density>[] = (Object.keys(DENSITY) as Density[]).map((val
 
 /**
  * Every appearance setting of the app in the surrounding AppearanceProvider, its presets and a
- * working preview. Put it in a panel; every change applies and is saved at once. `ownColors` offers to
- * keep each color out of the preset; an app with an older kit would not respect that.
+ * working preview. Put it in a panel; every change applies and is saved at once. `ownColors` adds
+ * a switch to each color that keeps it out of the preset; an app with an older kit would not respect that.
  */
 export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean }) {
   const { state, error, patch, preview, setOwnColor } = useAppearance()
@@ -43,11 +43,6 @@ export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean 
       <ToggleBar aria-labelledby={`${id}-${key}`} value={v[key]} options={SWITCH} onChange={(value) => void patch({ [key]: value })} />
     </FieldRow>
   )
-  const presetName = state.presets.find((p) => p.id === state.preset)?.name
-  const keepOut = async (key: ColorSetting, label: string, on: boolean) => {
-    const done = await setOwnColor(key, on)
-    if (done && !on && state.synced) toast(`${label} follows ${presetName} again`, 'success', done) // the app's own is gone
-  }
   const colorRow = (key: ColorSetting, label: string, choices: typeof ACCENTS) => (
     <FieldRow label={label} id={`${id}-${key}`}>
       <div className="swatches" role="group" aria-labelledby={`${id}-${key}`}>
@@ -55,11 +50,12 @@ export function AppearanceSettings({ ownColors = false }: { ownColors?: boolean 
         <SavedColorMenu label={`Custom ${label.toLowerCase()}`} selection={choices.some((c) => c.value === v[key]) ? '' : v[key]}
           seed={v[key]} onSelect={(color) => void patch({ [key]: color })} />
       </div>
-      {ownColors && <label className="check" data-tooltip="Presets won't change this color, and changing it here won't change the preset.">
-        <input type="checkbox" checked={state.own_colors.includes(key)} aria-describedby={`${id}-${key}`}
-          onChange={(e) => void keepOut(key, label, e.target.checked)} />
-        Exclude from preset
-      </label>}
+      {ownColors && <>
+        <input id={`${id}-${key}-own`} type="checkbox" role="switch" className="switch" checked={state.own_colors.includes(key)}
+          aria-describedby={`${id}-${key}`} data-tooltip="Presets won't change this color, and changing it here won't change the preset"
+          onChange={(e) => void setOwnColor(key, e.target.checked)} />
+        <label className="muted" htmlFor={`${id}-${key}-own`}>Exclude from preset</label>
+      </>}
     </FieldRow>
   )
   const scrollbarRow = (key: 'scrollbar_opacity' | 'scrollbar_highlight', label: string) => (
@@ -141,7 +137,6 @@ function Sliders({ what, max, unit, keys, fixed }: {
   }))} />
 }
 
-const EXCEPT: Record<string, string> = { accent: ', except the accent color', surface: ', except the background color', 'accent,surface': ', except the colors' }
 const NEW_PRESET = '+' // no preset id: those are letters, digits and dashes
 
 function PresetRows() {
@@ -187,7 +182,7 @@ function PresetRows() {
           }} />
         <span className="muted" id={`${id}-note`}>
           {!preset ? 'Select a preset first'
-            : state.synced ? `Your changes are saved to ${preset.name} automatically${EXCEPT[state.own_colors.join()] ?? ''}`
+            : state.synced ? `Your changes are saved to ${preset.name} automatically`
               : `Your changes aren't saved to ${preset.name} automatically`}
         </span>
         {preset && <SyncChoice ref={syncChoice} anchor={anchor('sync')} preset={preset} modified={state.modified} />}
