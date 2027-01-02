@@ -1649,8 +1649,8 @@
   .theme-row:has(> .theme-open .theme-problem) {
     grid-template-columns: var(--ui-check-size) minmax(0, 1fr);
   }
-  /* An app's look, on that app's own page background. */
-  .theme-page[data-theme-scope] {
+  /* An app's look, on that app's own page background; Atlas's the same way. */
+  .theme-page {
     color: var(--t-text);
     font: var(--ui-text-md)/var(--ui-line-height) var(--ui-font); /* else Atlas's own, inherited */
     background: var(--ui-page-glow), var(--ui-page-bg);

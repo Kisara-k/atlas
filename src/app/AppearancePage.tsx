@@ -251,7 +251,7 @@ function AppPanel({ e }: { e: Entry }) {
       <AppearanceSettings />
     </section>
   );
-  // Atlas's own look is already around it.
+  // Atlas's own look already applies here.
   if (e.app === OWN_APP) return <div className="theme-page">{panel}</div>;
   return (
     <ThemeScope appearance={appearanceOf(e.app!)} scope={e.app!} className="theme-page">
