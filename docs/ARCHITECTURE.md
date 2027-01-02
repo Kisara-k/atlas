@@ -32,7 +32,7 @@ loaded per project on demand.
 | Scan | Assemble a `ProjectSummary` per project in parallel and the `ProjectDetail` for one | `src-tauri/src/scan.rs` |
 | Settings | Atlas's own settings (workspace root override, pins, personal tags, aliases, UI choices) as JSON in the app config folder | `src-tauri/src/settings.rs` |
 | Theme | Atlas's own look and that of every project with a `theme-kit.json`: finds them, holds one theme-kit `Store` each, watches the files, gives the window its first colors | `src-tauri/src/theme.rs` |
-| theme-kit | Settings, presets, colors, controls and the Appearance panel, shared with the other apps. Vendored copy, changed only by `project_sync.py update-library`; for now with one change of its own, colors excluded from the preset (2027-01-02-colors-excluded-from-the-preset) | `src-tauri/crates/theme_kit/`, `src/theme-kit/`, `.libraries.json` |
+| theme-kit | Settings, presets, colors, controls and the Appearance panel, shared with the other apps. Vendored copy, changed only by `project_sync.py update-library`; for now with two changes of its own: colors excluded from the preset (2027-01-02-colors-excluded-from-the-preset), and tooltips of icon buttons at the button's bottom corner (`ui/Tooltips.tsx`) | `src-tauri/crates/theme_kit/`, `src/theme-kit/`, `.libraries.json` |
 | Actions | Start external programs on request | `src-tauri/src/actions.rs` |
 | Apps | Whether a build runs and has a window (from Windows), showing, closing and quitting it, its icon and name | `src-tauri/src/apps.rs` |
 | Sessions | Commands in a PowerShell that stays open, in a pseudo console with one Windows job each, output streamed to the front end; the shell marks where commands start and end with OSC 133 | `src-tauri/src/sessions.rs` |
