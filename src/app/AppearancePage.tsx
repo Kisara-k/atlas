@@ -248,7 +248,7 @@ function AppPanel({ e }: { e: Entry }) {
       <h2>
         <AppIcon look={e.look} name={e.name} /> {e.name}
       </h2>
-      <AppearanceSettings />
+      <AppearanceSettings ownColors={e.app === OWN_APP} />
     </section>
   );
   // Atlas's own look already applies here.

@@ -14,7 +14,7 @@ export function SettingsPage() {
       </section>
       <section className="card flush settings-panel" aria-labelledby="settings-appearance">
         <h2 id="settings-appearance">Appearance</h2>
-        <AppearanceSettings />
+        <AppearanceSettings ownColors />
       </section>
     </main>
   );

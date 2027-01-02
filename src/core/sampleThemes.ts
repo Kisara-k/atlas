@@ -7,6 +7,7 @@ import {
   edgeColor,
   type AppearanceSettings,
   type AppearanceState,
+  type ColorSetting,
   type HexColor,
   type NumberSetting,
 } from "../theme-kit/appearance";
@@ -28,6 +29,7 @@ interface App {
   settings: AppearanceSettings;
   preset: string | null;
   synced: boolean;
+  own: ColorSetting[];
   palette: HexColor[];
   zoom: boolean;
 }
@@ -40,6 +42,7 @@ const app = (project: string | null, look: LookId, preset: LookId | null, more: 
   settings: settingsOf(look),
   preset,
   synced: false,
+  own: [],
   palette: [],
   zoom: false,
   ...more,
@@ -106,6 +109,12 @@ function effective(s: AppearanceSettings): Record<NumberSetting, number> {
   };
 }
 
+/** These settings, with the colors the app keeps to itself. */
+const withOwn = (a: App, settings: AppearanceSettings) => ({
+  ...settings,
+  ...Object.fromEntries(a.own.map((key) => [key, a.settings[key]])),
+});
+
 const same = (a: AppearanceSettings, b: AppearanceSettings) =>
   (Object.keys(a) as (keyof AppearanceSettings)[]).every((key) => a[key] === b[key]);
 
@@ -116,7 +125,8 @@ function stateOf(a: App): AppearanceState {
     effective: effective(a.settings),
     preset: preset?.id ?? null,
     synced: !!preset && a.synced,
-    modified: !(preset && a.synced) && !same(a.settings, preset?.settings ?? a.defaults),
+    own_colors: a.own,
+    modified: !(preset && a.synced) && !same(a.settings, preset ? withOwn(a, preset.settings) : a.defaults),
     presets: presets.map(({ id, name, built_in, settings }) => ({
       id,
       name,
@@ -176,6 +186,12 @@ function remember(): number {
   return lastChange;
 }
 
+/** The app's settings for its preset, which keeps its value of a color the app keeps to itself. */
+const withPreset = (a: App, preset: Preset): AppearanceSettings => ({
+  ...a.settings,
+  ...Object.fromEntries(a.own.map((key) => [key, preset.settings[key]])),
+});
+
 function change(a: App, settings: AppearanceSettings, look = a.look) {
   a.settings = settings;
   a.look = look;
@@ -195,7 +211,7 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
       const settings = { ...a.settings, ...(args.settings as Partial<AppearanceSettings> | undefined) };
       change(a, settings);
       if (preset && a.synced) {
-        preset.settings = settings;
+        preset.settings = withPreset(a, preset);
         edited.add(preset.id);
       }
       const gone = (args.palette_remove as HexColor[]) ?? [];
@@ -206,14 +222,19 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
     case "apply":
       a.preset = named?.id ?? null;
       a.synced = !!named && args.sync === true;
-      if (named) change(a, named.settings, named.look);
+      if (named) change(a, withOwn(a, named.settings), named.look);
       break;
     case "sync":
       a.synced = args.on === true && !!preset;
-      if (a.synced && preset) change(a, preset.settings, preset.look);
+      if (a.synced && preset) change(a, withOwn(a, preset.settings), preset.look);
       break;
+    case "own_color": {
+      const others = a.own.filter((key) => key !== args.setting);
+      a.own = args.on === true ? [...others, args.setting as ColorSetting].sort() : others;
+      break;
+    }
     case "reset":
-      change(a, preset?.settings ?? a.defaults, preset?.look);
+      change(a, preset ? withOwn(a, preset.settings) : a.defaults, preset?.look);
       break;
     case "create_preset": {
       const created = { id: `preset-${presets.length}`, name: String(args.name), built_in: false };
@@ -230,7 +251,7 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
       break;
     case "save_preset":
       if (preset) {
-        Object.assign(preset, { settings: a.settings, look: a.look });
+        Object.assign(preset, { settings: withPreset(a, preset), look: a.look });
         edited.add(preset.id);
       }
       break;
@@ -255,7 +276,7 @@ export function sampleTheme(id: string, op: string, args: Record<string, unknown
   if (op !== "state") {
     for (const other of apps.values()) {
       const synced = other.synced ? presetOf(other) : undefined;
-      if (synced) change(other, synced.settings, synced.look);
+      if (synced) change(other, withOwn(other, synced.settings), synced.look);
     }
     for (const [other, look] of apps) listeners.forEach((l) => l(other, stateOf(look).version));
   }
