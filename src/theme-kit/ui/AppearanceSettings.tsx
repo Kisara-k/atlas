@@ -1,4 +1,4 @@
-import { Lock, LockOpen, MoreHorizontal } from 'lucide-react'
+import { createLucideIcon, MoreHorizontal } from 'lucide-react'
 import { useId, useRef, useState, type RefObject } from 'react'
 import { DENSITY, TEXT_SIZE, ZOOM, together, type AppearanceSettings as Settings, type ColorSetting, type Density, type Mode, type NumberSetting, type PresetSummary, type SystemSwitch } from '../appearance'
 import { ColorSwatch, SavedColorMenu } from './ColorPicker'
@@ -23,6 +23,10 @@ const BACKGROUNDS = [
 ]
 const MODES: { label: string; value: Mode }[] = [{ label: 'System', value: 'system' }, { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]
 const SWITCH: { label: string; value: SystemSwitch }[] = [{ label: 'System', value: 'system' }, { label: 'On', value: 'on' }, { label: 'Off', value: 'off' }]
+// Lucide's lock and lock-open with a narrower body, 14 wide instead of 18.
+const LOCK_BODY = { width: 14, height: 11, x: 5, y: 11, rx: 2, key: 'body' }
+const Lock = createLucideIcon('lock', [['rect', LOCK_BODY], ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4', key: 'shackle' }]])
+const LockOpen = createLucideIcon('lock-open', [['rect', LOCK_BODY], ['path', { d: 'M7 11V7a5 5 0 0 1 9.9-1', key: 'shackle' }]])
 const DENSITIES: Level<Density>[] = (Object.keys(DENSITY) as Density[]).map((value) => ({
   value, label: value[0].toUpperCase() + value.slice(1), marked: value === 'comfortable' || value === 'compact' || value === 'dense',
 }))
